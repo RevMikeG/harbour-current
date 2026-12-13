@@ -2,6 +2,7 @@
 #include <QObject>
 #include <QStringList>
 #include <QVariantList>
+#include <QVariantMap>
 #include <QNetworkAccessManager>
 #include <QSqlDatabase>
 #ifdef CURRENT_WITH_E5
@@ -47,6 +48,7 @@ public:
  Q_INVOKABLE void refresh();
  Q_INVOKABLE void selectMode(const QString &mode);
  Q_INVOKABLE void feedback(const QString &url,int weight);
+ Q_INVOKABLE QVariantMap articleDetails(const QString &url) const;
  Q_INVOKABLE void save(const QString &url);
  Q_INVOKABLE void resetLearning();
 signals:
