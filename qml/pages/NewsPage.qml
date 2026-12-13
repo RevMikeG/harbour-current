@@ -31,7 +31,7 @@ Page {
  delegate: ListItem {
  width: ListView.view.width
  contentHeight: article.height + Theme.paddingLarge
- onClicked: { var url=modelData.url; news.feedback(url,1); Qt.openUrlExternally(url) }
+ onClicked: { var story=modelData; news.feedback(story.url,1); pageStack.push(Qt.resolvedUrl("ArticlePage.qml"), { story: story }) }
  Column {
  id: article
  x: Theme.horizontalPageMargin
@@ -67,7 +67,7 @@ Page {
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Reset learned interests"); onClicked: news.resetLearning() }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("News sources and edition"); onClicked: pageStack.push(Qt.resolvedUrl("SourcesPage.qml")) }
  SectionHeader { text: qsTr("About") }
- Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTr("Current 0.1.0 Alpha 1 — local news personalisation prototype.") }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTr("Current 0.1.0 Alpha 2 — local news personalisation prototype.") }
  }
  }
  }
