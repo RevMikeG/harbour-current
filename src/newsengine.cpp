@@ -6,6 +6,10 @@
 #include "sources.h"
 #include <QHash>
 #include <QSettings>
+#include <QUrlQuery>
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QSqlQuery>
 #include <QStandardPaths>
 #include <QDir>
@@ -18,6 +22,7 @@
 #include <QTimer>
 #include <algorithm>
 static QString publisherOf(const QString &source){
+ if(source.startsWith("GDELT:"))return source.section(':',2);
  if(source.startsWith("BBC "))return "BBC";
  if(source.startsWith("Guardian ")||source=="The Guardian")return "Guardian";
  return source;
@@ -73,18 +78,21 @@ void NewsEngine::followTopic(const QString &topic){
 }
 void NewsEngine::unfollowTopic(const QString &topic){auto list=topics();list.removeAll(topic);QSettings().setValue("following/topics",list);emit changed();}
 void NewsEngine::followSource(const QString &source,bool enabled){
- bool known=false;for(const auto &s:newsSources())if(publisherOf(s.name)==source){known=true;break;}if(!known)return;
+ bool known=false;for(const auto &s:newsSources())if(publisherOf(s.name)==source){known=true;break;}if(!known){QSqlQuery q("SELECT source FROM articles WHERE source LIKE 'GDELT:%'");while(q.next())if(publisherOf(q.value(0).toString())==source){known=true;break;}}if(!known&&enabled)return;
  auto list=followedSources();list.removeAll(source);if(enabled)list.append(source);QSettings().setValue("following/sources",list);emit changed();
 }
+bool NewsEngine::discoveryEnabled() const {return QSettings().value("discovery/enabled",false).toBool();}
+void NewsEngine::setDiscoveryEnabled(bool enabled){QSettings().setValue("discovery/enabled",enabled);emit changed();}
+static bool discoverySource(const QString &source,const QString &language,bool enabled){return enabled&&source.startsWith("GDELT:"+language+":");}
 QVariantList NewsEngine::search(const QString &query) const {
  QVariantList result;const auto term=query.simplified();if(term.isEmpty())return result;
  QSet<QString> allowed;const auto disabled=QSettings().value("disabledSources").toStringList();
  for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled))allowed.insert(s.name);
  QSqlQuery q("SELECT url,title,source,published,saved FROM articles ORDER BY published DESC");
  while(q.next()&&result.size()<200){
- if(!allowed.contains(q.value(2).toString()))continue;
+ if(!allowed.contains(q.value(2).toString())&&!discoverySource(q.value(2).toString(),language(),discoveryEnabled()))continue;
  if(!q.value(1).toString().contains(term,Qt::CaseInsensitive)&&!q.value(2).toString().contains(term,Qt::CaseInsensitive))continue;
- result.append(QVariantMap{{"url",q.value(0)},{"title",q.value(1)},{"source",q.value(2)},{"publisher",publisherOf(q.value(2).toString())},{"published",q.value(3)},{"saved",q.value(4)}});
+ result.append(QVariantMap{{"url",q.value(0)},{"title",q.value(1)},{"source",q.value(2).toString().startsWith("GDELT:")?publisherOf(q.value(2).toString()):q.value(2).toString()},{"publisher",publisherOf(q.value(2).toString())},{"published",q.value(3)},{"saved",q.value(4)}});
  }return result;
 }
 QVariantList NewsEngine::articles() const {
@@ -96,7 +104,7 @@ QVariantList NewsEngine::articles() const {
  const auto followed=followedSources();const auto terms=topics();
  while(a.next()){
   if(mode=="saved"&&!a.value(4).toBool())continue;
-  if(mode!="saved"&&!allowed.contains(a.value(2).toString()))continue;
+  if(mode!="saved"&&!allowed.contains(a.value(2).toString())&&!discoverySource(a.value(2).toString(),language(),discoveryEnabled()))continue;
   if(mode=="local"&&!local.contains(a.value(2).toString()))continue;
   if(mode=="following"){
    bool matches=followed.contains(publisherOf(a.value(2).toString()));
@@ -111,7 +119,7 @@ QVariantList NewsEngine::articles() const {
   while(reasons.size()>3)reasons.removeLast();
   
   double age=qMax<qint64>(0,QDateTime::currentSecsSinceEpoch()-a.value(3).toLongLong())/3600.0;
-  result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2)},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())}});
+  result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2).toString().startsWith("GDELT:")?publisherOf(a.value(2).toString()):a.value(2).toString()},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())}});
  }
  if(mode=="personal")std::stable_sort(result.begin(),result.end(),[](const QVariant &a,const QVariant &b){return a.toMap().value("score").toDouble()>b.toMap().value("score").toDouble();});
  if(mode=="saved"||mode=="following")return result;
@@ -184,8 +192,10 @@ void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q
 void NewsEngine::refresh(){
  if(busy()||!db.isOpen())return;
  QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled))feeds.append(s);
- if(feeds.isEmpty()){message=tr("No enabled feeds for this edition");emit changed();return;}
- pending=feeds.size();message="Refreshing";emit changed();
+ const bool discover=discoveryEnabled()&&QDateTime::currentSecsSinceEpoch()-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
+ if(feeds.isEmpty()&&!discover){message=tr("No enabled feeds due for refresh");emit changed();return;}
+ pending=feeds.size()+(discover?1:0);message="Refreshing";emit changed();
+ if(discover)refreshDiscovery();
  for(const auto &feed:feeds){
  QNetworkRequest request{QUrl(feed.url)};
  request.setRawHeader("User-Agent","Current/0.1.0 (Sailfish news reader)");
@@ -213,7 +223,38 @@ void NewsEngine::refresh(){
  }
  }
  }else message="Some feeds could not be retrieved";
- reply->deleteLater();if(--pending==0){if(message=="Refreshing")message="Refresh complete";QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue(QDateTime::currentSecsSinceEpoch()-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");}emit changed();
+ reply->deleteLater();finishRefresh();
  });
  }
+}
+
+void NewsEngine::finishRefresh(){
+ if(--pending==0){if(message=="Refreshing")message=tr("Refresh complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue(QDateTime::currentSecsSinceEpoch()-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");}emit changed();
+}
+void NewsEngine::refreshDiscovery(){
+ const QString lang=language();
+ QSettings().setValue("discovery/lastAttempt",QDateTime::currentSecsSinceEpoch());
+ QUrl endpoint("https://api.gdeltproject.org/api/v2/doc/doc");
+ QUrlQuery query;
+ // Fixed editorial query, independent of reading history and followed topics.
+ query.addQueryItem("query",QString("(government OR economy OR science OR technology OR health OR culture) sourcelang:")+(lang=="de"?"german":"english"));
+ query.addQueryItem("mode","ArtList");query.addQueryItem("format","json");query.addQueryItem("timespan","24h");query.addQueryItem("maxrecords","100");query.addQueryItem("sort","DateDesc");endpoint.setQuery(query);
+ QNetworkRequest request(endpoint);request.setRawHeader("User-Agent","Current/0.1.0 (Sailfish news reader)");
+ auto reply=network.get(request);
+ QTimer::singleShot(30000,reply,[reply](){if(reply->isRunning())reply->abort();});
+ connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>2*1024*1024)reply->abort();});
+ connect(reply,&QNetworkReply::finished,this,[this,reply,lang](){
+ QJsonParseError error;auto doc=QJsonDocument::fromJson(reply->readAll(),&error);
+ if(reply->error()!=QNetworkReply::NoError||error.error!=QJsonParseError::NoError||!doc.isObject()||!doc.object().value("articles").isArray()){message=tr("Some news sources could not be retrieved");}
+ else if(discoveryEnabled()){
+ const auto items=doc.object().value("articles").toArray();int count=0;
+ for(const auto &value:items){if(++count>100)break;auto item=value.toObject();QUrl url(item.value("url").toString());auto title=item.value("title").toString().trimmed().left(500);
+ if(!url.isValid()||url.host().isEmpty()||!url.userInfo().isEmpty()||(url.scheme()!="https"&&url.scheme()!="http")||title.isEmpty())continue;
+ auto time=QDateTime::fromString(item.value("seendate").toString(),"yyyyMMdd'T'HHmmss'Z'");time.setTimeSpec(Qt::UTC);if(!time.isValid())continue;
+ auto domain=url.host().toLower();if(domain.startsWith("www."))domain=domain.mid(4);
+ QSqlQuery q;q.prepare("INSERT OR IGNORE INTO articles(url,title,source,published) VALUES(?,?,?,?)");q.addBindValue(url.toString());q.addBindValue(title);q.addBindValue("GDELT:"+lang+":"+domain);q.addBindValue(time.toSecsSinceEpoch());q.exec();
+ }
+ }
+ reply->deleteLater();finishRefresh();
+ });
 }
