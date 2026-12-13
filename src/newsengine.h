@@ -1,5 +1,6 @@
 #pragma once
 #include <QObject>
+#include <QStringList>
 #include <QVariantList>
 #include <QNetworkAccessManager>
 #include <QSqlDatabase>
@@ -10,12 +11,20 @@ class NewsEngine : public QObject {
  Q_PROPERTY(QVariantList sources READ sources NOTIFY changed)
  Q_PROPERTY(QString region READ region NOTIFY changed)
  Q_PROPERTY(QString language READ language NOTIFY changed)
+ Q_PROPERTY(QStringList topics READ topics NOTIFY changed)
+ Q_PROPERTY(QStringList followedSources READ followedSources NOTIFY changed)
  Q_PROPERTY(bool busy READ busy NOTIFY changed)
  Q_PROPERTY(QString status READ status NOTIFY changed)
 public:
  explicit NewsEngine(QObject *parent=nullptr);
  QVariantList articles() const;
  QVariantList interests() const;
+ QStringList topics() const;
+ QStringList followedSources() const;
+ Q_INVOKABLE void followTopic(const QString &topic);
+ Q_INVOKABLE void unfollowTopic(const QString &topic);
+ Q_INVOKABLE void followSource(const QString &source,bool enabled);
+ Q_INVOKABLE QVariantList search(const QString &query) const;
  QVariantList sources() const;
  QString region() const;
  QString language() const;
