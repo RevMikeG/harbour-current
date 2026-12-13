@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Name=Current
+Icon=harbour-current
+Exec=harbour-current
+
+[X-Sailjail]
+OrganizationName=harbour-current
+ApplicationName=harbour-current
+Permissions=Internet

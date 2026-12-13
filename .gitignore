@@ -2,3 +2,4 @@
 RPMS/
 *.user
 *.rpm
+Makefile

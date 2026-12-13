@@ -1,0 +1,28 @@
+#pragma once
+#include <QObject>
+#include <QVariantList>
+#include <QNetworkAccessManager>
+#include <QSqlDatabase>
+class NewsEngine : public QObject {
+ Q_OBJECT
+ Q_PROPERTY(QVariantList articles READ articles NOTIFY changed)
+ Q_PROPERTY(bool busy READ busy NOTIFY changed)
+ Q_PROPERTY(QString status READ status NOTIFY changed)
+public:
+ explicit NewsEngine(QObject *parent=nullptr);
+ QVariantList articles() const;
+ bool busy() const { return pending>0; }
+ QString status() const { return message; }
+ Q_INVOKABLE void refresh();
+ Q_INVOKABLE void selectMode(const QString &mode);
+ Q_INVOKABLE void feedback(const QString &url,int weight);
+ Q_INVOKABLE void save(const QString &url);
+ Q_INVOKABLE void resetLearning();
+signals:
+ void changed();
+private:
+ QSqlDatabase db;
+ QNetworkAccessManager network;
+ int pending=0;
+ QString mode="personal",message;
+};
