@@ -4,6 +4,13 @@
 #include <QVariantList>
 #include <QNetworkAccessManager>
 #include <QSqlDatabase>
+#ifdef CURRENT_WITH_E5
+#include "embeddingworker.h"
+#include "semantic.h"
+#include <QHash>
+#include <QSet>
+#include <QTimer>
+#endif
 class NewsEngine : public QObject {
  Q_OBJECT
  Q_PROPERTY(QVariantList articles READ articles NOTIFY changed)
@@ -49,6 +56,16 @@ private:
  QNetworkAccessManager network;
  void refreshDiscovery();
  void finishRefresh();
+#ifdef CURRENT_WITH_E5
+ EmbeddingWorker semanticWorker;
+ QHash<QString,Semantic::Vector> vectors;
+ QSet<QString> inFlight,failed;
+ QTimer semanticTimer;
+ bool semanticReady=false;
+ void startSemantic(const QString &path);
+ void scheduleSemantic();
+ std::vector<Semantic::Example> semanticHistory() const;
+#endif
  int pending=0;
  QString mode="personal",message;
 };
