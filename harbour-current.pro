@@ -13,3 +13,12 @@ DISTFILES += qml/harbour-current.qml qml/pages/NewsPage.qml qml/cover/CoverPage.
  desktop.path = /usr/share/applications
  desktop.files = harbour-current.desktop
  INSTALLS += target qmlfiles desktop
+
+# Experimental native inference; never enabled by default.
+contains(CONFIG, current_e5) {
+ DEFINES += CURRENT_WITH_E5
+ SOURCES += src/e5encoder.cpp src/embeddingworker.cpp src/embeddingcache.cpp
+ HEADERS += src/e5encoder.h src/embeddingworker.h src/embeddingcache.h src/semantic.h
+ INCLUDEPATH += $$CURRENT_ORT_INCLUDE $$CURRENT_SP_INCLUDE
+ LIBS += -L$$CURRENT_ORT_LIB -L$$CURRENT_SP_LIB -lonnxruntime -lsentencepiece
+}
