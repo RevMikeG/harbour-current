@@ -23,6 +23,14 @@
 #include <algorithm>
 #include <QDataStream>
 #include <QIODevice>
+#include <QTextDocument>
+#include <QTextDocumentFragment>
+// Render feed markup to inert plain text, never load embedded resources.
+static QString feedText(QString html){
+ html=html.left(256*1024);
+ html.remove(QRegularExpression("<(script|style|iframe|object)\\b[^>]*>[\\s\\S]*?</\\1\\s*>",QRegularExpression::CaseInsensitiveOption));
+ return QTextDocumentFragment::fromHtml(html).toPlainText().trimmed().left(64000);
+}
 static QString publisherOf(const QString &source){
  if(source.startsWith("GDELT:"))return source.section(':',2);
  if(source.startsWith("BBC "))return "BBC";
@@ -44,6 +52,7 @@ NewsEngine::NewsEngine(QObject *p):QObject(p) {
  if(!db.open()){message="Database unavailable";return;}
  QSqlQuery q;
  q.exec("CREATE TABLE IF NOT EXISTS articles(url TEXT PRIMARY KEY,title TEXT,source TEXT,published INTEGER,saved INTEGER DEFAULT 0)");
+ q.exec("CREATE TABLE IF NOT EXISTS article_content(url TEXT PRIMARY KEY,summary TEXT,body TEXT,author TEXT)");
  q.exec("CREATE TABLE IF NOT EXISTS interests(word TEXT PRIMARY KEY,weight REAL)");
  q.exec("CREATE TABLE IF NOT EXISTS interest_times(word TEXT PRIMARY KEY,updated INTEGER)");
  q.exec("CREATE TABLE IF NOT EXISTS opened(url TEXT PRIMARY KEY,opened INTEGER)");
@@ -215,6 +224,11 @@ void NewsEngine::feedback(const QString &url,int weight){
 #endif
  emit changed();
 }
+QVariantMap NewsEngine::articleDetails(const QString &url) const {
+ QSqlQuery q;q.prepare("SELECT articles.title,articles.source,articles.published,articles.saved,article_content.summary,article_content.body,article_content.author FROM articles LEFT JOIN article_content USING(url) WHERE articles.url=?");q.addBindValue(url);
+ if(!q.exec()||!q.next())return {};
+ return QVariantMap{{"title",q.value(0)},{"source",q.value(1).toString().startsWith("GDELT:")?publisherOf(q.value(1).toString()):q.value(1).toString()},{"published",QDateTime::fromMSecsSinceEpoch(q.value(2).toLongLong()*1000).toLocalTime().toString(Qt::DefaultLocaleShortDate)},{"saved",q.value(3).toBool()},{"summary",q.value(4).toString()},{"body",q.value(5).toString()},{"author",q.value(6).toString()}};
+}
 void NewsEngine::save(const QString &url){QSqlQuery q;q.prepare("UPDATE articles SET saved=1-saved WHERE url=?");q.addBindValue(url);q.exec();emit changed();}
 void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q.exec("DELETE FROM interests")||!q.exec("DELETE FROM interest_times")||!q.exec("DELETE FROM opened")||!q.exec("DELETE FROM semantic_events")){db.rollback();return;} db.commit();emit changed();}
 void NewsEngine::refresh(){
@@ -231,23 +245,32 @@ void NewsEngine::refresh(){
  // Explicit redirect handling is deferred until it can enforce HTTPS safety.
  auto reply=network.get(request);
  QTimer::singleShot(30000,reply,[reply](){if(reply->isRunning())reply->abort();});
+ connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>4*1024*1024)reply->abort();});
  connect(reply,&QNetworkReply::finished,this,[this,reply,feed](){
  if(reply->error()==QNetworkReply::NoError){
  QXmlStreamReader xml(reply->readAll());
- QString title,url,date;bool item=false;
+ QString title,url,date,summary,body,author;bool item=false;
  while(!xml.atEnd()){
  xml.readNext();
  if(xml.isStartElement()){
  auto n=xml.name();
- if(n=="item"||n=="entry"){item=true;title.clear();url.clear();date.clear();}
+ if(n=="item"||n=="entry"){item=true;title.clear();url.clear();date.clear();summary.clear();body.clear();author.clear();}
  else if(item&&n=="title")title=xml.readElementText(QXmlStreamReader::IncludeChildElements);
  else if(item&&n=="link"){auto href=xml.attributes().value("href");if(href.isEmpty())url=xml.readElementText();else if(xml.attributes().value("rel").isEmpty()||xml.attributes().value("rel")=="alternate")url=href.toString();}
+ else if(item&&(n=="description"||n=="summary"))summary=feedText(xml.readElementText(QXmlStreamReader::IncludeChildElements));
+ else if(item&&(n=="encoded"||n=="content")){if(xml.namespaceUri()=="http://purl.org/rss/1.0/modules/content/"||xml.namespaceUri()=="http://www.w3.org/2005/Atom")body=feedText(xml.readElementText(QXmlStreamReader::IncludeChildElements));}
+ else if(item&&(n=="creator"||n=="author"))author=feedText(xml.readElementText(QXmlStreamReader::IncludeChildElements)).left(300);
  else if(item&&(n=="pubDate"||n=="published"||n=="updated"))date=xml.readElementText();
  }else if(xml.isEndElement()&&(xml.name()=="item"||xml.name()=="entry")){
  item=false;QUrl link(url.trimmed());
  if(!title.trimmed().isEmpty()&&link.isValid()&&!link.host().isEmpty()&&(link.scheme()=="https"||link.scheme()=="http")){
  auto time=QDateTime::fromString(date,Qt::RFC2822Date);if(!time.isValid())time=QDateTime::fromString(date,Qt::ISODate);
  QSqlQuery q;q.prepare("INSERT OR IGNORE INTO articles(url,title,source,published) VALUES(?,?,?,?)");q.addBindValue(link.toString());q.addBindValue(title.trimmed());q.addBindValue(feed.name);q.addBindValue(time.isValid()?(time.toMSecsSinceEpoch()/1000):(QDateTime::currentMSecsSinceEpoch()/1000));q.exec();
+ if(!summary.isEmpty()||!body.isEmpty()||!author.isEmpty()){
+ QSqlQuery c;c.prepare("INSERT OR IGNORE INTO article_content(url,summary,body,author) VALUES(?,'','','')");c.addBindValue(link.toString());c.exec();
+ c.prepare("UPDATE article_content SET summary=CASE WHEN ?<>'' THEN ? ELSE summary END,body=CASE WHEN ?<>'' THEN ? ELSE body END,author=CASE WHEN ?<>'' THEN ? ELSE author END WHERE url=?");
+ c.addBindValue(summary);c.addBindValue(summary);c.addBindValue(body);c.addBindValue(body);c.addBindValue(author);c.addBindValue(author);c.addBindValue(link.toString());c.exec();
+ }
  }
  }
  }
@@ -258,7 +281,7 @@ void NewsEngine::refresh(){
 }
 
 void NewsEngine::finishRefresh(){
- if(--pending==0){if(message=="Refreshing")message=tr("Refresh complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");
+ if(--pending==0){if(message=="Refreshing")message=tr("Refresh complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_content WHERE url NOT IN (SELECT url FROM articles)");
 #ifdef CURRENT_WITH_E5
  scheduleSemantic();
 #endif
