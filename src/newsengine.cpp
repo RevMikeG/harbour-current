@@ -21,6 +21,8 @@
 #include <QSet>
 #include <QTimer>
 #include <algorithm>
+#include <QDataStream>
+#include <QIODevice>
 static QString publisherOf(const QString &source){
  if(source.startsWith("GDELT:"))return source.section(':',2);
  if(source.startsWith("BBC "))return "BBC";
@@ -45,6 +47,10 @@ NewsEngine::NewsEngine(QObject *p):QObject(p) {
  q.exec("CREATE TABLE IF NOT EXISTS interests(word TEXT PRIMARY KEY,weight REAL)");
  q.exec("CREATE TABLE IF NOT EXISTS interest_times(word TEXT PRIMARY KEY,updated INTEGER)");
  q.exec("CREATE TABLE IF NOT EXISTS opened(url TEXT PRIMARY KEY,opened INTEGER)");
+ q.exec("CREATE TABLE IF NOT EXISTS semantic_events(url TEXT PRIMARY KEY,title TEXT NOT NULL,weight REAL NOT NULL,updated INTEGER NOT NULL)");
+#ifdef CURRENT_WITH_E5
+ startSemantic(path);
+#endif
 }
 QString NewsEngine::region() const {return QSettings().value("edition/region",language()=="de"?"Germany":"UK").toString();}
 QString NewsEngine::language() const {return QSettings().value("edition/language","en").toString();}
@@ -102,6 +108,9 @@ QVariantList NewsEngine::articles() const {
  const auto disabled=QSettings().value("disabledSources").toStringList();QSet<QString> allowed,local;
  for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled)){allowed.insert(s.name);if(s.region==region())local.insert(s.name);}
  const auto followed=followedSources();const auto terms=topics();
+#ifdef CURRENT_WITH_E5
+ const auto history=mode=="personal"&&semanticReady?semanticHistory():std::vector<Semantic::Example>{};
+#endif
  while(a.next()){
   if(mode=="saved"&&!a.value(4).toBool())continue;
   if(mode!="saved"&&!allowed.contains(a.value(2).toString())&&!discoverySource(a.value(2).toString(),language(),discoveryEnabled()))continue;
@@ -118,8 +127,12 @@ QVariantList NewsEngine::articles() const {
   std::sort(reasons.begin(),reasons.end(),[&](const QString &x,const QString &y){return weights.value(x)==weights.value(y)?x<y:weights.value(x)>weights.value(y);});
   while(reasons.size()>3)reasons.removeLast();
   
+  double semanticBoost=0;
+#ifdef CURRENT_WITH_E5
+  if(mode=="personal"&&semanticReady){auto it=vectors.constFind(a.value(1).toString());if(it!=vectors.constEnd())semanticBoost=3.0*Semantic::relevance(it.value(),history);}
+#endif
   double age=qMax<qint64>(0,QDateTime::currentSecsSinceEpoch()-a.value(3).toLongLong())/3600.0;
-  result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2).toString().startsWith("GDELT:")?publisherOf(a.value(2).toString()):a.value(2).toString()},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())}});
+  result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2).toString().startsWith("GDELT:")?publisherOf(a.value(2).toString()):a.value(2).toString()},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())+semanticBoost},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())+semanticBoost},{"semanticBoost",semanticBoost}});
  }
  if(mode=="personal")std::stable_sort(result.begin(),result.end(),[](const QVariant &a,const QVariant &b){return a.toMap().value("score").toDouble()>b.toMap().value("score").toDouble();});
  if(mode=="saved"||mode=="following")return result;
@@ -168,13 +181,18 @@ QVariantList NewsEngine::interests() const {
  return result;
 }
 void NewsEngine::removeInterest(const QString &word){
- if(!db.transaction())return;QSqlQuery q;q.prepare("DELETE FROM interests WHERE word=?");q.addBindValue(word);if(!q.exec()){db.rollback();return;}q.prepare("DELETE FROM interest_times WHERE word=?");q.addBindValue(word);if(!q.exec()){db.rollback();return;}db.commit();emit changed();
+ if(!db.transaction())return;QSqlQuery q;q.prepare("DELETE FROM interests WHERE word=?");q.addBindValue(word);if(!q.exec()){db.rollback();return;}q.prepare("DELETE FROM interest_times WHERE word=?");q.addBindValue(word);if(!q.exec()){db.rollback();return;}
+ QSqlQuery events("SELECT url,title FROM semantic_events");QStringList remove;while(events.next())if(words(events.value(1).toString()).contains(word))remove.append(events.value(0).toString());events.finish();for(const auto &url:remove){QSqlQuery del;del.prepare("DELETE FROM semantic_events WHERE url=?");del.addBindValue(url);if(!del.exec()){db.rollback();return;}}db.commit();emit changed();
 }
-void NewsEngine::selectMode(const QString &m){mode=m;emit changed();}
+void NewsEngine::selectMode(const QString &m){mode=m;
+#ifdef CURRENT_WITH_E5
+ scheduleSemantic();
+#endif
+ emit changed();}
 void NewsEngine::feedback(const QString &url,int weight){
  if(weight!=1&&weight!=6&&weight!=-6)return;
  QSqlQuery q;q.prepare("SELECT title FROM articles WHERE url=?");q.addBindValue(url);if(!q.exec()||!q.next())return;
- auto tokens=words(q.value(0).toString()); q.finish();
+ const auto headline=q.value(0).toString();auto tokens=words(headline); q.finish();
  if(!db.transaction())return;
  const auto now=QDateTime::currentSecsSinceEpoch();
  if(weight==1){ QSqlQuery o; o.prepare("INSERT OR IGNORE INTO opened(url,opened) VALUES(?,?)"); o.addBindValue(url);o.addBindValue(now);if(!o.exec()||o.numRowsAffected()!=1){db.rollback();return;} }
@@ -185,10 +203,19 @@ void NewsEngine::feedback(const QString &url,int weight){
  QSqlQuery u;u.prepare("UPDATE interests SET weight=? WHERE word=?");u.addBindValue(Ranking::update(decayed,weight));u.addBindValue(w);if(!u.exec()){db.rollback();return;}
  QSqlQuery t;t.prepare("INSERT OR REPLACE INTO interest_times(word,updated) VALUES(?,?)");t.addBindValue(w);t.addBindValue(now);if(!t.exec()){db.rollback();return;}
  }
- db.commit();emit changed();
+ QSqlQuery previous;previous.prepare("SELECT weight,updated FROM semantic_events WHERE url=?");previous.addBindValue(url);
+ if(!previous.exec()){db.rollback();return;}
+ double prior=0;if(previous.next())prior=Ranking::decay(previous.value(0).toDouble(),(now-previous.value(1).toLongLong())/86400.0);previous.finish();
+ QSqlQuery event;event.prepare("INSERT OR REPLACE INTO semantic_events(url,title,weight,updated) VALUES(?,?,?,?)");event.addBindValue(url);event.addBindValue(headline);event.addBindValue(Ranking::update(prior,weight));event.addBindValue(now);
+ if(!event.exec()||!event.exec("DELETE FROM semantic_events WHERE url IN (SELECT url FROM semantic_events ORDER BY updated DESC,url LIMIT -1 OFFSET 200)")){db.rollback();return;}
+ if(!db.commit())return;
+#ifdef CURRENT_WITH_E5
+ scheduleSemantic();
+#endif
+ emit changed();
 }
 void NewsEngine::save(const QString &url){QSqlQuery q;q.prepare("UPDATE articles SET saved=1-saved WHERE url=?");q.addBindValue(url);q.exec();emit changed();}
-void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q.exec("DELETE FROM interests")||!q.exec("DELETE FROM interest_times")||!q.exec("DELETE FROM opened")){db.rollback();return;} db.commit();emit changed();}
+void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q.exec("DELETE FROM interests")||!q.exec("DELETE FROM interest_times")||!q.exec("DELETE FROM opened")||!q.exec("DELETE FROM semantic_events")){db.rollback();return;} db.commit();emit changed();}
 void NewsEngine::refresh(){
  if(busy()||!db.isOpen())return;
  QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled))feeds.append(s);
@@ -229,7 +256,11 @@ void NewsEngine::refresh(){
 }
 
 void NewsEngine::finishRefresh(){
- if(--pending==0){if(message=="Refreshing")message=tr("Refresh complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue(QDateTime::currentSecsSinceEpoch()-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");}emit changed();
+ if(--pending==0){if(message=="Refreshing")message=tr("Refresh complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue(QDateTime::currentSecsSinceEpoch()-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");
+#ifdef CURRENT_WITH_E5
+ scheduleSemantic();
+#endif
+ }emit changed();
 }
 void NewsEngine::refreshDiscovery(){
  const QString lang=language();
@@ -258,3 +289,37 @@ void NewsEngine::refreshDiscovery(){
  reply->deleteLater();finishRefresh();
  });
 }
+
+#ifdef CURRENT_WITH_E5
+void NewsEngine::startSemantic(const QString &path){
+ // Explicit developer opt-in, never enabled by the ordinary RPM.
+ if(qgetenv("CURRENT_EXPERIMENTAL_E5")!="1")return;
+ const auto model=QString::fromLocal8Bit(qgetenv("CURRENT_E5_MODEL"));
+ const auto tokenizer=QString::fromLocal8Bit(qgetenv("CURRENT_E5_TOKENIZER"));
+ const auto revision=QString::fromLocal8Bit(qgetenv("CURRENT_E5_REVISION"));
+ semanticTimer.setSingleShot(true);semanticTimer.setInterval(800);
+ connect(&semanticTimer,&QTimer::timeout,this,[this](){if(mode=="personal")emit changed();scheduleSemantic();});
+ connect(&semanticWorker,&EmbeddingWorker::initialized,this,[this](bool ok,const QString &){semanticReady=ok;if(ok)scheduleSemantic();});
+ connect(&semanticWorker,&EmbeddingWorker::completed,this,[this](const QString &title,const QByteArray &bytes,const QString &){
+  inFlight.remove(title);
+  if(bytes.size()==384*4){QDataStream stream(bytes);stream.setByteOrder(QDataStream::LittleEndian);stream.setFloatingPointPrecision(QDataStream::SinglePrecision);Semantic::Vector v(384);for(float &x:v)stream>>x;if(stream.status()==QDataStream::Ok&&Semantic::normalize(v))vectors.insert(title,v);else failed.insert(title);}else failed.insert(title);
+  if(!semanticTimer.isActive())semanticTimer.start();
+ });
+ semanticWorker.start(model,tokenizer,revision,path+"/embeddings.sqlite");
+}
+void NewsEngine::scheduleSemantic(){
+ if(!semanticReady||mode!="personal")return;
+ QStringList wanted;QSet<QString> seen;
+ auto collect=[&](QSqlQuery &q){while(q.next()){auto t=q.value(0).toString();if(!seen.contains(t)){wanted.append(t);seen.insert(t);}}};
+ QSqlQuery history("SELECT title FROM semantic_events ORDER BY updated DESC LIMIT 200");collect(history);
+ QSqlQuery candidates("SELECT title FROM articles ORDER BY published DESC LIMIT 600");collect(candidates);
+ for(auto it=vectors.begin();it!=vectors.end();)if(!seen.contains(it.key()))it=vectors.erase(it);else ++it;
+ for(auto it=failed.begin();it!=failed.end();)if(!seen.contains(*it))it=failed.erase(it);else ++it;
+ for(const auto &title:wanted){if(vectors.contains(title)||inFlight.contains(title)||failed.contains(title))continue;if(inFlight.size()>=16)break;if(semanticWorker.request(title,title))inFlight.insert(title);}
+}
+std::vector<Semantic::Example> NewsEngine::semanticHistory() const{
+ std::vector<Semantic::Example> result;const auto now=QDateTime::currentSecsSinceEpoch();
+ QSqlQuery q("SELECT title,weight,updated FROM semantic_events ORDER BY updated DESC LIMIT 200");
+ while(q.next()){auto it=vectors.constFind(q.value(0).toString());if(it==vectors.constEnd())continue;double w=Ranking::decay(q.value(1).toDouble(),(now-q.value(2).toLongLong())/86400.0);if(std::abs(w)>=0.1)result.push_back({it.value(),w});}return result;
+}
+#endif
