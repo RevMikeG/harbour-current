@@ -22,3 +22,21 @@ contains(CONFIG, current_e5) {
  INCLUDEPATH += $$CURRENT_ORT_INCLUDE $$CURRENT_SP_INCLUDE
  LIBS += -L$$CURRENT_ORT_LIB -L$$CURRENT_SP_LIB -lonnxruntime -lsentencepiece
 }
+
+icon86.path = /usr/share/icons/hicolor/86x86/apps
+icon86.files = $$PWD/icons/86x86/harbour-current.png
+!exists($$PWD/icons/86x86/harbour-current.png): error("Generate launcher icons using scripts/render-icons.py first")
+INSTALLS += icon86
+icon108.path = /usr/share/icons/hicolor/108x108/apps
+icon108.files = $$PWD/icons/108x108/harbour-current.png
+!exists($$PWD/icons/108x108/harbour-current.png): error("Generate launcher icons using scripts/render-icons.py first")
+INSTALLS += icon108
+icon128.path = /usr/share/icons/hicolor/128x128/apps
+icon128.files = $$PWD/icons/128x128/harbour-current.png
+!exists($$PWD/icons/128x128/harbour-current.png): error("Generate launcher icons using scripts/render-icons.py first")
+INSTALLS += icon128
+icon172.path = /usr/share/icons/hicolor/172x172/apps
+icon172.files = $$PWD/icons/172x172/harbour-current.png
+!exists($$PWD/icons/172x172/harbour-current.png): error("Generate launcher icons using scripts/render-icons.py first")
+INSTALLS += icon172
+DISTFILES += icons/harbour-current.svg scripts/render-icons.py scripts/check-pulley-menus.py
