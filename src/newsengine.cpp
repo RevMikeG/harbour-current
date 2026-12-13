@@ -41,13 +41,41 @@ NewsEngine::NewsEngine(QObject *p):QObject(p) {
  q.exec("CREATE TABLE IF NOT EXISTS interest_times(word TEXT PRIMARY KEY,updated INTEGER)");
  q.exec("CREATE TABLE IF NOT EXISTS opened(url TEXT PRIMARY KEY,opened INTEGER)");
 }
+QString NewsEngine::region() const {return QSettings().value("edition/region",language()=="de"?"Germany":"UK").toString();}
+QString NewsEngine::language() const {return QSettings().value("edition/language","en").toString();}
+static bool sourceActive(const NewsSource &s,const QString &region,const QString &language,const QStringList &disabled){
+ if(s.language!=language||disabled.contains(s.name))return false;
+ return s.region=="World"||s.region==region||(language=="en"&&s.region=="UK")||(language=="de"&&s.region=="Germany");
+}
+QVariantList NewsEngine::sources() const {
+ QVariantList result;const auto disabled=QSettings().value("disabledSources").toStringList();
+ for(const auto &s:newsSources())result.append(QVariantMap{{"name",s.name},{"region",s.region},{"language",s.language},{"enabled",!disabled.contains(s.name)},{"active",sourceActive(s,region(),language(),disabled)}});
+ return result;
+}
+void NewsEngine::setRegion(const QString &v){
+ const QStringList allowed={"UK","Yorkshire","Scotland","Wales","Northern Ireland","North West","London","Germany","World"};
+ if(!allowed.contains(v))return;
+ QSettings().setValue("edition/region",v);emit changed();
+}
+void NewsEngine::setLanguage(const QString &v){
+ if(v!="en"&&v!="de")return;
+ QSettings settings;settings.setValue("edition/language",v);settings.setValue("edition/region",v=="de"?"Germany":"UK");emit changed();
+}
+void NewsEngine::setSourceEnabled(const QString &name,bool enabled){
+ bool known=false;for(const auto &s:newsSources())if(s.name==name){known=true;break;}if(!known)return;
+ QSettings settings;auto list=settings.value("disabledSources").toStringList();list.removeAll(name);if(!enabled)list.append(name);settings.setValue("disabledSources",list);emit changed();
+}
 QVariantList NewsEngine::articles() const {
  QVariantList result; QHash<QString,double> weights; const auto now=QDateTime::currentSecsSinceEpoch(); QSqlQuery q("SELECT interests.word,weight,updated FROM interests LEFT JOIN interest_times USING(word)");
  while(q.next()) weights.insert(q.value(0).toString(),Ranking::decay(q.value(1).toDouble(),q.value(2).isNull()?0.0:(now-q.value(2).toLongLong())/86400.0));
- QSqlQuery a("SELECT articles.url,title,source,published,saved,opened.opened FROM articles LEFT JOIN opened ON articles.url=opened.url ORDER BY published DESC LIMIT 1500");
+ QSqlQuery a(mode=="saved"?"SELECT articles.url,title,source,published,saved,opened.opened FROM articles LEFT JOIN opened ON articles.url=opened.url WHERE saved=1 ORDER BY published DESC":"SELECT articles.url,title,source,published,saved,opened.opened FROM articles LEFT JOIN opened ON articles.url=opened.url ORDER BY published DESC");
+ const auto disabled=QSettings().value("disabledSources").toStringList();QSet<QString> allowed,local;
+ for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled)){allowed.insert(s.name);if(s.region==region())local.insert(s.name);}
  while(a.next()){
   if(mode=="saved"&&!a.value(4).toBool())continue;
-  if(mode=="local"&&a.value(2).toString()!="BBC Yorkshire")continue;
+  if(mode!="saved"&&!allowed.contains(a.value(2).toString()))continue;
+  if(mode=="local"&&!local.contains(a.value(2).toString()))continue;
+  if(mode!="saved"&&result.size()>=1500)break;
   double score=0;auto tokens=words(a.value(1).toString());
   QStringList reasons;
   for(const auto &w:tokens){score+=weights.value(w);if(weights.value(w)>0.5)reasons.append(w);}
@@ -127,7 +155,8 @@ void NewsEngine::save(const QString &url){QSqlQuery q;q.prepare("UPDATE articles
 void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q.exec("DELETE FROM interests")||!q.exec("DELETE FROM interest_times")||!q.exec("DELETE FROM opened")){db.rollback();return;} db.commit();emit changed();}
 void NewsEngine::refresh(){
  if(busy()||!db.isOpen())return;
- const auto feeds=newsSources();
+ QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled))feeds.append(s);
+ if(feeds.isEmpty()){message=tr("No enabled feeds for this edition");emit changed();return;}
  pending=feeds.size();message="Refreshing";emit changed();
  for(const auto &feed:feeds){
  QNetworkRequest request{QUrl(feed.url)};
