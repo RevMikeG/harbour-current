@@ -3,3 +3,6 @@ RPMS/
 *.user
 *.rpm
 Makefile
+
+/icons/*x*/harbour-current.png
+__pycache__/
