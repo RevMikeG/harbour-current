@@ -18,7 +18,7 @@ Native news application with local keyword-based recommendations.
 %qmake5
 %make_build
 %install
-%make_install
+%{__make} install INSTALL_ROOT="%{buildroot}"
 %files
 %{_bindir}/%{name}
 %{_datadir}/%{name}
