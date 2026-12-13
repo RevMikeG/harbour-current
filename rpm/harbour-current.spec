@@ -1,8 +1,9 @@
 Name: harbour-current
 Version: 0.1.0
-Release: 1
+Release: 2
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0
+URL: https://github.com/RevMikeG/harbour-current
 Source0: %{name}-%{version}.tar.gz
 BuildRequires: pkgconfig(sailfishapp)
 BuildRequires: pkgconfig(Qt5Quick)
@@ -27,3 +28,7 @@ Native news application with local keyword-based recommendations.
 %{_datadir}/icons/hicolor/108x108/apps/%{name}.png
 %{_datadir}/icons/hicolor/128x128/apps/%{name}.png
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
+
+%changelog
+* Sun Dec 13 2026 Current contributors - 0.1.0-2
+- Add native feed article reader
