@@ -1,0 +1,38 @@
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+Page {
+ id: page
+ allowedOrientations: Orientation.All
+ property var story: ({})
+ property var details: ({})
+ property int readingSize: 1
+ function reload() { details = news.articleDetails(story.url || "") }
+ Component.onCompleted: reload()
+ Connections { target: news; onChanged: page.reload() }
+ SilicaFlickable {
+ anchors.fill: parent
+ contentHeight: column.height + Theme.paddingLarge
+ PullDownMenu {
+ MenuItem { text: qsTr("Open in browser"); onClicked: Qt.openUrlExternally(story.url) }
+ MenuItem { text: qsTr("Copy article link"); onClicked: Clipboard.text = story.url }
+ MenuItem { text: details.saved ? qsTr("Remove saved article") : qsTr("Save article"); onClicked: news.save(story.url) }
+ MenuItem { text: qsTr("Full coverage"); visible: story.coverage && story.coverage.length > 1; onClicked: pageStack.push(Qt.resolvedUrl("CoveragePage.qml"), { reports: story.coverage }) }
+ }
+ Column {
+ id: column
+ width: parent.width
+ spacing: Theme.paddingMedium
+ PageHeader { title: qsTr("Article") }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.source || story.source || ""; color: Theme.highlightColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.title || story.title || ""; font.pixelSize: Theme.fontSizeExtraLarge; textFormat: Text.PlainText; wrapMode: Text.Wrap }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: [details.author || "",details.published || ""].filter(function(s){return s.length>0}).join(" · "); color: Theme.secondaryColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
+ ComboBox { width: parent.width; label: qsTr("Text size"); currentIndex: 1; menu: ContextMenu { MenuItem { text: qsTr("Small"); onClicked: page.readingSize=0 } MenuItem { text: qsTr("Normal"); onClicked: page.readingSize=1 } MenuItem { text: qsTr("Large"); onClicked: page.readingSize=2 } } }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.body ? qsTr("Publisher-provided feed content") : details.summary ? qsTr("Publisher-provided summary") : qsTr("No article text is available from this feed. Open the original website to read it."); color: Theme.secondaryColor; wrapMode: Text.Wrap }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.body || details.summary || ""; visible: text.length>0; textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: page.readingSize===0?Theme.fontSizeSmall:page.readingSize===2?Theme.fontSizeLarge:Theme.fontSizeMedium }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Read original website"); onClicked: Qt.openUrlExternally(story.url) }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("More like this"); onClicked: news.feedback(story.url,6) }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Less like this"); onClicked: news.feedback(story.url,-6) }
+ }
+ VerticalScrollDecorator {}
+ }
+}
