@@ -9,5 +9,7 @@ for size in (86,108,128,172):
     cairosvg.svg2png(url=str(root / "icons/harbour-current.svg"),write_to=str(target),output_width=size,output_height=size)
     with Image.open(target) as im:
         assert im.size == (size,size) and im.mode == "RGBA"
-        assert all(im.getpixel(p)[3] == 0 for p in ((0,0),(size-1,0),(0,size-1),(size-1,size-1)))
+        assert im.getpixel((size-1,0))[3] == 0, "Rounded corner must be transparent"
+        assert im.getpixel((size//2,size//2))[3] == 255, "Centre must be opaque"
+        assert im.getchannel("A").getextrema() == (0,255)
     print(f"PASS {size}x{size}")
