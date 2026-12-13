@@ -7,12 +7,21 @@ class NewsEngine : public QObject {
  Q_OBJECT
  Q_PROPERTY(QVariantList articles READ articles NOTIFY changed)
  Q_PROPERTY(QVariantList interests READ interests NOTIFY changed)
+ Q_PROPERTY(QVariantList sources READ sources NOTIFY changed)
+ Q_PROPERTY(QString region READ region NOTIFY changed)
+ Q_PROPERTY(QString language READ language NOTIFY changed)
  Q_PROPERTY(bool busy READ busy NOTIFY changed)
  Q_PROPERTY(QString status READ status NOTIFY changed)
 public:
  explicit NewsEngine(QObject *parent=nullptr);
  QVariantList articles() const;
  QVariantList interests() const;
+ QVariantList sources() const;
+ QString region() const;
+ QString language() const;
+ Q_INVOKABLE void setRegion(const QString &value);
+ Q_INVOKABLE void setLanguage(const QString &value);
+ Q_INVOKABLE void setSourceEnabled(const QString &name,bool enabled);
  Q_INVOKABLE void removeInterest(const QString &word);
  bool busy() const { return pending>0; }
  QString status() const { return message; }
