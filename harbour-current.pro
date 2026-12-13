@@ -3,5 +3,13 @@ TARGET = harbour-current
 QT += quick network sql
 CONFIG += sailfishapp c++11
 SOURCES += src/main.cpp src/newsengine.cpp
-HEADERS += src/newsengine.h
+HEADERS += src/newsengine.h src/ranking.h src/sources.h
 DISTFILES += qml/harbour-current.qml qml/pages/NewsPage.qml qml/cover/CoverPage.qml harbour-current.desktop rpm/harbour-current.spec
+
+# Explicit install targets for RPM packaging
+ target.path = /usr/bin
+ qmlfiles.path = /usr/share/harbour-current
+ qmlfiles.files = qml
+ desktop.path = /usr/share/applications
+ desktop.files = harbour-current.desktop
+ INSTALLS += target qmlfiles desktop
