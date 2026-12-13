@@ -26,7 +26,6 @@ Page {
  MenuItem { text: qsTr("Settings"); onClicked: pageStack.push(settingsPage) }
  MenuItem { text: qsTr("Search"); onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml")) }
  MenuItem { text: qsTr("Manage following"); onClicked: pageStack.push(Qt.resolvedUrl("FollowingPage.qml")) }
- MenuItem { text: qsTr("Manage interests"); onClicked: pageStack.push(Qt.resolvedUrl("InterestsPage.qml")) }
  MenuItem { text: qsTr("Refresh"); onClicked: news.refresh() }
  }
  delegate: ListItem {
@@ -64,6 +63,7 @@ Page {
  id: settingsColumn
  width: parent.width
  PageHeader { title: qsTr("Settings") }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Manage interests"); onClicked: pageStack.push(Qt.resolvedUrl("InterestsPage.qml")) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Reset learned interests"); onClicked: news.resetLearning() }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("News sources and edition"); onClicked: pageStack.push(Qt.resolvedUrl("SourcesPage.qml")) }
  SectionHeader { text: qsTr("About") }
