@@ -6,11 +6,14 @@
 class NewsEngine : public QObject {
  Q_OBJECT
  Q_PROPERTY(QVariantList articles READ articles NOTIFY changed)
+ Q_PROPERTY(QVariantList interests READ interests NOTIFY changed)
  Q_PROPERTY(bool busy READ busy NOTIFY changed)
  Q_PROPERTY(QString status READ status NOTIFY changed)
 public:
  explicit NewsEngine(QObject *parent=nullptr);
  QVariantList articles() const;
+ QVariantList interests() const;
+ Q_INVOKABLE void removeInterest(const QString &word);
  bool busy() const { return pending>0; }
  QString status() const { return message; }
  Q_INVOKABLE void refresh();

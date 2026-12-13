@@ -1,5 +1,8 @@
 #include "newsengine.h"
 #include "ranking.h"
+#include "stories.h"
+#include <QStringList>
+#include <QVector>
 #include "sources.h"
 #include <QHash>
 #include <QSettings>
@@ -14,6 +17,11 @@
 #include <QSet>
 #include <QTimer>
 #include <algorithm>
+static QString publisherOf(const QString &source){
+ if(source.startsWith("BBC "))return "BBC";
+ if(source.startsWith("Guardian ")||source=="The Guardian")return "Guardian";
+ return source;
+}
 static QSet<QString> words(const QString &s) {
  QSet<QString> out;
  const QSet<QString> stop={"this","that","with","from","have","will","your","about","their","after","there","which","what","when","more","news","says","were","been","they","into","over","than"};
@@ -41,13 +49,62 @@ QVariantList NewsEngine::articles() const {
   if(mode=="saved"&&!a.value(4).toBool())continue;
   if(mode=="local"&&a.value(2).toString()!="BBC Yorkshire")continue;
   double score=0;auto tokens=words(a.value(1).toString());
-  for(const auto &w:tokens)score+=weights.value(w);
+  QStringList reasons;
+  for(const auto &w:tokens){score+=weights.value(w);if(weights.value(w)>0.5)reasons.append(w);}
+  std::sort(reasons.begin(),reasons.end(),[&](const QString &x,const QString &y){return weights.value(x)==weights.value(y)?x<y:weights.value(x)>weights.value(y);});
+  while(reasons.size()>3)reasons.removeLast();
   
   double age=qMax<qint64>(0,QDateTime::currentSecsSinceEpoch()-a.value(3).toLongLong())/3600.0;
-  result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2)},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())}});
+  result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2)},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())}});
  }
  if(mode=="personal")std::stable_sort(result.begin(),result.end(),[](const QVariant &a,const QVariant &b){return a.toMap().value("score").toDouble()>b.toMap().value("score").toDouble();});
+ if(mode=="saved")return result;
+ // Group against a fixed representative, not a transitive chain of loosely related stories.
+ struct Group { QVariantMap lead; QSet<QString> tokens; QVariantList coverage; QSet<QString> publishers; };
+ QVector<Group> groups;
+ for(const auto &entry:result){
+  auto row=entry.toMap(); auto tokens=words(row.value("title").toString());
+  const auto publisher=publisherOf(row.value("source").toString());
+  int match=-1;
+  for(int i=0;i<groups.size();++i){
+   const auto &g=groups.at(i);
+   double hours=(row.value("published").toLongLong()-g.lead.value("published").toLongLong())/3600.0;
+   if(Stories::sameEvent(tokens,g.tokens,hours)){match=i;break;}
+  }
+  if(match<0){Group g;g.lead=row;g.tokens=tokens;g.coverage.append(row);g.publishers.insert(publisher);groups.append(g);}
+  else {auto &g=groups[match];g.coverage.append(row);g.publishers.insert(publisher);}
+ }
+ QVariantList candidates;
+ for(auto &g:groups){g.lead.insert("coverage",g.coverage);g.lead.insert("publisherCount",g.publishers.size());candidates.append(g.lead);}
+ if(mode=="headlines")std::stable_sort(candidates.begin(),candidates.end(),[now](const QVariant &x,const QVariant &y){
+  auto importance=[now](const QVariant &v){auto m=v.toMap();double hours=qMax<qint64>(0,now-m.value("published").toLongLong())/3600.0;return 2.0*std::log(1.0+m.value("publisherCount").toInt())+2.0*std::exp(-hours/24.0);};return importance(x)>importance(y);
+ });
+ if(mode!="personal")return candidates;
+ QVariantList diversified; QString previous;int run=0;
+ while(!candidates.isEmpty()){
+  int chosen=-1;
+  // Reserve roughly one in seven positions for fresh, neutral-interest discoveries.
+  if(Stories::discoverySlot(diversified.size())){
+   qint64 newest=-1;
+   for(int i=0;i<candidates.size();++i){auto m=candidates.at(i).toMap();if(std::abs(m.value("affinity").toDouble())>0.5)continue;if(run>=2&&publisherOf(m.value("source").toString())==previous)continue;auto ts=m.value("published").toLongLong();if(ts>newest){newest=ts;chosen=i;}}
+  }
+  bool discovery=chosen>=0;
+  if(chosen<0)for(int i=0;i<candidates.size();++i){if(run<2||publisherOf(candidates.at(i).toMap().value("source").toString())!=previous){chosen=i;break;}}
+  if(chosen<0)chosen=0;
+  auto row=candidates.takeAt(chosen).toMap();row.insert("discovery",discovery);
+  auto publisher=publisherOf(row.value("source").toString());if(publisher==previous)++run;else{previous=publisher;run=1;}diversified.append(row);
+ }
+ return diversified;
+}
+QVariantList NewsEngine::interests() const {
+ QVariantList result;const auto now=QDateTime::currentSecsSinceEpoch();
+ QSqlQuery q("SELECT interests.word,weight,updated FROM interests LEFT JOIN interest_times USING(word)");
+ while(q.next()){double w=Ranking::decay(q.value(1).toDouble(),q.value(2).isNull()?0.0:(now-q.value(2).toLongLong())/86400.0);if(std::abs(w)>=0.1)result.append(QVariantMap{{"word",q.value(0)},{"weight",w}});}
+ std::sort(result.begin(),result.end(),[](const QVariant &a,const QVariant &b){return std::abs(a.toMap().value("weight").toDouble())>std::abs(b.toMap().value("weight").toDouble());});
  return result;
+}
+void NewsEngine::removeInterest(const QString &word){
+ if(!db.transaction())return;QSqlQuery q;q.prepare("DELETE FROM interests WHERE word=?");q.addBindValue(word);if(!q.exec()){db.rollback();return;}q.prepare("DELETE FROM interest_times WHERE word=?");q.addBindValue(word);if(!q.exec()){db.rollback();return;}db.commit();emit changed();
 }
 void NewsEngine::selectMode(const QString &m){mode=m;emit changed();}
 void NewsEngine::feedback(const QString &url,int weight){

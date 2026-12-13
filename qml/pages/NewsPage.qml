@@ -23,6 +23,7 @@ Page {
  }
  PullDownMenu {
  MenuItem { text: qsTr("Settings"); onClicked: pageStack.push(settingsPage) }
+ MenuItem { text: qsTr("Manage interests"); onClicked: pageStack.push(Qt.resolvedUrl("InterestsPage.qml")) }
  MenuItem { text: qsTr("Refresh"); onClicked: news.refresh() }
  }
  delegate: ListItem {
@@ -36,8 +37,11 @@ Page {
  spacing: Theme.paddingSmall
  Label { width: parent.width; text: modelData.title; wrapMode: Text.Wrap; textFormat: Text.PlainText }
  Label { width: parent.width; text: modelData.source; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
+ Label { width: parent.width; visible: modelData.publisherCount > 1; text: qsTr("Full coverage · %1 publishers").arg(modelData.publisherCount); color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall }
  }
  menu: ContextMenu {
+ MenuItem { visible: modelData.coverage && modelData.coverage.length > 1; text: qsTr("Full coverage"); onClicked: pageStack.push(Qt.resolvedUrl("CoveragePage.qml"), { reports: modelData.coverage }) }
+ MenuItem { text: qsTr("Why this story?"); onClicked: pageStack.push(Qt.resolvedUrl("ExplanationPage.qml"), { story: modelData }) }
  MenuItem { text: qsTr("More like this"); onClicked: news.feedback(modelData.url,6) }
  MenuItem { text: qsTr("Less like this"); onClicked: news.feedback(modelData.url,-6) }
  MenuItem { text: modelData.saved ? qsTr("Remove saved article") : qsTr("Save article"); onClicked: news.save(modelData.url) }

@@ -1,0 +1,17 @@
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+Page {
+ SilicaListView {
+ anchors.fill: parent
+ model: news.interests
+ header: PageHeader { title: qsTr("Learned interests") }
+ delegate: ListItem {
+ width: ListView.view.width
+ contentHeight: Theme.itemSizeMedium
+ Label { x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; text: modelData.word + "  " + Number(modelData.weight).toFixed(1); textFormat: Text.PlainText }
+ menu: ContextMenu { MenuItem { text: qsTr("Forget interest"); onClicked: news.removeInterest(modelData.word) } }
+ }
+ ViewPlaceholder { enabled: news.interests.length===0; text: qsTr("No learned interests yet") }
+ VerticalScrollDecorator {}
+ }
+}
