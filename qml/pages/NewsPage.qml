@@ -61,6 +61,7 @@ Page {
  width: parent.width
  PageHeader { title: qsTr("Settings") }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Reset learned interests"); onClicked: news.resetLearning() }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("News sources and edition"); onClicked: pageStack.push(Qt.resolvedUrl("SourcesPage.qml")) }
  SectionHeader { text: qsTr("About") }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTr("Current 0.1.0 Alpha 1 — local news personalisation prototype.") }
  }
