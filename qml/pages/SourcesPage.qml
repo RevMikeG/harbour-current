@@ -8,6 +8,7 @@ Page {
  header: Column {
  width: parent.width
  PageHeader { title: qsTr("News sources") }
+ TextSwitch { width: parent.width; text: qsTr("Wider news discovery"); description: qsTr("Use GDELT to find additional news. General queries only; reading history stays local."); checked: news.discoveryEnabled; automaticCheck: false; onClicked: news.setDiscoveryEnabled(!news.discoveryEnabled) }
  ComboBox {
  width: parent.width
  label: qsTr("News language")
