@@ -16,6 +16,7 @@ Page {
  MenuItem { text: qsTr("For you"); onClicked: news.selectMode("personal") }
  MenuItem { text: qsTr("Headlines"); onClicked: news.selectMode("headlines") }
  MenuItem { text: qsTr("Local"); onClicked: news.selectMode("local") }
+ MenuItem { text: qsTr("Following"); onClicked: news.selectMode("following") }
  MenuItem { text: qsTr("Saved"); onClicked: news.selectMode("saved") }
  }
  }
@@ -23,6 +24,8 @@ Page {
  }
  PullDownMenu {
  MenuItem { text: qsTr("Settings"); onClicked: pageStack.push(settingsPage) }
+ MenuItem { text: qsTr("Search"); onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml")) }
+ MenuItem { text: qsTr("Manage following"); onClicked: pageStack.push(Qt.resolvedUrl("FollowingPage.qml")) }
  MenuItem { text: qsTr("Manage interests"); onClicked: pageStack.push(Qt.resolvedUrl("InterestsPage.qml")) }
  MenuItem { text: qsTr("Refresh"); onClicked: news.refresh() }
  }
@@ -41,6 +44,7 @@ Page {
  }
  menu: ContextMenu {
  MenuItem { visible: modelData.coverage && modelData.coverage.length > 1; text: qsTr("Full coverage"); onClicked: pageStack.push(Qt.resolvedUrl("CoveragePage.qml"), { reports: modelData.coverage }) }
+ MenuItem { text: news.followedSources.indexOf(modelData.publisher)>=0 ? qsTr("Unfollow publication") : qsTr("Follow publication"); onClicked: news.followSource(modelData.publisher,news.followedSources.indexOf(modelData.publisher)<0) }
  MenuItem { text: qsTr("Why this story?"); onClicked: pageStack.push(Qt.resolvedUrl("ExplanationPage.qml"), { story: modelData }) }
  MenuItem { text: qsTr("More like this"); onClicked: news.feedback(modelData.url,6) }
  MenuItem { text: qsTr("Less like this"); onClicked: news.feedback(modelData.url,-6) }
