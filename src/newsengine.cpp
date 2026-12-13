@@ -65,16 +65,44 @@ void NewsEngine::setSourceEnabled(const QString &name,bool enabled){
  bool known=false;for(const auto &s:newsSources())if(s.name==name){known=true;break;}if(!known)return;
  QSettings settings;auto list=settings.value("disabledSources").toStringList();list.removeAll(name);if(!enabled)list.append(name);settings.setValue("disabledSources",list);emit changed();
 }
+QStringList NewsEngine::topics() const {return QSettings().value("following/topics").toStringList();}
+QStringList NewsEngine::followedSources() const {return QSettings().value("following/sources").toStringList();}
+void NewsEngine::followTopic(const QString &topic){
+ auto t=topic.simplified().toCaseFolded().left(120);auto list=topics();if(t.isEmpty()||list.contains(t)||list.size()>=100)return;
+ list.append(t);QSettings().setValue("following/topics",list);emit changed();
+}
+void NewsEngine::unfollowTopic(const QString &topic){auto list=topics();list.removeAll(topic);QSettings().setValue("following/topics",list);emit changed();}
+void NewsEngine::followSource(const QString &source,bool enabled){
+ bool known=false;for(const auto &s:newsSources())if(publisherOf(s.name)==source){known=true;break;}if(!known)return;
+ auto list=followedSources();list.removeAll(source);if(enabled)list.append(source);QSettings().setValue("following/sources",list);emit changed();
+}
+QVariantList NewsEngine::search(const QString &query) const {
+ QVariantList result;const auto term=query.simplified();if(term.isEmpty())return result;
+ QSet<QString> allowed;const auto disabled=QSettings().value("disabledSources").toStringList();
+ for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled))allowed.insert(s.name);
+ QSqlQuery q("SELECT url,title,source,published,saved FROM articles ORDER BY published DESC");
+ while(q.next()&&result.size()<200){
+ if(!allowed.contains(q.value(2).toString()))continue;
+ if(!q.value(1).toString().contains(term,Qt::CaseInsensitive)&&!q.value(2).toString().contains(term,Qt::CaseInsensitive))continue;
+ result.append(QVariantMap{{"url",q.value(0)},{"title",q.value(1)},{"source",q.value(2)},{"publisher",publisherOf(q.value(2).toString())},{"published",q.value(3)},{"saved",q.value(4)}});
+ }return result;
+}
 QVariantList NewsEngine::articles() const {
  QVariantList result; QHash<QString,double> weights; const auto now=QDateTime::currentSecsSinceEpoch(); QSqlQuery q("SELECT interests.word,weight,updated FROM interests LEFT JOIN interest_times USING(word)");
  while(q.next()) weights.insert(q.value(0).toString(),Ranking::decay(q.value(1).toDouble(),q.value(2).isNull()?0.0:(now-q.value(2).toLongLong())/86400.0));
  QSqlQuery a(mode=="saved"?"SELECT articles.url,title,source,published,saved,opened.opened FROM articles LEFT JOIN opened ON articles.url=opened.url WHERE saved=1 ORDER BY published DESC":"SELECT articles.url,title,source,published,saved,opened.opened FROM articles LEFT JOIN opened ON articles.url=opened.url ORDER BY published DESC");
  const auto disabled=QSettings().value("disabledSources").toStringList();QSet<QString> allowed,local;
  for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled)){allowed.insert(s.name);if(s.region==region())local.insert(s.name);}
+ const auto followed=followedSources();const auto terms=topics();
  while(a.next()){
   if(mode=="saved"&&!a.value(4).toBool())continue;
   if(mode!="saved"&&!allowed.contains(a.value(2).toString()))continue;
   if(mode=="local"&&!local.contains(a.value(2).toString()))continue;
+  if(mode=="following"){
+   bool matches=followed.contains(publisherOf(a.value(2).toString()));
+   for(const auto &t:terms)if(a.value(1).toString().contains(t,Qt::CaseInsensitive)){matches=true;break;}
+   if(!matches)continue;
+  }
   if(mode!="saved"&&result.size()>=1500)break;
   double score=0;auto tokens=words(a.value(1).toString());
   QStringList reasons;
@@ -83,10 +111,10 @@ QVariantList NewsEngine::articles() const {
   while(reasons.size()>3)reasons.removeLast();
   
   double age=qMax<qint64>(0,QDateTime::currentSecsSinceEpoch()-a.value(3).toLongLong())/3600.0;
-  result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2)},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())}});
+  result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2)},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())}});
  }
  if(mode=="personal")std::stable_sort(result.begin(),result.end(),[](const QVariant &a,const QVariant &b){return a.toMap().value("score").toDouble()>b.toMap().value("score").toDouble();});
- if(mode=="saved")return result;
+ if(mode=="saved"||mode=="following")return result;
  // Group against a fixed representative, not a transitive chain of loosely related stories.
  struct Group { QVariantMap lead; QSet<QString> tokens; QVariantList coverage; QSet<QString> publishers; };
  QVector<Group> groups;
