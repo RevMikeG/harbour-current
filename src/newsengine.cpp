@@ -102,7 +102,7 @@ QVariantList NewsEngine::search(const QString &query) const {
  }return result;
 }
 QVariantList NewsEngine::articles() const {
- QVariantList result; QHash<QString,double> weights; const auto now=QDateTime::currentSecsSinceEpoch(); QSqlQuery q("SELECT interests.word,weight,updated FROM interests LEFT JOIN interest_times USING(word)");
+ QVariantList result; QHash<QString,double> weights; const auto now=(QDateTime::currentMSecsSinceEpoch()/1000); QSqlQuery q("SELECT interests.word,weight,updated FROM interests LEFT JOIN interest_times USING(word)");
  while(q.next()) weights.insert(q.value(0).toString(),Ranking::decay(q.value(1).toDouble(),q.value(2).isNull()?0.0:(now-q.value(2).toLongLong())/86400.0));
  QSqlQuery a(mode=="saved"?"SELECT articles.url,title,source,published,saved,opened.opened FROM articles LEFT JOIN opened ON articles.url=opened.url WHERE saved=1 ORDER BY published DESC":"SELECT articles.url,title,source,published,saved,opened.opened FROM articles LEFT JOIN opened ON articles.url=opened.url ORDER BY published DESC");
  const auto disabled=QSettings().value("disabledSources").toStringList();QSet<QString> allowed,local;
@@ -131,7 +131,7 @@ QVariantList NewsEngine::articles() const {
 #ifdef CURRENT_WITH_E5
   if(mode=="personal"&&semanticReady){auto it=vectors.constFind(a.value(1).toString());if(it!=vectors.constEnd())semanticBoost=3.0*Semantic::relevance(it.value(),history);}
 #endif
-  double age=qMax<qint64>(0,QDateTime::currentSecsSinceEpoch()-a.value(3).toLongLong())/3600.0;
+  double age=qMax<qint64>(0,(QDateTime::currentMSecsSinceEpoch()/1000)-a.value(3).toLongLong())/3600.0;
   result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2).toString().startsWith("GDELT:")?publisherOf(a.value(2).toString()):a.value(2).toString()},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())+semanticBoost},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())+semanticBoost},{"semanticBoost",semanticBoost}});
  }
  if(mode=="personal")std::stable_sort(result.begin(),result.end(),[](const QVariant &a,const QVariant &b){return a.toMap().value("score").toDouble()>b.toMap().value("score").toDouble();});
@@ -174,14 +174,15 @@ QVariantList NewsEngine::articles() const {
  return diversified;
 }
 QVariantList NewsEngine::interests() const {
- QVariantList result;const auto now=QDateTime::currentSecsSinceEpoch();
+ QVariantList result;const auto now=(QDateTime::currentMSecsSinceEpoch()/1000);
  QSqlQuery q("SELECT interests.word,weight,updated FROM interests LEFT JOIN interest_times USING(word)");
  while(q.next()){double w=Ranking::decay(q.value(1).toDouble(),q.value(2).isNull()?0.0:(now-q.value(2).toLongLong())/86400.0);if(std::abs(w)>=0.1)result.append(QVariantMap{{"word",q.value(0)},{"weight",w}});}
  std::sort(result.begin(),result.end(),[](const QVariant &a,const QVariant &b){return std::abs(a.toMap().value("weight").toDouble())>std::abs(b.toMap().value("weight").toDouble());});
  return result;
 }
 void NewsEngine::removeInterest(const QString &word){
- if(!db.transaction())return;QSqlQuery q;q.prepare("DELETE FROM interests WHERE word=?");q.addBindValue(word);if(!q.exec()){db.rollback();return;}q.prepare("DELETE FROM interest_times WHERE word=?");q.addBindValue(word);if(!q.exec()){db.rollback();return;}
+ if(!db.transaction())return;
+ QSqlQuery q;q.prepare("DELETE FROM interests WHERE word=?");q.addBindValue(word);if(!q.exec()){db.rollback();return;}q.prepare("DELETE FROM interest_times WHERE word=?");q.addBindValue(word);if(!q.exec()){db.rollback();return;}
  QSqlQuery events("SELECT url,title FROM semantic_events");QStringList remove;while(events.next())if(words(events.value(1).toString()).contains(word))remove.append(events.value(0).toString());events.finish();for(const auto &url:remove){QSqlQuery del;del.prepare("DELETE FROM semantic_events WHERE url=?");del.addBindValue(url);if(!del.exec()){db.rollback();return;}}db.commit();emit changed();
 }
 void NewsEngine::selectMode(const QString &m){mode=m;
@@ -194,7 +195,7 @@ void NewsEngine::feedback(const QString &url,int weight){
  QSqlQuery q;q.prepare("SELECT title FROM articles WHERE url=?");q.addBindValue(url);if(!q.exec()||!q.next())return;
  const auto headline=q.value(0).toString();auto tokens=words(headline); q.finish();
  if(!db.transaction())return;
- const auto now=QDateTime::currentSecsSinceEpoch();
+ const auto now=(QDateTime::currentMSecsSinceEpoch()/1000);
  if(weight==1){ QSqlQuery o; o.prepare("INSERT OR IGNORE INTO opened(url,opened) VALUES(?,?)"); o.addBindValue(url);o.addBindValue(now);if(!o.exec()||o.numRowsAffected()!=1){db.rollback();return;} }
  for(const auto &w:tokens){
  QSqlQuery i;i.prepare("INSERT OR IGNORE INTO interests(word,weight) VALUES(?,0)");i.addBindValue(w);i.exec();
@@ -219,14 +220,15 @@ void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q
 void NewsEngine::refresh(){
  if(busy()||!db.isOpen())return;
  QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled))feeds.append(s);
- const bool discover=discoveryEnabled()&&QDateTime::currentSecsSinceEpoch()-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
+ const bool discover=discoveryEnabled()&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
  if(feeds.isEmpty()&&!discover){message=tr("No enabled feeds due for refresh");emit changed();return;}
  pending=feeds.size()+(discover?1:0);message="Refreshing";emit changed();
  if(discover)refreshDiscovery();
  for(const auto &feed:feeds){
  QNetworkRequest request{QUrl(feed.url)};
  request.setRawHeader("User-Agent","Current/0.1.0 (Sailfish news reader)");
- request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,QNetworkRequest::NoLessSafeRedirectPolicy);
+ // Qt 5.6: do not automatically follow unverified redirects.
+ // Explicit redirect handling is deferred until it can enforce HTTPS safety.
  auto reply=network.get(request);
  QTimer::singleShot(30000,reply,[reply](){if(reply->isRunning())reply->abort();});
  connect(reply,&QNetworkReply::finished,this,[this,reply,feed](){
@@ -245,7 +247,7 @@ void NewsEngine::refresh(){
  item=false;QUrl link(url.trimmed());
  if(!title.trimmed().isEmpty()&&link.isValid()&&!link.host().isEmpty()&&(link.scheme()=="https"||link.scheme()=="http")){
  auto time=QDateTime::fromString(date,Qt::RFC2822Date);if(!time.isValid())time=QDateTime::fromString(date,Qt::ISODate);
- QSqlQuery q;q.prepare("INSERT OR IGNORE INTO articles(url,title,source,published) VALUES(?,?,?,?)");q.addBindValue(link.toString());q.addBindValue(title.trimmed());q.addBindValue(feed.name);q.addBindValue(time.isValid()?time.toSecsSinceEpoch():QDateTime::currentSecsSinceEpoch());q.exec();
+ QSqlQuery q;q.prepare("INSERT OR IGNORE INTO articles(url,title,source,published) VALUES(?,?,?,?)");q.addBindValue(link.toString());q.addBindValue(title.trimmed());q.addBindValue(feed.name);q.addBindValue(time.isValid()?(time.toMSecsSinceEpoch()/1000):(QDateTime::currentMSecsSinceEpoch()/1000));q.exec();
  }
  }
  }
@@ -256,7 +258,7 @@ void NewsEngine::refresh(){
 }
 
 void NewsEngine::finishRefresh(){
- if(--pending==0){if(message=="Refreshing")message=tr("Refresh complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue(QDateTime::currentSecsSinceEpoch()-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");
+ if(--pending==0){if(message=="Refreshing")message=tr("Refresh complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");
 #ifdef CURRENT_WITH_E5
  scheduleSemantic();
 #endif
@@ -264,7 +266,7 @@ void NewsEngine::finishRefresh(){
 }
 void NewsEngine::refreshDiscovery(){
  const QString lang=language();
- QSettings().setValue("discovery/lastAttempt",QDateTime::currentSecsSinceEpoch());
+ QSettings().setValue("discovery/lastAttempt",(QDateTime::currentMSecsSinceEpoch()/1000));
  QUrl endpoint("https://api.gdeltproject.org/api/v2/doc/doc");
  QUrlQuery query;
  // Fixed editorial query, independent of reading history and followed topics.
@@ -283,7 +285,7 @@ void NewsEngine::refreshDiscovery(){
  if(!url.isValid()||url.host().isEmpty()||!url.userInfo().isEmpty()||(url.scheme()!="https"&&url.scheme()!="http")||title.isEmpty())continue;
  auto time=QDateTime::fromString(item.value("seendate").toString(),"yyyyMMdd'T'HHmmss'Z'");time.setTimeSpec(Qt::UTC);if(!time.isValid())continue;
  auto domain=url.host().toLower();if(domain.startsWith("www."))domain=domain.mid(4);
- QSqlQuery q;q.prepare("INSERT OR IGNORE INTO articles(url,title,source,published) VALUES(?,?,?,?)");q.addBindValue(url.toString());q.addBindValue(title);q.addBindValue("GDELT:"+lang+":"+domain);q.addBindValue(time.toSecsSinceEpoch());q.exec();
+ QSqlQuery q;q.prepare("INSERT OR IGNORE INTO articles(url,title,source,published) VALUES(?,?,?,?)");q.addBindValue(url.toString());q.addBindValue(title);q.addBindValue("GDELT:"+lang+":"+domain);q.addBindValue((time.toMSecsSinceEpoch()/1000));q.exec();
  }
  }
  reply->deleteLater();finishRefresh();
@@ -318,7 +320,7 @@ void NewsEngine::scheduleSemantic(){
  for(const auto &title:wanted){if(vectors.contains(title)||inFlight.contains(title)||failed.contains(title))continue;if(inFlight.size()>=16)break;if(semanticWorker.request(title,title))inFlight.insert(title);}
 }
 std::vector<Semantic::Example> NewsEngine::semanticHistory() const{
- std::vector<Semantic::Example> result;const auto now=QDateTime::currentSecsSinceEpoch();
+ std::vector<Semantic::Example> result;const auto now=(QDateTime::currentMSecsSinceEpoch()/1000);
  QSqlQuery q("SELECT title,weight,updated FROM semantic_events ORDER BY updated DESC LIMIT 200");
  while(q.next()){auto it=vectors.constFind(q.value(0).toString());if(it==vectors.constEnd())continue;double w=Ranking::decay(q.value(1).toDouble(),(now-q.value(2).toLongLong())/86400.0);if(std::abs(w)>=0.1)result.push_back({it.value(),w});}return result;
 }
