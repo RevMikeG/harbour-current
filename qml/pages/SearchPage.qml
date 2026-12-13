@@ -17,7 +17,7 @@ Page {
  delegate: ListItem {
  width: ListView.view.width
  contentHeight: details.height+Theme.paddingLarge
- onClicked: { var url=modelData.url; news.feedback(url,1); Qt.openUrlExternally(url) }
+ onClicked: { var story=modelData; news.feedback(story.url,1); pageStack.push(Qt.resolvedUrl("ArticlePage.qml"), { story: story }) }
  Column {
  id: details
  x: Theme.horizontalPageMargin
