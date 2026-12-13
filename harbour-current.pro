@@ -37,3 +37,5 @@ icon172.files = $$PWD/icons/172x172/harbour-current.png
 !exists($$PWD/icons/172x172/harbour-current.png): error("Generate launcher icons using scripts/render-icons.py first")
 INSTALLS += icon172
 DISTFILES += icons/harbour-current.svg scripts/render-icons.py scripts/check-pulley-menus.py
+
+DISTFILES += qml/pages/ArticlePage.qml
