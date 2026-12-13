@@ -13,6 +13,7 @@ class NewsEngine : public QObject {
  Q_PROPERTY(QString language READ language NOTIFY changed)
  Q_PROPERTY(QStringList topics READ topics NOTIFY changed)
  Q_PROPERTY(QStringList followedSources READ followedSources NOTIFY changed)
+ Q_PROPERTY(bool discoveryEnabled READ discoveryEnabled NOTIFY changed)
  Q_PROPERTY(bool busy READ busy NOTIFY changed)
  Q_PROPERTY(QString status READ status NOTIFY changed)
 public:
@@ -32,6 +33,8 @@ public:
  Q_INVOKABLE void setLanguage(const QString &value);
  Q_INVOKABLE void setSourceEnabled(const QString &name,bool enabled);
  Q_INVOKABLE void removeInterest(const QString &word);
+ bool discoveryEnabled() const;
+ Q_INVOKABLE void setDiscoveryEnabled(bool enabled);
  bool busy() const { return pending>0; }
  QString status() const { return message; }
  Q_INVOKABLE void refresh();
@@ -44,6 +47,8 @@ signals:
 private:
  QSqlDatabase db;
  QNetworkAccessManager network;
+ void refreshDiscovery();
+ void finishRefresh();
  int pending=0;
  QString mode="personal",message;
 };
