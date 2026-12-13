@@ -7,7 +7,8 @@ using Vector=std::vector<float>;
 inline bool normalize(Vector &v){
  double sum=0;for(float x:v){if(!std::isfinite(x))return false;sum+=double(x)*x;}
  if(sum<1e-12)return false;
- for(float &x:v)x=float(x/std::sqrt(sum));return true;
+ for(float &x:v)x=float(x/std::sqrt(sum));
+ return true;
 }
 inline double cosine(const Vector &a,const Vector &b){
  if(a.empty()||a.size()!=b.size())return 0;
