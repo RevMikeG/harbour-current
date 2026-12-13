@@ -12,6 +12,7 @@ Page {
  PageHeader { title: qsTr("Why this story?") }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: story.title || ""; wrapMode: Text.Wrap; textFormat: Text.PlainText }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: story.discovery ? qsTr("Selected to help you discover something new.") : story.reasons && story.reasons.length ? qsTr("Matches learned headline terms: %1. These are used in your personalised edition.").arg(story.reasons.join(", ")) : qsTr("No strong matching learned terms. Freshness and coverage also help select stories.") }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; visible: story.semanticBoost > 0.05; text: qsTr("Local semantic matching also found similarities to articles you previously interacted with.") }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTr("Your learned interests are stored on this device.") }
  }
  }
