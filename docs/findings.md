@@ -7,3 +7,5 @@ Reported (RevMikeG, 2026-12-13): Alpha 1 SDK build and Harbour validation passed
 
 ## 2026-12-14 — Reader navigation regression
 Reported device log: NewsPage.qml:35: ReferenceError: pageStack is not defined. Source inspection confirms feedback ran before navigation. Fix passes the ApplicationWindow pageStack explicitly through reader, search and coverage pages; records opening only when the reader becomes active. Device verification pending.
+
+- 2026-12-14: RevMikeG reports 12/12 navigation regression checks passed on 0.1.0-3, including no pageStack errors in runtime logs. See docs/testing/alpha2-navigation.md. Other verification gates remain open.
