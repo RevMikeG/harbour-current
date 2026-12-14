@@ -49,6 +49,8 @@ static QSet<QString> words(const QString &s) {
  return out;
 }
 NewsEngine::NewsEngine(QObject *p):QObject(p) {
+ // Connect before exposing the engine to QML, so invalidation precedes bindings.
+ connect(this,&NewsEngine::changed,this,[this](){articleCacheValid=false;},Qt::DirectConnection);
  auto path=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
  QDir().mkpath(path);
  db=QSqlDatabase::addDatabase("QSQLITE");
@@ -128,12 +130,17 @@ void NewsEngine::setAutoLoadArticles(bool enabled){QSettings().setValue("reader/
 void NewsEngine::setReadingSize(int size){QSettings().setValue("reader/fontSize",qBound(0,size,2));emit readingPreferencesChanged();}
 void NewsEngine::setHideRead(bool enabled){QSettings().setValue("reader/hideRead",enabled);emit changed();}
 QVariantList NewsEngine::articles() const {
+ if(!articleCacheValid){articleCache=buildArticles();articleCacheValid=true;}
+ return articleCache;
+}
+QVariantList NewsEngine::buildArticles() const {
  QElapsedTimer elapsed;elapsed.start();
  QVariantList result; QHash<QString,double> weights; const auto now=(QDateTime::currentMSecsSinceEpoch()/1000); QSqlQuery q("SELECT interests.word,weight,updated FROM interests LEFT JOIN interest_times USING(word)");
  while(q.next()) weights.insert(q.value(0).toString(),Ranking::decay(q.value(1).toDouble(),q.value(2).isNull()?0.0:(now-q.value(2).toLongLong())/86400.0));
  QSqlQuery a(mode=="saved"?"SELECT articles.url,title,source,published,saved,opened.opened,article_content.summary FROM articles LEFT JOIN opened ON articles.url=opened.url LEFT JOIN article_content ON articles.url=article_content.url WHERE saved=1 ORDER BY published DESC":"SELECT articles.url,title,source,published,saved,opened.opened,article_content.summary FROM articles LEFT JOIN opened ON articles.url=opened.url LEFT JOIN article_content ON articles.url=article_content.url ORDER BY published DESC");
  const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();QSet<QString> allowed,local;
- for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled,enabled)){allowed.insert(s.name);if(s.region==region())local.insert(s.name);}
+ const auto selectedRegion=region(), selectedLanguage=language();
+ for(const auto &s:newsSources())if(sourceActive(s,selectedRegion,selectedLanguage,disabled,enabled)){allowed.insert(s.name);if(s.region==selectedRegion)local.insert(s.name);}
  const auto followed=followedSources();const auto terms=topics();
 #ifdef CURRENT_WITH_E5
  const auto history=mode=="personal"&&semanticReady?semanticHistory():std::vector<Semantic::Example>{};
@@ -161,7 +168,7 @@ QVariantList NewsEngine::articles() const {
 #ifdef CURRENT_WITH_E5
   if(mode=="personal"&&semanticReady){auto it=vectors.constFind(a.value(1).toString());if(it!=vectors.constEnd())semanticBoost=3.0*Semantic::relevance(it.value(),history);}
 #endif
-  double age=qMax<qint64>(0,(QDateTime::currentMSecsSinceEpoch()/1000)-a.value(3).toLongLong())/3600.0;
+  double age=qMax<qint64>(0,now-a.value(3).toLongLong())/3600.0;
   result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2).toString().startsWith("GDELT:")?publisherOf(a.value(2).toString()):a.value(2).toString()},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())+semanticBoost},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())+semanticBoost},{"semanticBoost",semanticBoost},{"read",!a.value(5).isNull()},{"summary",a.value(6).toString().simplified().left(320)}});
  }
  if(mode=="personal")std::stable_sort(result.begin(),result.end(),[](const QVariant &a,const QVariant &b){return a.toMap().value("score").toDouble()>b.toMap().value("score").toDouble();});
@@ -323,8 +330,8 @@ void NewsEngine::refresh(){
  imageAttempted.clear();
  QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled,enabled))feeds.append(s);
  const bool discover=discoveryEnabled()&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
- if(feeds.isEmpty()&&!discover){message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit changed();return;}
- pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit changed();
+ if(feeds.isEmpty()&&!discover){message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit refreshStateChanged();return;}
+ pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit refreshStateChanged();
  if(discover)refreshDiscovery();
  queuedFeeds=feeds;
  activeFeeds=0;
@@ -419,6 +426,7 @@ void NewsEngine::finishRefresh(){
  scheduleSemantic();
 #endif
  emit changed();
+ emit refreshStateChanged();
  }
 }
 void NewsEngine::refreshDiscovery(){
