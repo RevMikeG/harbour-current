@@ -1071,5 +1071,109 @@
       <source>Refresh publication</source>
       <translation>Publikation aktualisieren</translation>
     </message>
+    <message id="current-feed-health">
+      <source>Feed health</source>
+      <translation>Feed-Status</translation>
+    </message>
+    <message id="current-health-summary">
+      <source>%1 successful · %2 failed · %3 pending</source>
+      <translation>%1 erfolgreich · %2 fehlgeschlagen · %3 ausstehend</translation>
+    </message>
+    <message id="current-health-discovery-failed">
+      <source>News discovery failed</source>
+      <translation>Nachrichtensuche fehlgeschlagen</translation>
+    </message>
+    <message id="current-health-ok">
+      <source>Successful</source>
+      <translation>Erfolgreich</translation>
+    </message>
+    <message id="current-health-failed">
+      <source>Failed</source>
+      <translation>Fehlgeschlagen</translation>
+    </message>
+    <message id="current-health-loading">
+      <source>Refreshing</source>
+      <translation>Wird aktualisiert</translation>
+    </message>
+    <message id="current-health-retrying">
+      <source>Waiting to retry</source>
+      <translation>Wiederholung ausstehend</translation>
+    </message>
+    <message id="current-health-unknown">
+      <source>Not yet refreshed</source>
+      <translation>Noch nicht aktualisiert</translation>
+    </message>
+    <message id="current-health-timeout">
+      <source>Request timed out</source>
+      <translation>Zeitüberschreitung</translation>
+    </message>
+    <message id="current-health-oversize">
+      <source>Feed exceeds size limit</source>
+      <translation>Feed überschreitet Größenlimit</translation>
+    </message>
+    <message id="current-health-redirect">
+      <source>Redirect rejected</source>
+      <translation>Weiterleitung abgelehnt</translation>
+    </message>
+    <message id="current-health-auth">
+      <source>Authentication required</source>
+      <translation>Anmeldung erforderlich</translation>
+    </message>
+    <message id="current-health-payment">
+      <source>Payment required</source>
+      <translation>Zahlung erforderlich</translation>
+    </message>
+    <message id="current-health-forbidden">
+      <source>Access forbidden</source>
+      <translation>Zugriff verweigert</translation>
+    </message>
+    <message id="current-health-not-found">
+      <source>Feed not found</source>
+      <translation>Feed nicht gefunden</translation>
+    </message>
+    <message id="current-health-rate-limit">
+      <source>Rate limit reached</source>
+      <translation>Anfragelimit erreicht</translation>
+    </message>
+    <message id="current-health-http">
+      <source>HTTP error</source>
+      <translation>HTTP-Fehler</translation>
+    </message>
+    <message id="current-health-network">
+      <source>Network connection failed</source>
+      <translation>Netzwerkverbindung fehlgeschlagen</translation>
+    </message>
+    <message id="current-health-database">
+      <source>Database error</source>
+      <translation>Datenbankfehler</translation>
+    </message>
+    <message id="current-health-xml">
+      <source>Invalid feed content</source>
+      <translation>Ungültiger Feed-Inhalt</translation>
+    </message>
+    <message id="current-health-never">
+      <source>Never</source>
+      <translation>Nie</translation>
+    </message>
+    <message id="current-health-problems-only">
+      <source>Problematic feeds only</source>
+      <translation>Nur problematische Feeds</translation>
+    </message>
+    <message id="current-health-last-success">
+      <source>Last successful refresh: %1</source>
+      <translation>Letzte erfolgreiche Aktualisierung: %1</translation>
+    </message>
+    <message id="current-health-last-attempt">
+      <source>Last attempt: %1</source>
+      <translation>Letzter Versuch: %1</translation>
+    </message>
+    <message id="current-health-disable">
+      <source>Disable subscription</source>
+      <translation>Abonnement deaktivieren</translation>
+    </message>
+    <message id="current-health-no-problems">
+      <source>No recorded feed problems</source>
+      <translation>Keine bekannten Feed-Probleme</translation>
+    </message>
   </context>
 </TS>
