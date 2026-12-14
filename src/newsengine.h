@@ -21,6 +21,8 @@ class NewsEngine : public QObject {
  Q_PROPERTY(QVariantList articles READ articles NOTIFY changed)
  Q_PROPERTY(QVariantList interests READ interests NOTIFY changed)
  Q_PROPERTY(QVariantList sources READ sources NOTIFY changed)
+ Q_PROPERTY(QVariantList feedHealth READ feedHealth NOTIFY feedHealthChanged)
+ Q_PROPERTY(QString refreshSummary READ refreshSummary NOTIFY feedHealthChanged)
  Q_PROPERTY(QString region READ region NOTIFY changed)
  Q_PROPERTY(QString language READ language NOTIFY changed)
  Q_PROPERTY(QString editionCountry READ editionCountry NOTIFY changed)
@@ -46,6 +48,8 @@ public:
  Q_INVOKABLE void followSource(const QString &source,bool enabled);
  Q_INVOKABLE QVariantList search(const QString &query) const;
  QVariantList sources() const;
+ QVariantList feedHealth() const;
+ QString refreshSummary() const;
  Q_INVOKABLE void addCustomSource(const QString &url,const QString &name,const QString &country,const QString &category,const QString &language);
  Q_INVOKABLE QString exportOpml() const;
  Q_INVOKABLE QVariantMap previewOpml(const QString &xml) const;
@@ -99,6 +103,7 @@ signals:
  void changed();
  void customValidationChanged();
  void refreshStateChanged();
+ void feedHealthChanged();
  void readingPreferencesChanged();
  void imagePreferenceChanged();
  void imageAvailable(const QString &article);
@@ -125,6 +130,10 @@ private:
  void fetchArticleHop(const QString &key,const QUrl &target,int redirects);
  QList<NewsSource> queuedFeeds;
  QHash<QString,int> feedAttempts;
+ QHash<QString,QString> liveFeedStates;
+ int feedSuccesses=0,feedFailures=0,feedTotal=0;
+ bool discoveryAttempted=false,discoveryFailed=false;
+ void recordFeedHealth(const NewsSource &feed,const QString &state,int http,const QString &reason,int articles);
  bool refreshStarted=false;
  void beginRefresh(bool startup,const QString &publication=QString());
  int activeFeeds=0;
