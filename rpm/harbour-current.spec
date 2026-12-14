@@ -1,6 +1,6 @@
 Name: harbour-current
-Version: 0.1.6
-Release: 2
+Version: 0.1.7
+Release: 1
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0
 URL: https://github.com/RevMikeG/harbour-current
@@ -35,6 +35,10 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Mon Dec 14 2026 Current contributors - 0.1.7-1
+- Add 144 optional politics, education, academia and church feed candidates
+- Extend translated category selection and custom/OPML metadata validation
+
 * Mon Dec 14 2026 Current contributors - 0.1.6-2
 - Defer automatic startup refresh and retry transient RSS failures
 - Distinguish timeouts, oversized responses and discovery failures in diagnostics
