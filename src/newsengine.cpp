@@ -342,14 +342,21 @@ void NewsEngine::pumpFeeds(){
  connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>4*1024*1024)reply->abort();});
  connect(reply,&QNetworkReply::finished,this,[this,reply,feed](){
  QElapsedTimer elapsed;elapsed.start();
- if(reply->error()==QNetworkReply::NoError&&db.transaction()){
+ const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+ const auto redirect=reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
+ QString failure;int accepted=0;
+ if(reply->error()!=QNetworkReply::NoError)failure=reply->errorString();
+ else if(!redirect.isEmpty()||(status>=300&&status<400))failure=QStringLiteral("HTTP redirect (not followed)");
+ else if(status<200||status>=300)failure=QStringLiteral("Unexpected HTTP status");
+ if(failure.isEmpty()&&db.transaction()){
  bool writesOk=true;
  QXmlStreamReader xml(reply->readAll());
- QString title,url,date,summary,body,author,image;bool item=false;
+ QString title,url,date,summary,body,author,image;bool item=false;bool rootSeen=false;
  while(!xml.atEnd()){
  xml.readNext();
  if(xml.isStartElement()){
  auto n=xml.name();
+ if(!rootSeen){rootSeen=true;if(n!="rss"&&n!="feed"&&n!="RDF"){failure=QStringLiteral("Not RSS or Atom");break;}}
  if(n=="item"||n=="entry"){item=true;title.clear();url.clear();date.clear();summary.clear();body.clear();author.clear();image.clear();}
  else if(item&&image.isEmpty()&&((xml.namespaceUri()=="http://search.yahoo.com/mrss/"&&(n=="thumbnail"||n=="content")&&xml.attributes().value("medium")!="video")||(n=="enclosure"&&xml.attributes().value("type").toString().startsWith("image/")))){
  const auto candidate=QUrl(xml.attributes().value("url").toString());
@@ -364,6 +371,7 @@ void NewsEngine::pumpFeeds(){
  }else if(xml.isEndElement()&&(xml.name()=="item"||xml.name()=="entry")){
  item=false;QUrl link(url.trimmed());
  if(!title.trimmed().isEmpty()&&link.isValid()&&!link.host().isEmpty()&&(link.scheme()=="https"||link.scheme()=="http")){
+ ++accepted;
  auto time=QDateTime::fromString(date,Qt::RFC2822Date);if(!time.isValid())time=QDateTime::fromString(date,Qt::ISODate);
  QSqlQuery q;q.prepare("INSERT OR IGNORE INTO articles(url,title,source,published) VALUES(?,?,?,?)");q.addBindValue(link.toString());q.addBindValue(title.trimmed());q.addBindValue(feed.name);q.addBindValue(time.isValid()?(time.toMSecsSinceEpoch()/1000):(QDateTime::currentMSecsSinceEpoch()/1000));if(!q.exec())writesOk=false;
  if(!image.isEmpty()){
@@ -378,9 +386,16 @@ void NewsEngine::pumpFeeds(){
  }
  }
 
- if(!writesOk||!db.commit()){db.rollback();message=qtTrId("current-some-feeds-could-not-be-retrieved");}
- }else message=qtTrId("current-some-feeds-could-not-be-retrieved");
- qInfo()<<"Current: feed processing ms"<<elapsed.elapsed();
+ if(xml.hasError())failure=QStringLiteral("Invalid XML: ")+xml.errorString();
+ if(!rootSeen&&failure.isEmpty())failure=QStringLiteral("Empty response");
+ if(!writesOk&&failure.isEmpty())failure=QStringLiteral("Database write failed");
+ if(!failure.isEmpty())db.rollback();
+ else if(!db.commit()){db.rollback();failure=QStringLiteral("Database commit failed");}
+ }else if(failure.isEmpty())failure=QStringLiteral("Database transaction failed");
+ if(!failure.isEmpty()){
+ message=qtTrId("current-some-feeds-could-not-be-retrieved");
+ qWarning()<<"Current: feed FAILED"<<feed.name<<"HTTP"<<status<<"reason"<<failure<<"redirect host"<<redirect.host();
+ }else qInfo()<<"Current: feed OK"<<feed.name<<"HTTP"<<status<<"articles"<<accepted<<"processing ms"<<elapsed.elapsed();
  reply->deleteLater();--activeFeeds;finishRefresh();pumpFeeds();
  });
  }
