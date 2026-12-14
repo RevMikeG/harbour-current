@@ -59,6 +59,7 @@ NewsEngine::NewsEngine(QObject *p):QObject(p) {
  db.setDatabaseName(path+"/news.sqlite");
  if(!db.open()){message=qtTrId("current-database-unavailable");return;}
  QSqlQuery q;
+ q.exec("CREATE TABLE IF NOT EXISTS feed_health(name TEXT PRIMARY KEY,url TEXT,attempt INTEGER,success INTEGER,state TEXT,http INTEGER,reason TEXT,articles INTEGER)");
  q.exec("CREATE TABLE IF NOT EXISTS articles(url TEXT PRIMARY KEY,title TEXT,source TEXT,published INTEGER,saved INTEGER DEFAULT 0)");
  q.exec("CREATE TABLE IF NOT EXISTS publisher_text(url TEXT PRIMARY KEY,body TEXT NOT NULL)");
  q.exec("CREATE TABLE IF NOT EXISTS article_images(url TEXT PRIMARY KEY,image TEXT NOT NULL)");
@@ -299,11 +300,50 @@ static bool sourceActive(const NewsSource &s,const QString &region,const QString
  if(s.optional)return !restrict||languages.contains(s.language);
  return languages.contains(s.language)&&(s.region=="World"||localSource(s,country,region)||(s.country=="GB"&&s.region=="UK")||s.country=="DE");
 }
+QVariantList NewsEngine::feedHealth() const {
+ QVariantList result;
+ QHash<QString,QVariantMap> stored;
+ QSqlQuery q("SELECT name,url,attempt,success,state,http,reason,articles FROM feed_health");
+ while(q.next())stored.insert(q.value(0).toString(),QVariantMap{{"url",q.value(1)},{"attempt",q.value(2)},{"success",q.value(3)},{"state",q.value(4)},{"http",q.value(5)},{"reason",q.value(6)},{"articles",q.value(7)}});
+ for(const auto &entry:sources()){
+  auto row=entry.toMap();if(!row.value("enabled").toBool())continue;
+  const auto name=row.value("name").toString();
+  auto health=stored.value(name);
+  // URL changes invalidate diagnostics; never show old endpoint failures as current.
+  if(row.value("feedUrl").toString()!=health.value("url").toString())health.clear();
+  row.insert("state",liveFeedStates.value(name,health.value("state","unknown").toString()));
+  for(const auto &key:QStringList{"attempt","success","http","reason","articles"})row.insert(key,health.value(key));
+  row.remove("feedUrl");row.remove("url");result.append(row);
+ }
+ return result;
+}
+QString NewsEngine::refreshSummary() const {
+ if(feedTotal==0&&!discoveryAttempted)return QString();
+ auto value=qtTrId("current-health-summary").arg(feedSuccesses).arg(feedFailures).arg(qMax(0,feedTotal-feedSuccesses-feedFailures));
+ if(discoveryAttempted&&discoveryFailed)value+=" · "+qtTrId("current-health-discovery-failed");
+ return value;
+}
+void NewsEngine::recordFeedHealth(const NewsSource &feed,const QString &state,int http,const QString &reason,int articles){
+ const auto now=QDateTime::currentMSecsSinceEpoch()/1000;
+ if(state=="loading"||state=="retrying"){
+  liveFeedStates.insert(feed.name,state);
+  QSqlQuery q;q.prepare("INSERT OR IGNORE INTO feed_health(name,url,attempt,success,state,http,reason,articles) VALUES(?,?,0,0,'unknown',0,'',0)");q.addBindValue(feed.name);q.addBindValue(feed.url);q.exec();
+  q.prepare("UPDATE feed_health SET attempt=?, success=CASE WHEN url=? THEN success ELSE 0 END,state=CASE WHEN url=? THEN state ELSE 'unknown' END,http=CASE WHEN url=? THEN http ELSE 0 END,reason=CASE WHEN url=? THEN reason ELSE '' END,articles=CASE WHEN url=? THEN articles ELSE 0 END,url=? WHERE name=?");
+  q.addBindValue(now);for(int i=0;i<6;++i)q.addBindValue(feed.url);q.addBindValue(feed.name);q.exec();
+ }else{
+  liveFeedStates.remove(feed.name);
+  if(state=="ok")++feedSuccesses;else ++feedFailures;
+  QSqlQuery q;q.prepare("UPDATE feed_health SET success=CASE WHEN ?='ok' THEN ? ELSE success END,state=?,http=?,reason=?,articles=? WHERE name=? AND url=?");
+  q.addBindValue(state);q.addBindValue(now);q.addBindValue(state);q.addBindValue(http);q.addBindValue(reason);q.addBindValue(articles);q.addBindValue(feed.name);q.addBindValue(feed.url);q.exec();
+ }
+ emit feedHealthChanged();
+}
+
 QVariantList NewsEngine::sources() const {
  QVariantList result;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();
  QSet<QString> customNames;for(const auto &entry:QSettings().value("customFeeds").toList())customNames.insert(entry.toMap().value("name").toString());
  const auto selectedRegion=region(), selectedCountry=editionCountry();const auto langs=preferredLanguages();const bool restrict=restrictLanguages();
- for(const auto &s:allSources())result.append(QVariantMap{{"name",s.name},{"custom",customNames.contains(s.name)},{"url",customNames.contains(s.name)?s.url:QString()},{"region",s.region},{"language",s.language},{"country",s.country},{"category",s.category},{"enabled",sourceEnabled(s,disabled,enabled)},{"active",sourceActive(s,selectedRegion,selectedCountry,langs,restrict,disabled,enabled)}});
+ for(const auto &s:allSources())result.append(QVariantMap{{"name",s.name},{"feedUrl",s.url},{"custom",customNames.contains(s.name)},{"url",customNames.contains(s.name)?s.url:QString()},{"region",s.region},{"language",s.language},{"country",s.country},{"category",s.category},{"enabled",sourceEnabled(s,disabled,enabled)},{"active",sourceActive(s,selectedRegion,selectedCountry,langs,restrict,disabled,enabled)}});
  return result;
 }
 void NewsEngine::setRegion(const QString &v){
@@ -574,11 +614,13 @@ void NewsEngine::refresh(){beginRefresh(false);}
 void NewsEngine::startupRefresh(){if(!refreshStarted)beginRefresh(true);}
 void NewsEngine::beginRefresh(bool startup,const QString &publication){
  if(busy()||customValidating||!db.isOpen())return;
- refreshStarted=true;feedAttempts.clear();
+ refreshStarted=true;feedAttempts.clear();liveFeedStates.clear();feedSuccesses=0;feedFailures=0;feedTotal=0;discoveryAttempted=false;discoveryFailed=false;
  qInfo()<<"Current: refresh START"<<(startup?"startup":publication.isEmpty()?"manual":"publication")<<publication;
  imageAttempted.clear();
  QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();const auto selectedRegion=region(),selectedCountry=editionCountry();const auto langs=preferredLanguages();const bool restrict=restrictLanguages();for(const auto &s:allSources())if(publication.isEmpty()?sourceActive(s,selectedRegion,selectedCountry,langs,restrict,disabled,enabled):(s.name==publication&&sourceEnabled(s,disabled,enabled)))feeds.append(s);
  const bool discover=publication.isEmpty()&&discoveryEnabled()&&(!restrictLanguages()||preferredLanguages().contains(language()))&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
+ feedTotal=feeds.size();discoveryAttempted=discover;
+ emit feedHealthChanged();
  if(feeds.isEmpty()&&!discover){message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit refreshStateChanged();return;}
  pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit refreshStateChanged();
  if(discover)refreshDiscovery();
@@ -590,6 +632,7 @@ void NewsEngine::pumpFeeds(){
  while(activeFeeds<4&&!queuedFeeds.isEmpty()){
  const auto feed=queuedFeeds.takeFirst();
  ++activeFeeds;
+ recordFeedHealth(feed,"loading",0,QString(),0);
  fetchFeedHop(feed,QUrl(feed.url),0,QSet<QUrl>());
  }
 }
@@ -630,6 +673,7 @@ void NewsEngine::fetchFeedHop(const NewsSource &feed,const QUrl &target,int hops
   // Do not retry sooner than requested, or hold a refresh open indefinitely.
   if(delay<=60000){
    feedAttempts.insert(feed.name,attempt+1);
+   recordFeedHealth(feed,"retrying",status,QString(),0);
    qInfo()<<"Current: feed RETRY"<<feed.name<<"HTTP"<<status<<"error"<<int(error)<<"attempt"<<attempt+1<<"delay ms"<<delay;
    reply->deleteLater();--activeFeeds;
    QTimer::singleShot(int(delay),this,[this,feed](){queuedFeeds.append(feed);pumpFeeds();});
@@ -686,6 +730,14 @@ void NewsEngine::fetchFeedHop(const NewsSource &feed,const QUrl &target,int hops
  if(!failure.isEmpty())db.rollback();
  else if(!db.commit()){db.rollback();failure=QStringLiteral("Database commit failed");}
  }else if(failure.isEmpty())failure=QStringLiteral("Database transaction failed");
+ QString healthReason;
+ if(oversize)healthReason="oversize";
+ else if(reply->property("currentTimeout").toBool())healthReason="timeout";
+ else if(status>=300&&status<400)healthReason="redirect";
+ else if(status>=400)healthReason="http";
+ else if(reply->error()!=QNetworkReply::NoError)healthReason="network";
+ else if(!failure.isEmpty())healthReason=failure.contains("Database",Qt::CaseInsensitive)?"database":"xml";
+ recordFeedHealth(feed,failure.isEmpty()?"ok":"failed",status,healthReason,accepted);
  if(!failure.isEmpty()){
  message=qtTrId("current-some-feeds-could-not-be-retrieved");
  qWarning()<<"Current: feed FAILED"<<feed.name<<"HTTP"<<status<<"reason"<<failure<<"redirect host"<<redirect.host();
@@ -717,7 +769,7 @@ void NewsEngine::refreshDiscovery(){
  connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>2*1024*1024)reply->abort();});
  connect(reply,&QNetworkReply::finished,this,[this,reply,lang](){
  QJsonParseError error;auto doc=QJsonDocument::fromJson(reply->readAll(),&error);
- if(reply->error()!=QNetworkReply::NoError||error.error!=QJsonParseError::NoError||!doc.isObject()||!doc.object().value("articles").isArray()){message=qtTrId("current-some-news-sources-could-not-be-retrieved");qWarning()<<"Current: discovery FAILED HTTP"<<reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()<<"network error"<<int(reply->error())<<"JSON error"<<int(error.error);}
+ if(reply->error()!=QNetworkReply::NoError||error.error!=QJsonParseError::NoError||!doc.isObject()||!doc.object().value("articles").isArray()){discoveryFailed=true;emit feedHealthChanged();message=qtTrId("current-some-news-sources-could-not-be-retrieved");qWarning()<<"Current: discovery FAILED HTTP"<<reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()<<"network error"<<int(reply->error())<<"JSON error"<<int(error.error);}
  else qInfo()<<"Current: discovery OK";
  if(reply->error()==QNetworkReply::NoError&&error.error==QJsonParseError::NoError&&doc.isObject()&&doc.object().value("articles").isArray()&&discoveryEnabled()){
  const auto items=doc.object().value("articles").toArray();int count=0;
