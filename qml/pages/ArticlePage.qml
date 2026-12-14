@@ -6,7 +6,7 @@ Page {
  allowedOrientations: Orientation.All
  property var story: ({})
  property var details: ({})
- property int readingSize: 1
+ property int readingSize: news.readingSize
  property bool openRecorded: false
  property bool fetching: false
  property bool fetchFailed: false
@@ -17,6 +17,8 @@ Page {
      if (status === PageStatus.Active && !openRecorded && story.url) {
          openRecorded = true
          news.feedback(story.url, 1)
+         reload()
+         if (news.autoLoadArticles && !details.publisherBody) loadPublisher()
      }
  }
  function reload() { details = news.articleDetails(story.url || "") }
@@ -62,7 +64,7 @@ Page {
  fillMode: Image.PreserveAspectFit
  asynchronous: true
  }
- ComboBox { width: parent.width; label: qsTr("Text size"); currentIndex: 1; menu: ContextMenu { MenuItem { text: qsTr("Small"); onClicked: page.readingSize=0 } MenuItem { text: qsTr("Normal"); onClicked: page.readingSize=1 } MenuItem { text: qsTr("Large"); onClicked: page.readingSize=2 } } }
+ ComboBox { width: parent.width; label: qsTr("Text size"); currentIndex: news.readingSize; menu: ContextMenu { MenuItem { text: qsTr("Small"); onClicked: news.setReadingSize(0) } MenuItem { text: qsTr("Normal"); onClicked: news.setReadingSize(1) } MenuItem { text: qsTr("Large"); onClicked: news.setReadingSize(2) } } }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.publisherBody ? qsTr("Extracted publisher text (may be incomplete)") : details.body ? qsTr("Publisher-provided feed content") : details.summary ? qsTr("Publisher-provided summary") : qsTr("No article text is available from this feed. Open the original website to read it."); color: Theme.secondaryColor; wrapMode: Text.Wrap }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.publisherBody || details.body || details.summary || ""; visible: text.length>0; textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: page.readingSize===0?Theme.fontSizeSmall:page.readingSize===2?Theme.fontSizeLarge:Theme.fontSizeMedium }
  Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !details.publisherBody && !details.body; text: qsTr("Read original website"); onClicked: Qt.openUrlExternally(story.url) }
