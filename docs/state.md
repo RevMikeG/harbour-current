@@ -6,3 +6,5 @@
 - Confirmed by source inspection: 0.1.0-2 introduces local feed content reader, and Silica refinements following moWerk's guidance. Not built or rendered on device yet.
 - Pending: SDK build and Harbour validation, runtime QML log check, portrait/landscape and ambience verification, reader offline and database upgrade tests, translation IDs/catalogues, native sharing, secure redirects, publisher-page extraction, neural runtime packaging and parity.
 - No device or SDK shell access through the repository connector. Author performs device and SDK checks.
+
+- Reported: 0.1.0-2 installed; article tap failed with `ReferenceError: pageStack is not defined`. 0.1.0-3 source fix pending SDK and device validation. No claim of successful reader navigation yet.
