@@ -1,6 +1,6 @@
 Name: harbour-current
 Version: 0.1.2
-Release: 5
+Release: 6
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0
 URL: https://github.com/RevMikeG/harbour-current
@@ -35,6 +35,9 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Mon Dec 14 2026 Current contributors - 0.1.2-6
+- Add 60 optional mainstream European news feeds in one collection
+
 * Mon Dec 14 2026 Current contributors - 0.1.2-5
 - Add four optional feeds and translated country entries for Slovakia, Albania, San Marino and Liechtenstein
 
