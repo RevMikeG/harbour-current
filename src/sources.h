@@ -101,7 +101,12 @@ inline QList<NewsSource> newsSources() {
  {"RFE/RL Kosovo","https://www.rferl.org/api/zqpipl-vomx-tpeijmm","Kosovo","en","XK","general",true},
  {"RFE/RL Moldova","https://www.rferl.org/api/zoiiyl-vomx-tpepgmv","Moldova","en","MD","general",true},
  {"RFE/RL Montenegro","https://www.rferl.org/api/zbiiol-vomx-tpeqjmo","Montenegro","en","ME","general",true},
- {"RFE/RL North Macedonia","https://www.rferl.org/api/zkyivl-vomx-tpejr_t","North Macedonia","en","MK","general",true}
+ {"RFE/RL North Macedonia","https://www.rferl.org/api/zkyivl-vomx-tpejr_t","North Macedonia","en","MK","general",true},
+ // Final geographic coverage candidates; explicitly opt-in.
+ {"SME","https://www.sme.sk/rss-title","Slovakia","sk","SK","general",true},
+ {"Euronews Albania","https://euronews.al/feed/","Albania","sq","AL","general",true},
+ {"Insider San Marino","https://insider.sm/notizie/notizie-san-marino/feed/","San Marino","it","SM","general",true},
+ {"lie:zeit","https://www.lie-zeit.li/feed/","Liechtenstein","de","LI","general",true}
  };
  return catalog;
 }
