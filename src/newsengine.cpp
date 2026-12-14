@@ -68,13 +68,17 @@ NewsEngine::NewsEngine(QObject *p):QObject(p) {
 }
 QString NewsEngine::region() const {return QSettings().value("edition/region",language()=="de"?"Germany":"UK").toString();}
 QString NewsEngine::language() const {return QSettings().value("edition/language","en").toString();}
-static bool sourceActive(const NewsSource &s,const QString &region,const QString &language,const QStringList &disabled){
+static bool sourceEnabled(const NewsSource &s,const QStringList &disabled,const QStringList &enabled){
+ return s.optional?enabled.contains(s.name):!disabled.contains(s.name);
+}
+static bool sourceActive(const NewsSource &s,const QString &region,const QString &language,const QStringList &disabled,const QStringList &enabled){
+ if(s.optional)return sourceEnabled(s,disabled,enabled);
  if(s.language!=language||disabled.contains(s.name))return false;
  return s.region=="World"||s.region==region||(language=="en"&&s.region=="UK")||(language=="de"&&s.region=="Germany");
 }
 QVariantList NewsEngine::sources() const {
- QVariantList result;const auto disabled=QSettings().value("disabledSources").toStringList();
- for(const auto &s:newsSources())result.append(QVariantMap{{"name",s.name},{"region",s.region},{"language",s.language},{"enabled",!disabled.contains(s.name)},{"active",sourceActive(s,region(),language(),disabled)}});
+ QVariantList result;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();
+ for(const auto &s:newsSources())result.append(QVariantMap{{"name",s.name},{"region",s.region},{"language",s.language},{"country",s.country},{"category",s.category},{"enabled",sourceEnabled(s,disabled,enabled)},{"active",sourceActive(s,region(),language(),disabled,enabled)}});
  return result;
 }
 void NewsEngine::setRegion(const QString &v){
@@ -87,7 +91,8 @@ void NewsEngine::setLanguage(const QString &v){
  QSettings settings;settings.setValue("edition/language",v);settings.setValue("edition/region",v=="de"?"Germany":"UK");emit changed();
 }
 void NewsEngine::setSourceEnabled(const QString &name,bool enabled){
- bool known=false;for(const auto &s:newsSources())if(s.name==name){known=true;break;}if(!known)return;
+ bool known=false,optional=false;for(const auto &s:newsSources())if(s.name==name){known=true;optional=s.optional;break;}if(!known)return;
+ if(optional){QSettings settings;auto list=settings.value("enabledOptionalSources").toStringList();list.removeAll(name);if(enabled)list.append(name);settings.setValue("enabledOptionalSources",list);emit changed();return;}
  QSettings settings;auto list=settings.value("disabledSources").toStringList();list.removeAll(name);if(!enabled)list.append(name);settings.setValue("disabledSources",list);emit changed();
 }
 QStringList NewsEngine::topics() const {return QSettings().value("following/topics").toStringList();}
@@ -106,8 +111,8 @@ void NewsEngine::setDiscoveryEnabled(bool enabled){QSettings().setValue("discove
 static bool discoverySource(const QString &source,const QString &language,bool enabled){return enabled&&source.startsWith("GDELT:"+language+":");}
 QVariantList NewsEngine::search(const QString &query) const {
  QVariantList result;const auto term=query.simplified();if(term.isEmpty())return result;
- QSet<QString> allowed;const auto disabled=QSettings().value("disabledSources").toStringList();
- for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled))allowed.insert(s.name);
+ QSet<QString> allowed;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();
+ for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled,enabled))allowed.insert(s.name);
  QSqlQuery q("SELECT articles.url,title,source,published,saved,article_content.summary FROM articles LEFT JOIN article_content USING(url) ORDER BY published DESC");
  while(q.next()&&result.size()<200){
  if(!allowed.contains(q.value(2).toString())&&!discoverySource(q.value(2).toString(),language(),discoveryEnabled()))continue;
@@ -126,8 +131,8 @@ QVariantList NewsEngine::articles() const {
  QVariantList result; QHash<QString,double> weights; const auto now=(QDateTime::currentMSecsSinceEpoch()/1000); QSqlQuery q("SELECT interests.word,weight,updated FROM interests LEFT JOIN interest_times USING(word)");
  while(q.next()) weights.insert(q.value(0).toString(),Ranking::decay(q.value(1).toDouble(),q.value(2).isNull()?0.0:(now-q.value(2).toLongLong())/86400.0));
  QSqlQuery a(mode=="saved"?"SELECT articles.url,title,source,published,saved,opened.opened,article_content.summary FROM articles LEFT JOIN opened ON articles.url=opened.url LEFT JOIN article_content ON articles.url=article_content.url WHERE saved=1 ORDER BY published DESC":"SELECT articles.url,title,source,published,saved,opened.opened,article_content.summary FROM articles LEFT JOIN opened ON articles.url=opened.url LEFT JOIN article_content ON articles.url=article_content.url ORDER BY published DESC");
- const auto disabled=QSettings().value("disabledSources").toStringList();QSet<QString> allowed,local;
- for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled)){allowed.insert(s.name);if(s.region==region())local.insert(s.name);}
+ const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();QSet<QString> allowed,local;
+ for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled,enabled)){allowed.insert(s.name);if(s.region==region())local.insert(s.name);}
  const auto followed=followedSources();const auto terms=topics();
 #ifdef CURRENT_WITH_E5
  const auto history=mode=="personal"&&semanticReady?semanticHistory():std::vector<Semantic::Example>{};
@@ -315,7 +320,7 @@ void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q
 void NewsEngine::refresh(){
  if(busy()||!db.isOpen())return;
  imageAttempted.clear();
- QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled))feeds.append(s);
+ QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled,enabled))feeds.append(s);
  const bool discover=discoveryEnabled()&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
  if(feeds.isEmpty()&&!discover){message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit changed();return;}
  pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit changed();
