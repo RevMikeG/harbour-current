@@ -75,6 +75,9 @@ public:
  QString status() const { return message; }
  Q_INVOKABLE void refresh();
  Q_INVOKABLE void startupRefresh();
+ Q_INVOKABLE void refreshPublication(const QString &name);
+ Q_INVOKABLE QVariantList publicationArticles(const QString &name) const;
+ Q_INVOKABLE bool hasPublication(const QString &name) const;
  Q_INVOKABLE void selectMode(const QString &mode);
  Q_INVOKABLE void feedback(const QString &url,int weight);
  Q_INVOKABLE QVariantMap articleDetails(const QString &url) const;
@@ -123,7 +126,7 @@ private:
  QList<NewsSource> queuedFeeds;
  QHash<QString,int> feedAttempts;
  bool refreshStarted=false;
- void beginRefresh(bool startup);
+ void beginRefresh(bool startup,const QString &publication=QString());
  int activeFeeds=0;
  void pumpFeeds();
  void fetchFeedHop(const NewsSource &feed,const QUrl &target,int hops,QSet<QUrl> visited);
