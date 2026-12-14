@@ -38,3 +38,6 @@
 - 0.1.0-8 rejected: user reports feed retrieval and page-loading failures. Runtime screenshot confirms duplicate textFormat assignment in ArticlePage.qml:65:228. Feed failure cause unconfirmed. Recovery 0.1.0-9 restores 0.1.0-7 runtime sources and build configuration; experimental test fixtures retained outside build. SDK and device recovery pending. Do not publish 0.1.0-8.
 
 - 0.1.0-10: user reports approximately ten-second unresponsive warning during refresh. Source review found per-statement SQLite autocommit and full model notification after each reply. Batch RSS/Atom writes per feed, suppress intermediate changed notifications, hoist per-article settings reads, add timing logs. No QML or network policy changes. Device performance and recovery not yet confirmed; further ranking optimisation or worker-thread processing may be needed.
+
+- 0.1.0-10: author reports refresh performance recovery works perfectly. Exact device timings and checksum not supplied.
+- 0.1.1-1: source directory architecture, 22 existing sources classified, optional source settings, native search/category/enabled filters and four concurrent RSS requests. No new feed endpoints in this build. SDK/device testing pending; European catalog expansion, conditional HTTP and backoff remain future work.
