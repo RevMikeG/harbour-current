@@ -46,6 +46,16 @@ Page {
    case "VA": return qsTrId("current-country-va")
    case "AZ": return qsTrId("current-country-az")
    case "TR": return qsTrId("current-country-tr")
+   case "LU": return qsTrId("current-country-lu")
+   case "MD": return qsTrId("current-country-md")
+   case "MC": return qsTrId("current-country-mc")
+   case "AM": return qsTrId("current-country-am")
+   case "BY": return qsTrId("current-country-by")
+   case "BA": return qsTrId("current-country-ba")
+   case "BG": return qsTrId("current-country-bg")
+   case "XK": return qsTrId("current-country-xk")
+   case "ME": return qsTrId("current-country-me")
+   case "MK": return qsTrId("current-country-mk")
    default: return code
   }
  }
@@ -108,6 +118,16 @@ Page {
    MenuItem { text: page.countryName("VA"); onClicked: page.countryFilter = "VA" }
    MenuItem { text: page.countryName("AZ"); onClicked: page.countryFilter = "AZ" }
    MenuItem { text: page.countryName("TR"); onClicked: page.countryFilter = "TR" }
+   MenuItem { text: page.countryName("LU"); onClicked: page.countryFilter = "LU" }
+   MenuItem { text: page.countryName("MD"); onClicked: page.countryFilter = "MD" }
+   MenuItem { text: page.countryName("MC"); onClicked: page.countryFilter = "MC" }
+   MenuItem { text: page.countryName("AM"); onClicked: page.countryFilter = "AM" }
+   MenuItem { text: page.countryName("BY"); onClicked: page.countryFilter = "BY" }
+   MenuItem { text: page.countryName("BA"); onClicked: page.countryFilter = "BA" }
+   MenuItem { text: page.countryName("BG"); onClicked: page.countryFilter = "BG" }
+   MenuItem { text: page.countryName("XK"); onClicked: page.countryFilter = "XK" }
+   MenuItem { text: page.countryName("ME"); onClicked: page.countryFilter = "ME" }
+   MenuItem { text: page.countryName("MK"); onClicked: page.countryFilter = "MK" }
    MenuItem { text: page.countryName("US"); onClicked: page.countryFilter = "US" }
   }
  }
