@@ -1,10 +1,12 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 Page {
+ allowedOrientations: Orientation.All
  property var story: ({})
  SilicaFlickable {
  anchors.fill: parent
- contentHeight: body.height
+ contentHeight: body.height + Theme.paddingLarge
+ VerticalScrollDecorator {}
  Column {
  id: body
  width: parent.width
