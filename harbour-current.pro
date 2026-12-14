@@ -42,3 +42,5 @@ DISTFILES += qml/pages/ArticlePage.qml
 
 # ID-based catalogues compiled by the RPM build using lrelease -idbased.
 DISTFILES += translations/harbour-current-en.ts translations/harbour-current-de.ts
+
+DISTFILES += scripts/check-translations.py tests/safenetwork_test.cpp tests/imagesafety_test.cpp
