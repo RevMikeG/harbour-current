@@ -42,3 +42,6 @@ DISTFILES += qml/pages/ArticlePage.qml
 
 # ID-based catalogues compiled by the RPM build using lrelease -idbased.
 DISTFILES += translations/harbour-current-en.ts translations/harbour-current-de.ts
+
+DISTFILES += qml/pages/CustomSourcesPage.qml qml/pages/CustomSourcePage.qml
+HEADERS += src/safenetwork.h
