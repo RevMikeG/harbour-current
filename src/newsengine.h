@@ -43,6 +43,10 @@ public:
  Q_INVOKABLE QVariantList search(const QString &query) const;
  QVariantList sources() const;
  Q_INVOKABLE void addCustomSource(const QString &url,const QString &name,const QString &country,const QString &category,const QString &language);
+ Q_INVOKABLE QString exportOpml() const;
+ Q_INVOKABLE QVariantMap previewOpml(const QString &xml) const;
+ Q_INVOKABLE int importOpml(const QString &xml);
+ Q_INVOKABLE void editCustomSource(const QString &oldName,const QString &url,const QString &name,const QString &country,const QString &category,const QString &language);
  Q_INVOKABLE void removeCustomSource(const QString &name);
  Q_INVOKABLE void updateCustomSource(const QString &name,const QString &country,const QString &category,const QString &language);
  Q_PROPERTY(bool validatingSource READ validatingSource NOTIFY customValidationChanged)
@@ -88,6 +92,8 @@ signals:
  void articleFetchFinished(const QString &url,bool ok);
 private:
  QList<NewsSource> allSources() const;
+ void validateCustomSource(const QString &oldName,const QString &raw,const QString &label,const QString &country,const QString &category,const QString &language);
+ void validateCustomHop(const QString &oldName,const QUrl &origin,const QUrl &url,const QString &label,const QString &country,const QString &category,const QString &language,int hops,QSet<QUrl> visited);
  bool customValidating=false;
  QString customStatus;
  QNetworkAccessManager customNetwork;
