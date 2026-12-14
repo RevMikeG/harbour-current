@@ -90,6 +90,7 @@ private:
  QList<NewsSource> queuedFeeds;
  int activeFeeds=0;
  void pumpFeeds();
+ void fetchFeedHop(const NewsSource &feed,const QUrl &target,int hops,QSet<QUrl> visited);
  void refreshDiscovery();
  void finishRefresh();
 #ifdef CURRENT_WITH_E5
