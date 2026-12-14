@@ -21,3 +21,12 @@ Across feature/beta2-ui README and docs/provenance/onnxruntime-1.28.2.md documen
 5. Only then integrate opt-in runtime settings, private packaging, notices, Harbour checks and full device regression.
 
 0.2.0-1 is audit and preparation only; ordinary keyword RPM unchanged apart from version. No model or native library distribution authorized.
+
+## Pinned source checkout
+
+Commit 52b2e29a44bf865fc29b3410054f33d6c7f07188 adds .gitmodules and two mode-160000 gitlinks:
+
+- third_party/onnxruntime: https://github.com/microsoft/onnxruntime.git at 33ca9628233dc8f002435e868d4c2e9f82766ca1 (v1.28.2)
+- third_party/sentencepiece: https://github.com/google/sentencepiece.git at 17d7580d6407802f85855d2cc9190634e2c95624 (v0.2.0; upstream release https://github.com/google/sentencepiece/releases/tag/v0.2.0)
+
+Run git submodule update --init --recursive from the parent checkout. Do not advance dependencies with --remote. Build scripts should consume checked-out source and not independently clone these repositories. Recursive checkout and target compilation still require verification. These pins are development candidates, not security or distribution approval; review upstream fixes before release. ORT may fetch additional non-submodule CMake dependencies; those need independent provenance and checksum verification. The exact model artifact and tokenizer manifest are still pending.
