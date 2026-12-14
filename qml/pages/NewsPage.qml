@@ -3,6 +3,16 @@ import Sailfish.Silica 1.0
 Page {
  property var navigationStack
  id: page
+ property double clockNow: Date.now()
+ Timer { interval: 60000; running: page.status === PageStatus.Active; repeat: true; onTriggered: page.clockNow = Date.now() }
+ function publicationAge(timestamp) {
+     var seconds = Math.max(0, Math.floor(clockNow/1000 - Number(timestamp)))
+     if (seconds < 60) return qsTr("Just now")
+     if (seconds < 3600) return qsTr("%n minute(s) ago", "", Math.floor(seconds/60))
+     if (seconds < 86400) return qsTr("%n hour(s) ago", "", Math.floor(seconds/3600))
+     if (seconds < 604800) return qsTr("%n day(s) ago", "", Math.floor(seconds/86400))
+     return Qt.formatDateTime(new Date(Number(timestamp)*1000), Qt.DefaultLocaleShortDate)
+ }
  allowedOrientations: Orientation.All
  SilicaListView {
  anchors.fill: parent
@@ -62,9 +72,9 @@ Page {
  fillMode: Image.PreserveAspectFit
  asynchronous: true
  }
- Label { width: parent.width; text: modelData.title; color: newsRow.highlighted ? Theme.highlightColor : Theme.primaryColor; wrapMode: Text.Wrap; textFormat: Text.PlainText }
+ Label { width: parent.width; text: modelData.title; color: newsRow.highlighted ? Theme.highlightColor : modelData.read ? Theme.secondaryColor : Theme.primaryColor; wrapMode: Text.Wrap; textFormat: Text.PlainText }
  Label { width: parent.width; visible: !!modelData.summary; text: modelData.summary || ""; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; font.pixelSize: Theme.fontSizeSmall; color: newsRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor }
- Label { width: parent.width; text: modelData.source + (modelData.published ? " · " + Qt.formatDateTime(new Date(Number(modelData.published)*1000), Qt.DefaultLocaleShortDate) : ""); textFormat: Text.PlainText; color: newsRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
+ Label { width: parent.width; text: (modelData.read ? qsTr("Read") + " · " : "") + modelData.source + (modelData.published ? " · " + page.publicationAge(modelData.published) : ""); textFormat: Text.PlainText; color: newsRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
  Label { width: parent.width; visible: modelData.publisherCount > 1; text: qsTr("Full coverage · %1 publishers").arg(modelData.publisherCount); color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall }
  }
  menu: ContextMenu {
@@ -97,6 +107,9 @@ Page {
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Reset learned interests"); onClicked: resetRemorse.execute(qsTr("Reset learned interests"), function() { news.resetLearning() }) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("News sources and edition"); onClicked: navigationStack.push(Qt.resolvedUrl("SourcesPage.qml")) }
  TextSwitch { width: parent.width; text: qsTr("Download article photographs"); description: qsTr("Images may use mobile data. Off by default."); checked: news.imagesEnabled; automaticCheck: false; onClicked: news.setImagesEnabled(!news.imagesEnabled) }
+ SectionHeader { text: qsTr("Reading") }
+ TextSwitch { width: parent.width; text: qsTr("Automatically load publisher articles"); description: qsTr("Connect to the publisher when opening an article. Off by default."); checked: news.autoLoadArticles; automaticCheck: false; onClicked: news.setAutoLoadArticles(!news.autoLoadArticles) }
+ TextSwitch { width: parent.width; text: qsTr("Hide read articles"); description: qsTr("Saved articles remain visible."); checked: news.hideRead; automaticCheck: false; onClicked: news.setHideRead(!news.hideRead) }
  SectionHeader { text: qsTr("About") }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTr("Current 0.1.0 Alpha 2 — local news personalisation prototype.") }
  }
