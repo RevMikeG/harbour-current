@@ -1,6 +1,6 @@
 Name: harbour-current
 Version: 0.1.0
-Release: 6
+Release: 7
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0
 URL: https://github.com/RevMikeG/harbour-current
@@ -10,6 +10,7 @@ BuildRequires: pkgconfig(Qt5Quick)
 BuildRequires: pkgconfig(Qt5Network)
 BuildRequires: pkgconfig(Qt5Sql)
 BuildRequires: desktop-file-utils
+BuildRequires: qt5-qttools-linguist
 Requires: sailfishsilica-qt5
 %description
 Native news application with local keyword-based recommendations.
@@ -20,6 +21,10 @@ Native news application with local keyword-based recommendations.
 %make_build
 %install
 %{__make} install INSTALL_ROOT="%{buildroot}"
+mkdir -p "%{buildroot}%{_datadir}/%{name}/translations"
+for lang in en de; do
+    lrelease -idbased "translations/harbour-current-$lang.ts" -qm "%{buildroot}%{_datadir}/%{name}/translations/harbour-current-$lang.qm"
+done
 %files
 %{_bindir}/%{name}
 %{_datadir}/%{name}
@@ -30,6 +35,9 @@ Native news application with local keyword-based recommendations.
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Mon Dec 14 2026 Current contributors - 0.1.0-7
+- Add English and German ID-based interface catalogues
+
 * Mon Dec 14 2026 Current contributors - 0.1.0-6
 - Persist reader preferences, relative publication times and read filtering
 - Add native sharing, photograph cache clearing and adaptive photo sizing
