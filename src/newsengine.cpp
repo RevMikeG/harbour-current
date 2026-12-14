@@ -54,6 +54,7 @@ NewsEngine::NewsEngine(QObject *p):QObject(p) {
  QSqlQuery q;
  q.exec("CREATE TABLE IF NOT EXISTS articles(url TEXT PRIMARY KEY,title TEXT,source TEXT,published INTEGER,saved INTEGER DEFAULT 0)");
  q.exec("CREATE TABLE IF NOT EXISTS publisher_text(url TEXT PRIMARY KEY,body TEXT NOT NULL)");
+ q.exec("CREATE TABLE IF NOT EXISTS article_images(url TEXT PRIMARY KEY,image TEXT NOT NULL)");
  q.exec("CREATE TABLE IF NOT EXISTS article_content(url TEXT PRIMARY KEY,summary TEXT,body TEXT,author TEXT)");
  q.exec("CREATE TABLE IF NOT EXISTS interests(word TEXT PRIMARY KEY,weight REAL)");
  q.exec("CREATE TABLE IF NOT EXISTS interest_times(word TEXT PRIMARY KEY,updated INTEGER)");
@@ -300,6 +301,7 @@ void NewsEngine::save(const QString &url){QSqlQuery q;q.prepare("UPDATE articles
 void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q.exec("DELETE FROM interests")||!q.exec("DELETE FROM interest_times")||!q.exec("DELETE FROM opened")||!q.exec("DELETE FROM semantic_events")){db.rollback();return;} db.commit();emit changed();}
 void NewsEngine::refresh(){
  if(busy()||!db.isOpen())return;
+ imageAttempted.clear();
  QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled))feeds.append(s);
  const bool discover=discoveryEnabled()&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
  if(feeds.isEmpty()&&!discover){message=tr("No enabled feeds due for refresh");emit changed();return;}
@@ -316,12 +318,16 @@ void NewsEngine::refresh(){
  connect(reply,&QNetworkReply::finished,this,[this,reply,feed](){
  if(reply->error()==QNetworkReply::NoError){
  QXmlStreamReader xml(reply->readAll());
- QString title,url,date,summary,body,author;bool item=false;
+ QString title,url,date,summary,body,author,image;bool item=false;
  while(!xml.atEnd()){
  xml.readNext();
  if(xml.isStartElement()){
  auto n=xml.name();
- if(n=="item"||n=="entry"){item=true;title.clear();url.clear();date.clear();summary.clear();body.clear();author.clear();}
+ if(n=="item"||n=="entry"){item=true;title.clear();url.clear();date.clear();summary.clear();body.clear();author.clear();image.clear();}
+ else if(item&&image.isEmpty()&&((xml.namespaceUri()=="http://search.yahoo.com/mrss/"&&(n=="thumbnail"||n=="content")&&xml.attributes().value("medium")!="video")||(n=="enclosure"&&xml.attributes().value("type").toString().startsWith("image/")))){
+ const auto candidate=QUrl(xml.attributes().value("url").toString());
+ if(candidate.isValid()&&candidate.scheme()=="https"&&!candidate.host().isEmpty()&&candidate.userInfo().isEmpty())image=candidate.toString();
+ }
  else if(item&&n=="title")title=xml.readElementText(QXmlStreamReader::IncludeChildElements);
  else if(item&&n=="link"){auto href=xml.attributes().value("href");if(href.isEmpty())url=xml.readElementText();else if(xml.attributes().value("rel").isEmpty()||xml.attributes().value("rel")=="alternate")url=href.toString();}
  else if(item&&(n=="description"||n=="summary"))summary=feedText(xml.readElementText(QXmlStreamReader::IncludeChildElements));
@@ -333,6 +339,9 @@ void NewsEngine::refresh(){
  if(!title.trimmed().isEmpty()&&link.isValid()&&!link.host().isEmpty()&&(link.scheme()=="https"||link.scheme()=="http")){
  auto time=QDateTime::fromString(date,Qt::RFC2822Date);if(!time.isValid())time=QDateTime::fromString(date,Qt::ISODate);
  QSqlQuery q;q.prepare("INSERT OR IGNORE INTO articles(url,title,source,published) VALUES(?,?,?,?)");q.addBindValue(link.toString());q.addBindValue(title.trimmed());q.addBindValue(feed.name);q.addBindValue(time.isValid()?(time.toMSecsSinceEpoch()/1000):(QDateTime::currentMSecsSinceEpoch()/1000));q.exec();
+ if(!image.isEmpty()){
+ QSqlQuery i;i.prepare("INSERT OR REPLACE INTO article_images(url,image) VALUES(?,?)");i.addBindValue(link.toString());i.addBindValue(image);i.exec();
+ }
  if(!summary.isEmpty()||!body.isEmpty()||!author.isEmpty()){
  QSqlQuery c;c.prepare("INSERT OR IGNORE INTO article_content(url,summary,body,author) VALUES(?,'','','')");c.addBindValue(link.toString());c.exec();
  c.prepare("UPDATE article_content SET summary=CASE WHEN ?<>'' THEN ? ELSE summary END,body=CASE WHEN ?<>'' THEN ? ELSE body END,author=CASE WHEN ?<>'' THEN ? ELSE author END WHERE url=?");
@@ -348,7 +357,7 @@ void NewsEngine::refresh(){
 }
 
 void NewsEngine::finishRefresh(){
- if(--pending==0){if(message=="Refreshing")message=tr("Refresh complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_content WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM publisher_text WHERE url NOT IN (SELECT url FROM articles)");
+ if(--pending==0){if(message=="Refreshing")message=tr("Refresh complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_content WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM publisher_text WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_images WHERE url NOT IN (SELECT url FROM articles)");
 #ifdef CURRENT_WITH_E5
  scheduleSemantic();
 #endif
