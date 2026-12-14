@@ -36,6 +36,7 @@ Page {
  }
  }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: news.status; color: Theme.secondaryHighlightColor }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: !!news.refreshSummary; wrapMode: Text.Wrap; text: news.refreshSummary; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
  }
  PullDownMenu {
  MenuItem { text: qsTrId("current-settings"); onClicked: navigationStack.push(settingsPage) }
@@ -112,6 +113,7 @@ Page {
  PageHeader { title: qsTrId("current-settings") }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-manage-interests"); onClicked: navigationStack.push(Qt.resolvedUrl("InterestsPage.qml")) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-reset-learned-interests"); onClicked: resetRemorse.execute(qsTrId("current-reset-learned-interests"), function() { news.resetLearning() }) }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-feed-health"); onClicked: navigationStack.push(Qt.resolvedUrl("FeedHealthPage.qml"),{navigationStack:page.navigationStack}) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-news-sources-and-edition"); onClicked: navigationStack.push(Qt.resolvedUrl("SourcesPage.qml")) }
  TextSwitch { width: parent.width; text: qsTrId("current-download-article-photographs"); description: qsTrId("current-images-may-use-mobile-data-off-by-default"); checked: news.imagesEnabled; automaticCheck: false; onClicked: news.setImagesEnabled(!news.imagesEnabled) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-clear-photograph-cache"); onClicked: cacheRemorse.execute(qsTrId("current-clear-photographs-and-disable-downloads"), function() { news.clearImageCache() }) }
