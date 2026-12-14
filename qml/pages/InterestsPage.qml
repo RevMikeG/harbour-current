@@ -5,15 +5,15 @@ Page {
  SilicaListView {
  anchors.fill: parent
  model: news.interests
- header: PageHeader { title: qsTr("Learned interests") }
+ header: PageHeader { title: qsTrId("current-learned-interests") }
  delegate: ListItem {
  id: interestRow
  width: ListView.view.width
  contentHeight: Theme.itemSizeMedium
  Label { x: Theme.horizontalPageMargin; anchors.verticalCenter: parent.verticalCenter; width: parent.width-2*x; truncationMode: TruncationMode.Fade; color: interestRow.highlighted ? Theme.highlightColor : Theme.primaryColor; text: modelData.word + "  " + Number(modelData.weight).toFixed(1); textFormat: Text.PlainText }
- menu: ContextMenu { MenuItem { text: qsTr("Forget interest"); onClicked: news.removeInterest(modelData.word) } }
+ menu: ContextMenu { MenuItem { text: qsTrId("current-forget-interest"); onClicked: news.removeInterest(modelData.word) } }
  }
- ViewPlaceholder { enabled: news.interests.length===0; text: qsTr("No learned interests yet") }
+ ViewPlaceholder { enabled: news.interests.length===0; text: qsTrId("current-no-learned-interests-yet") }
  VerticalScrollDecorator {}
  }
 }
