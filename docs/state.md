@@ -10,3 +10,5 @@
 - Reported: 0.1.0-2 installed; article tap failed with `ReferenceError: pageStack is not defined`. 0.1.0-3 source fix pending SDK and device validation. No claim of successful reader navigation yet.
 
 - 2026-12-14: RevMikeG reports 12/12 navigation regression checks passed on 0.1.0-3, including no pageStack errors in runtime logs. See docs/testing/alpha2-navigation.md. Other verification gates remain open.
+
+- 0.1.0-4: source implements explicitly requested publisher text download, same-host HTTPS redirects (up to three), conservative article/main paragraph extraction and separate cache. No automatic download or cookie use. Build, fixture tests and device verification pending. Feed redirect handling remains unchanged.
