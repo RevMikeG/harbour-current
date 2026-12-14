@@ -907,5 +907,133 @@
       <source>%1 new subscriptions imported. Enable them in News sources.</source>
       <translation>%1 new subscriptions imported. Enable them in News sources.</translation>
     </message>
+    <message id="current-edition-preferences">
+      <source>News editions and languages</source>
+      <translation>News editions and languages</translation>
+    </message>
+    <message id="current-primary-edition">
+      <source>Primary edition</source>
+      <translation>Primary edition</translation>
+    </message>
+    <message id="current-international-edition">
+      <source>International</source>
+      <translation>International</translation>
+    </message>
+    <message id="current-preferred-languages">
+      <source>Preferred news languages</source>
+      <translation>Preferred news languages</translation>
+    </message>
+    <message id="current-restrict-languages">
+      <source>Only preferred languages</source>
+      <translation>Only preferred languages</translation>
+    </message>
+    <message id="current-restrict-languages-help">
+      <source>When enabled, filter optional and custom subscriptions by language. Their enabled settings are preserved.</source>
+      <translation>When enabled, filter optional and custom subscriptions by language. Their enabled settings are preserved.</translation>
+    </message>
+    <message id="current-discovery-language">
+      <source>Discovery language</source>
+      <translation>Discovery language</translation>
+    </message>
+    <message id="current-edition-help">
+      <source>Refresh after changes. Enable publications in News sources. Discovery supports English and German independently of the interface language.</source>
+      <translation>Refresh after changes. Enable publications in News sources. Discovery supports English and German independently of the interface language.</translation>
+    </message>
+    <message id="current-language-en">
+      <source>English</source>
+      <translation>English</translation>
+    </message>
+    <message id="current-language-de">
+      <source>German</source>
+      <translation>German</translation>
+    </message>
+    <message id="current-language-fr">
+      <source>French</source>
+      <translation>French</translation>
+    </message>
+    <message id="current-language-es">
+      <source>Spanish</source>
+      <translation>Spanish</translation>
+    </message>
+    <message id="current-language-it">
+      <source>Italian</source>
+      <translation>Italian</translation>
+    </message>
+    <message id="current-language-nl">
+      <source>Dutch</source>
+      <translation>Dutch</translation>
+    </message>
+    <message id="current-language-pl">
+      <source>Polish</source>
+      <translation>Polish</translation>
+    </message>
+    <message id="current-language-el">
+      <source>Greek</source>
+      <translation>Greek</translation>
+    </message>
+    <message id="current-language-sv">
+      <source>Swedish</source>
+      <translation>Swedish</translation>
+    </message>
+    <message id="current-language-ro">
+      <source>Romanian</source>
+      <translation>Romanian</translation>
+    </message>
+    <message id="current-language-hr">
+      <source>Croatian</source>
+      <translation>Croatian</translation>
+    </message>
+    <message id="current-language-pt">
+      <source>Portuguese</source>
+      <translation>Portuguese</translation>
+    </message>
+    <message id="current-language-no">
+      <source>Norwegian</source>
+      <translation>Norwegian</translation>
+    </message>
+    <message id="current-language-da">
+      <source>Danish</source>
+      <translation>Danish</translation>
+    </message>
+    <message id="current-language-uk">
+      <source>Ukrainian</source>
+      <translation>Ukrainian</translation>
+    </message>
+    <message id="current-language-ru">
+      <source>Russian</source>
+      <translation>Russian</translation>
+    </message>
+    <message id="current-language-cs">
+      <source>Czech</source>
+      <translation>Czech</translation>
+    </message>
+    <message id="current-language-hu">
+      <source>Hungarian</source>
+      <translation>Hungarian</translation>
+    </message>
+    <message id="current-language-sr">
+      <source>Serbian</source>
+      <translation>Serbian</translation>
+    </message>
+    <message id="current-language-ca">
+      <source>Catalan</source>
+      <translation>Catalan</translation>
+    </message>
+    <message id="current-language-tr">
+      <source>Turkish</source>
+      <translation>Turkish</translation>
+    </message>
+    <message id="current-language-sk">
+      <source>Slovak</source>
+      <translation>Slovak</translation>
+    </message>
+    <message id="current-language-sq">
+      <source>Albanian</source>
+      <translation>Albanian</translation>
+    </message>
+    <message id="current-language-fi">
+      <source>Finnish</source>
+      <translation>Finnish</translation>
+    </message>
   </context>
 </TS>
