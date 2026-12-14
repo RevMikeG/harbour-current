@@ -4,26 +4,40 @@ Page {
  property var navigationStack
  id: page
  property double clockNow: Date.now()
+ onStatusChanged: { if(status === PageStatus.Active) clockNow = Date.now() }
  Timer { interval: 60000; running: page.status === PageStatus.Active; repeat: true; onTriggered: page.clockNow = Date.now() }
  function publicationAge(timestamp) {
      var seconds = Math.max(0, Math.floor(clockNow/1000 - Number(timestamp)))
-     if (seconds < 60) return 
+     if (seconds < 60) {
+ return (
  //% "Just now"
  qsTrId("current-just-now")
-     if (seconds < 3600) return 
+ )
+ }
+     if (seconds < 3600) {
+ return (
  //% "%n minute(s) ago"
  qsTrId("current-n-minute-s-ago", Math.floor(seconds/60))
-     if (seconds < 86400) return 
+ )
+ }
+     if (seconds < 86400) {
+ return (
  //% "%n hour(s) ago"
  qsTrId("current-n-hour-s-ago", Math.floor(seconds/3600))
-     if (seconds < 604800) return 
+ )
+ }
+     if (seconds < 604800) {
+ return (
  //% "%n day(s) ago"
  qsTrId("current-n-day-s-ago", Math.floor(seconds/86400))
+ )
+ }
      return Qt.formatDateTime(new Date(Number(timestamp)*1000), Qt.DefaultLocaleShortDate)
  }
  allowedOrientations: Orientation.All
  SilicaListView {
  anchors.fill: parent
+ id: newsList
  model: news.articles
  header: Column {
  width: parent.width
@@ -107,7 +121,7 @@ Page {
  Label { width: parent.width; visible: !!modelData.summary; text: modelData.summary || ""; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; font.pixelSize: Theme.fontSizeSmall; color: newsRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor }
  Label { width: parent.width; text: (modelData.read ? 
  //% "Read"
- qsTrId("current-read") + " · " : "") + modelData.source + (modelData.published ? " · " + page.publicationAge(modelData.published) : ""); textFormat: Text.PlainText; color: newsRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
+ qsTrId("current-read") + " · " : "") + modelData.source + (modelData.published ? " · " + page.publicationAge(modelData.published) : ""); textFormat: Text.PlainText; wrapMode: Text.Wrap; color: newsRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
  Label { width: parent.width; visible: modelData.publisherCount > 1; text: 
  //% "Full coverage · %1 publishers"
  qsTrId("current-full-coverage-1-publishers").arg(modelData.publisherCount); color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall }
@@ -137,7 +151,7 @@ Page {
  qsTrId("current-save-article"); onClicked: news.save(modelData.url) }
  }
  }
- ViewPlaceholder { enabled: !news.busy && news.articles.length===0; text: 
+ ViewPlaceholder { enabled: !news.busy && newsList.count===0; text: 
  //% "No articles"
  qsTrId("current-no-articles"); hintText: 
  //% "Pull down to refresh"
