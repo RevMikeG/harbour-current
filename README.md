@@ -82,3 +82,16 @@ git submodule status --recursive
 ```
 
 ONNX Runtime and SentencePiece are real Git submodules pinned by the parent repository. Do not use `git submodule update --remote` for reproducible builds. The ordinary keyword-only RPM does not require these large source checkouts. Native compilation, transitive build dependencies, ABI/link verification, licence notices and checksummed E5 model acquisition remain separate steps. No model weights are committed. See docs/neural-audit-0.2.0-1.md.
+
+### Native SDK build (experimental, not yet validated)
+
+After recursive submodule checkout, configure the AArch64 SDK target and check compiler, CMake, Ninja and Python versions. Install missing SDK tools using the SDK package manager as needed. The ONNX Runtime source may require newer tool versions than the standard SDK provides; inspect its configure errors rather than silently changing dependency revisions.
+
+```bash
+sfdk config target=SailfishOS-5.1.0.11-aarch64
+sfdk build-shell bash scripts/build-sentencepiece.sh
+sfdk build-shell bash scripts/build-onnxruntime.sh
+sfdk build-shell bash scripts/check-neural-libs.sh
+```
+
+Build directories and private staging live under .build/neural/. SentencePiece is built as PIC static library; ONNX Runtime is staged as a shared CPU library for initial link testing. These are development inputs only, not RPM contents. The ORT CMake build can download additional upstream manifest dependencies; a complete offline source build and binary reproducibility are not established. The probe tests SDK linking and runtime initialization only, not device inference or Harbour compliance. Build scripts intentionally refuse unexpected source revisions and dirty submodules. Set CURRENT_BUILD_JOBS to adjust the default two build jobs.
