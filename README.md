@@ -89,9 +89,11 @@ After recursive submodule checkout, configure the AArch64 SDK target and check c
 
 ```bash
 sfdk config target=SailfishOS-5.1.0.11-aarch64
-sfdk build-shell bash scripts/build-sentencepiece.sh
-sfdk build-shell bash scripts/build-onnxruntime.sh
+bash scripts/build-neural-host.sh sentencepiece
+bash scripts/build-neural-host.sh onnxruntime
 sfdk build-shell bash scripts/check-neural-libs.sh
 ```
 
 Build directories and private staging live under .build/neural/. SentencePiece is built as PIC static library; ONNX Runtime is staged as a shared CPU library for initial link testing. These are development inputs only, not RPM contents. The ORT CMake build can download additional upstream manifest dependencies; a complete offline source build and binary reproducibility are not established. The probe tests SDK linking and runtime initialization only, not device inference or Harbour compliance. Build scripts intentionally refuse unexpected source revisions and dirty submodules. Set CURRENT_BUILD_JOBS to adjust the default two build jobs.
+
+The host wrapper checks clean pinned Git submodules before entering the SDK; Git is not required inside the SDK for these wrapper checks. Upstream CMake dependencies may independently require additional tools.
