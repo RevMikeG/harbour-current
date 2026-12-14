@@ -1,23 +1,27 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 Page {
+ allowedOrientations: Orientation.All
  property var reports: []
  SilicaListView {
  anchors.fill: parent
  header: PageHeader { title: qsTr("Full coverage") }
  model: reports
  delegate: ListItem {
+ id: coverageRow
  width: ListView.view.width
- contentHeight: details.height + Theme.paddingLarge
+ contentHeight: Math.max(Theme.itemSizeMedium, details.height + 2*Theme.paddingLarge)
  onClicked: { var story=modelData; news.feedback(story.url,1); pageStack.push(Qt.resolvedUrl("ArticlePage.qml"), { story: story }) }
  Column {
  id: details
+ anchors.verticalCenter: parent.verticalCenter
  x: Theme.horizontalPageMargin
  width: parent.width-2*x
- Label { width: parent.width; text: modelData.title; textFormat: Text.PlainText; wrapMode: Text.Wrap }
- Label { width: parent.width; text: modelData.source; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
+ Label { width: parent.width; text: modelData.title; color: coverageRow.highlighted ? Theme.highlightColor : Theme.primaryColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
+ Label { width: parent.width; text: modelData.source; textFormat: Text.PlainText; color: coverageRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
  }
  }
+ ViewPlaceholder { enabled: reports.length === 0; text: qsTr("No other reports") }
  VerticalScrollDecorator {}
  }
 }
