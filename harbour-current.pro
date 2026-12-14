@@ -49,3 +49,5 @@ HEADERS += src/safenetwork.h
 DISTFILES += qml/pages/OpmlPage.qml
 
 DISTFILES += qml/pages/EditionsPage.qml
+
+DISTFILES += qml/pages/SubscriptionsPage.qml qml/pages/PublicationPage.qml
