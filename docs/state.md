@@ -30,3 +30,5 @@
 - 0.1.0-7: 108 English/German translation IDs, system-language selection at startup and English fallback catalogue. News edition settings independent. Catalogue compilation, SDK dependency naming and rendered translations not yet checked. Source annotations and translation coverage audit pending.
 
 - 2026-12-14: RevMikeG reports all 20 localisation and regression checks passed on 0.1.0-7. See docs/testing/alpha2-localisation.md. English/German catalogues and independent news language reported working. Inline translation annotations, independent linguistic/visual review, exact package validation evidence and security edge-case tests remain outstanding.
+
+- 0.1.0-8 work in progress: conservative same-host HTTPS feed redirects, inline translation annotations, translation and redirect fixtures, bounded image decoding and cache eviction helpers, opt-in publisher Open Graph discovery and image fixtures. Tests not executed; SDK, visual audit, fresh-install instructions and beta regression remain pending.
