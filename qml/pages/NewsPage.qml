@@ -40,6 +40,28 @@ Page {
  x: Theme.horizontalPageMargin
  width: parent.width-2*x
  spacing: Theme.paddingSmall
+ Image {
+ id: thumbnail
+ property string articleUrl: modelData.url || ""
+ function updateImage() {
+     source = news.imagesEnabled ? news.cachedImage(articleUrl) : ""
+     if(news.imagesEnabled && articleUrl && !source.toString()) news.requestImage(articleUrl)
+ }
+ Component.onCompleted: updateImage()
+ onArticleUrlChanged: updateImage()
+ Connections {
+     target: news
+     onImageAvailable: { if(article === thumbnail.articleUrl) thumbnail.updateImage() }
+     onImagePreferenceChanged: thumbnail.updateImage()
+     onImageRequestFinished: { if(!thumbnail.source.toString()) thumbnail.updateImage() }
+     onChanged: { if(!thumbnail.source.toString()) thumbnail.updateImage() }
+ }
+ visible: status === Image.Ready && news.imagesEnabled
+ width: parent.width
+ height: visible ? Theme.itemSizeLarge : 0
+ fillMode: Image.PreserveAspectFit
+ asynchronous: true
+ }
  Label { width: parent.width; text: modelData.title; color: newsRow.highlighted ? Theme.highlightColor : Theme.primaryColor; wrapMode: Text.Wrap; textFormat: Text.PlainText }
  Label { width: parent.width; visible: !!modelData.summary; text: modelData.summary || ""; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; font.pixelSize: Theme.fontSizeSmall; color: newsRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor }
  Label { width: parent.width; text: modelData.source + (modelData.published ? " · " + Qt.formatDateTime(new Date(Number(modelData.published)*1000), Qt.DefaultLocaleShortDate) : ""); textFormat: Text.PlainText; color: newsRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
@@ -74,6 +96,7 @@ Page {
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Manage interests"); onClicked: navigationStack.push(Qt.resolvedUrl("InterestsPage.qml")) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Reset learned interests"); onClicked: resetRemorse.execute(qsTr("Reset learned interests"), function() { news.resetLearning() }) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("News sources and edition"); onClicked: navigationStack.push(Qt.resolvedUrl("SourcesPage.qml")) }
+ TextSwitch { width: parent.width; text: qsTr("Download article photographs"); description: qsTr("Images may use mobile data. Off by default."); checked: news.imagesEnabled; automaticCheck: false; onClicked: news.setImagesEnabled(!news.imagesEnabled) }
  SectionHeader { text: qsTr("About") }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTr("Current 0.1.0 Alpha 2 — local news personalisation prototype.") }
  }
