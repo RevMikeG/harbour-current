@@ -6,7 +6,7 @@ Page {
  property var reports: []
  SilicaListView {
  anchors.fill: parent
- header: PageHeader { title: qsTr("Full coverage") }
+ header: PageHeader { title: qsTrId("current-full-coverage") }
  model: reports
  delegate: ListItem {
  id: coverageRow
@@ -23,7 +23,7 @@ Page {
  Label { width: parent.width; text: modelData.source + (modelData.published ? " · " + Qt.formatDateTime(new Date(Number(modelData.published)*1000), Qt.DefaultLocaleShortDate) : ""); textFormat: Text.PlainText; color: coverageRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
  }
  }
- ViewPlaceholder { enabled: reports.length === 0; text: qsTr("No other reports") }
+ ViewPlaceholder { enabled: reports.length === 0; text: qsTrId("current-no-other-reports") }
  VerticalScrollDecorator {}
  }
 }
