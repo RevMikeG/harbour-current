@@ -46,3 +46,5 @@
 
 - 0.1.1-2: author confirms main Search page loads; remaining checklist not explicitly confirmed.
 - 0.1.2-1: add 24 opt-in European feed endpoints from published listings and publisher documentation (France, Germany, Spain, Italy, Netherlands, Poland, Greece, Sweden, Iceland, Romania, Croatia, Belgium). Live endpoint retrieval, SDK and device checks pending. No change to networking, QML or default activation. Further European countries and specialist categories pending.
+
+- 2026-12-14: maintainer reports all works for 0.1.2-1 following the 17-item checklist. See docs/testing/european-news-0.1.2-1.md. Preserve this baseline; individual feed availability and package checksum/validator evidence not independently confirmed.
