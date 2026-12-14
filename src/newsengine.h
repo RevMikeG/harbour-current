@@ -6,6 +6,7 @@
 #include <QNetworkAccessManager>
 #include <QSqlDatabase>
 #include <QSet>
+#include <QHash>
 #include <QUrl>
 #include "sources.h"
 #ifdef CURRENT_WITH_E5
@@ -73,6 +74,7 @@ public:
  bool busy() const { return pending>0; }
  QString status() const { return message; }
  Q_INVOKABLE void refresh();
+ Q_INVOKABLE void startupRefresh();
  Q_INVOKABLE void selectMode(const QString &mode);
  Q_INVOKABLE void feedback(const QString &url,int weight);
  Q_INVOKABLE QVariantMap articleDetails(const QString &url) const;
@@ -119,6 +121,9 @@ private:
  QSet<QString> readerPending;
  void fetchArticleHop(const QString &key,const QUrl &target,int redirects);
  QList<NewsSource> queuedFeeds;
+ QHash<QString,int> feedAttempts;
+ bool refreshStarted=false;
+ void beginRefresh(bool startup);
  int activeFeeds=0;
  void pumpFeeds();
  void fetchFeedHop(const NewsSource &feed,const QUrl &target,int hops,QSet<QUrl> visited);
