@@ -1,0 +1,6 @@
+# Findings
+
+## 2026-12-14 — Sailfish source audit
+Confirmed (source inspection): application already uses Silica ApplicationWindow and page stack, Theme colours, native lists and four-item maximum pulley policy. Prior cover contained only the name; settings and explanation lacked scroll decorators; article rows had no explicit minimum touch size. Changes add headline cover, row sizing, decorators, empty states and reset remorse. Reference: https://github.com/moWerk/sailfish-rag/blob/main/SailfishOS/AGENTS.md sections 5–7. Not checked: rendered behaviour, QML parser/runtime, actual theme contrast or touch geometry. Translation ID migration remains outstanding. No claim of full compliance.
+
+Reported (RevMikeG, 2026-12-13): Alpha 1 SDK build and Harbour validation passed; 21 device checks passed. See testing/alpha1.md for evidence and package checksum. Alpha 2 is not covered by those results.
