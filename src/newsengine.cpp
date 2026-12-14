@@ -81,7 +81,7 @@ QList<NewsSource> NewsEngine::allSources() const {
  return list;
 }
 static bool customMetadata(const QString &country,const QString &category,const QString &language){
- const QStringList categories={"general","technology","sport","business","science","culture"};
+ const QStringList categories={"general","technology","sport","business","science","culture","politics","education","academia","church"};
  return QRegularExpression("^[A-Z]{2}$").match(country).hasMatch() && categories.contains(category) && QRegularExpression("^[a-z]{2,3}$").match(language).hasMatch();
 }
 static bool customEndpoint(const QUrl &url){
