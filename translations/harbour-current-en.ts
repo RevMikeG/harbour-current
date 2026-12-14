@@ -543,5 +543,45 @@
       <extracomment>Current native news interface.</extracomment>
       <translation>Your learned interests are stored on this device.</translation>
     </message>
+    <message id="current-search-publications">
+      <source>Search publications</source>
+      <translation>Search publications</translation>
+    </message>
+    <message id="current-enabled-sources-only">
+      <source>Enabled sources only</source>
+      <translation>Enabled sources only</translation>
+    </message>
+    <message id="current-category">
+      <source>Category</source>
+      <translation>Category</translation>
+    </message>
+    <message id="current-all-categories">
+      <source>All categories</source>
+      <translation>All categories</translation>
+    </message>
+    <message id="current-general-news">
+      <source>General news</source>
+      <translation>General news</translation>
+    </message>
+    <message id="current-technology">
+      <source>Technology</source>
+      <translation>Technology</translation>
+    </message>
+    <message id="current-sport">
+      <source>Sport</source>
+      <translation>Sport</translation>
+    </message>
+    <message id="current-business">
+      <source>Business</source>
+      <translation>Business</translation>
+    </message>
+    <message id="current-science">
+      <source>Science</source>
+      <translation>Science</translation>
+    </message>
+    <message id="current-culture">
+      <source>Culture</source>
+      <translation>Culture</translation>
+    </message>
   </context>
 </TS>
