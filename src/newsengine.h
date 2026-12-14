@@ -7,6 +7,7 @@
 #include <QSqlDatabase>
 #include <QSet>
 #include <QUrl>
+#include "sources.h"
 #ifdef CURRENT_WITH_E5
 #include "embeddingworker.h"
 #include "semantic.h"
@@ -86,6 +87,9 @@ private:
  void trimImages();
  QSet<QString> readerPending;
  void fetchArticleHop(const QString &key,const QUrl &target,int redirects);
+ QList<NewsSource> queuedFeeds;
+ int activeFeeds=0;
+ void pumpFeeds();
  void refreshDiscovery();
  void finishRefresh();
 #ifdef CURRENT_WITH_E5
