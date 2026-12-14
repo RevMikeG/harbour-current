@@ -795,5 +795,65 @@
       <source>Liechtenstein</source>
       <translation>Liechtenstein</translation>
     </message>
+    <message id="current-custom-manage">
+      <source>Custom subscriptions</source>
+      <translation>Custom subscriptions</translation>
+    </message>
+    <message id="current-custom-add">
+      <source>Add subscription</source>
+      <translation>Add subscription</translation>
+    </message>
+    <message id="current-custom-edit">
+      <source>Edit subscription details</source>
+      <translation>Edit subscription details</translation>
+    </message>
+    <message id="current-custom-remove">
+      <source>Remove subscription</source>
+      <translation>Remove subscription</translation>
+    </message>
+    <message id="current-custom-empty">
+      <source>No custom subscriptions</source>
+      <translation>No custom subscriptions</translation>
+    </message>
+    <message id="current-custom-url">
+      <source>RSS or Atom URL</source>
+      <translation>RSS or Atom URL</translation>
+    </message>
+    <message id="current-custom-name">
+      <source>Publication name (optional)</source>
+      <translation>Publication name (optional)</translation>
+    </message>
+    <message id="current-custom-language">
+      <source>Language code (e.g. en, de)</source>
+      <translation>Language code (e.g. en, de)</translation>
+    </message>
+    <message id="current-custom-help">
+      <source>Enter a direct HTTPS feed address. Country and category are used for filtering.</source>
+      <translation>Enter a direct HTTPS feed address. Country and category are used for filtering.</translation>
+    </message>
+    <message id="current-custom-save">
+      <source>Save changes</source>
+      <translation>Save changes</translation>
+    </message>
+    <message id="current-custom-invalid">
+      <source>Invalid feed address or subscription details.</source>
+      <translation>Invalid feed address or subscription details.</translation>
+    </message>
+    <message id="current-custom-duplicate">
+      <source>A subscription with this name or address already exists, or the name is missing.</source>
+      <translation>A subscription with this name or address already exists, or the name is missing.</translation>
+    </message>
+    <message id="current-custom-validating">
+      <source>Checking feed…</source>
+      <translation>Checking feed…</translation>
+    </message>
+    <message id="current-custom-added">
+      <source>Subscription added. Return to News sources and refresh.</source>
+      <translation>Subscription added. Return to News sources and refresh.</translation>
+    </message>
+    <message id="current-custom-failed">
+      <source>Feed could not be validated (HTTP %1). Enter the direct HTTPS RSS or Atom address.</source>
+      <translation>Feed could not be validated (HTTP %1). Enter the direct HTTPS RSS or Atom address.</translation>
+    </message>
   </context>
 </TS>
