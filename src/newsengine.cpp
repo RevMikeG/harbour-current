@@ -25,6 +25,7 @@
 #include <QIODevice>
 #include <QTextDocument>
 #include <QTextDocumentFragment>
+#include <QTextCodec>
 // Render feed markup to inert plain text, never load embedded resources.
 static QString feedText(QString html){
  html=html.left(256*1024);
@@ -52,6 +53,7 @@ NewsEngine::NewsEngine(QObject *p):QObject(p) {
  if(!db.open()){message="Database unavailable";return;}
  QSqlQuery q;
  q.exec("CREATE TABLE IF NOT EXISTS articles(url TEXT PRIMARY KEY,title TEXT,source TEXT,published INTEGER,saved INTEGER DEFAULT 0)");
+ q.exec("CREATE TABLE IF NOT EXISTS publisher_text(url TEXT PRIMARY KEY,body TEXT NOT NULL)");
  q.exec("CREATE TABLE IF NOT EXISTS article_content(url TEXT PRIMARY KEY,summary TEXT,body TEXT,author TEXT)");
  q.exec("CREATE TABLE IF NOT EXISTS interests(word TEXT PRIMARY KEY,weight REAL)");
  q.exec("CREATE TABLE IF NOT EXISTS interest_times(word TEXT PRIMARY KEY,updated INTEGER)");
@@ -225,10 +227,75 @@ void NewsEngine::feedback(const QString &url,int weight){
  emit changed();
 }
 QVariantMap NewsEngine::articleDetails(const QString &url) const {
- QSqlQuery q;q.prepare("SELECT articles.title,articles.source,articles.published,articles.saved,article_content.summary,article_content.body,article_content.author FROM articles LEFT JOIN article_content USING(url) WHERE articles.url=?");q.addBindValue(url);
+ QSqlQuery q;q.prepare("SELECT articles.title,articles.source,articles.published,articles.saved,article_content.summary,article_content.body,article_content.author,publisher_text.body FROM articles LEFT JOIN article_content USING(url) LEFT JOIN publisher_text USING(url) WHERE articles.url=?");q.addBindValue(url);
  if(!q.exec()||!q.next())return {};
- return QVariantMap{{"title",q.value(0)},{"source",q.value(1).toString().startsWith("GDELT:")?publisherOf(q.value(1).toString()):q.value(1).toString()},{"published",QDateTime::fromMSecsSinceEpoch(q.value(2).toLongLong()*1000).toLocalTime().toString(Qt::DefaultLocaleShortDate)},{"saved",q.value(3).toBool()},{"summary",q.value(4).toString()},{"body",q.value(5).toString()},{"author",q.value(6).toString()}};
+ return QVariantMap{{"title",q.value(0)},{"source",q.value(1).toString().startsWith("GDELT:")?publisherOf(q.value(1).toString()):q.value(1).toString()},{"published",QDateTime::fromMSecsSinceEpoch(q.value(2).toLongLong()*1000).toLocalTime().toString(Qt::DefaultLocaleShortDate)},{"saved",q.value(3).toBool()},{"summary",q.value(4).toString()},{"body",q.value(5).toString()},{"author",q.value(6).toString()},{"publisherBody",q.value(7).toString()}};
 }
+
+static QString extractPublisherText(QString html){
+ html.remove(QRegularExpression("<!--[\\s\\S]*?-->"));
+ html.remove(QRegularExpression("<(script|style|iframe|object|nav|footer|aside|form|header)\\b[^>]*>[\\s\\S]*?</\\1\\s*>",QRegularExpression::CaseInsensitiveOption));
+ const QRegularExpression container("<(article|main)\\b[^>]*>([\\s\\S]*?)</\\1\\s*>",QRegularExpression::CaseInsensitiveOption);
+ const QRegularExpression paragraph("<p\\b[^>]*>([\\s\\S]*?)</p\\s*>",QRegularExpression::CaseInsensitiveOption);
+ QString best;
+ auto sections=container.globalMatch(html);
+ while(sections.hasNext()){
+  const auto section=sections.next().captured(2);
+  QStringList paragraphs; auto matches=paragraph.globalMatch(section);
+  while(matches.hasNext() && paragraphs.size()<400){
+   const auto text=feedText(matches.next().captured(1)).simplified();
+   if(text.size()>=40 && !paragraphs.contains(text))paragraphs.append(text);
+  }
+  const auto candidate=paragraphs.join("\n\n");
+  if(paragraphs.size()>=2 && candidate.size()>best.size())best=candidate;
+ }
+ return best.size()>=240?best.left(64000):QString();
+}
+void NewsEngine::fetchArticle(const QString &url){
+ if(readerPending.contains(url))return;
+ const auto details=articleDetails(url);
+ if(details.isEmpty()||!details.value("publisherBody").toString().isEmpty()){emit articleFetchFinished(url,!details.isEmpty());return;}
+ if(readerPending.size()>=2){emit articleFetchFinished(url,false);return;}
+ const QUrl target(url);
+ if(!target.isValid()||target.scheme()!="https"||target.host().isEmpty()||!target.userInfo().isEmpty()||(target.port()!=-1&&target.port()!=443)){
+  emit articleFetchFinished(url,false);return;
+ }
+ readerPending.insert(url);
+ fetchArticleHop(url,target,0);
+}
+void NewsEngine::fetchArticleHop(const QString &key,const QUrl &target,int redirects){
+ QNetworkRequest request(target);
+ request.setRawHeader("User-Agent","Current/0.1.0 (Sailfish news reader)");
+ request.setRawHeader("Accept","text/html,application/xhtml+xml");
+ request.setAttribute(QNetworkRequest::CookieLoadControlAttribute,QNetworkRequest::Manual);
+ request.setAttribute(QNetworkRequest::CookieSaveControlAttribute,QNetworkRequest::Manual);
+ auto reply=readerNetwork.get(request);
+ QTimer::singleShot(15000,reply,[reply](){if(reply->isRunning())reply->abort();});
+ connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64 total){if(received>2*1024*1024||total>2*1024*1024)reply->abort();});
+ connect(reply,&QNetworkReply::finished,this,[this,reply,key,target,redirects](){
+  const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+  const QUrl redirect=reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
+  if(reply->error()==QNetworkReply::NoError&&status>=300&&status<400&&!redirect.isEmpty()&&redirects<3){
+   const QUrl next=target.resolved(redirect);
+   if(next.isValid()&&next.scheme()=="https"&&next.host().compare(target.host(),Qt::CaseInsensitive)==0&&next.userInfo().isEmpty()&&(next.port()==-1||next.port()==443)){
+    reply->deleteLater();fetchArticleHop(key,next,redirects+1);return;
+   }
+  }
+  bool ok=false;
+  const auto type=reply->header(QNetworkRequest::ContentTypeHeader).toString().toLower();
+  if(reply->error()==QNetworkReply::NoError&&status==200&&(type.startsWith("text/html")||type.startsWith("application/xhtml+xml"))){
+   const auto bytes=reply->readAll();
+   if(bytes.size()<=2*1024*1024){
+    const auto body=extractPublisherText(QTextCodec::codecForHtml(bytes,QTextCodec::codecForName("UTF-8"))->toUnicode(bytes));
+    if(!body.isEmpty()){
+     QSqlQuery q;q.prepare("INSERT OR REPLACE INTO publisher_text(url,body) SELECT url,? FROM articles WHERE url=?");q.addBindValue(body);q.addBindValue(key);ok=q.exec()&&q.numRowsAffected()>0;
+    }
+   }
+  }
+  reply->deleteLater();readerPending.remove(key);emit articleFetchFinished(key,ok);
+ });
+}
+
 void NewsEngine::save(const QString &url){QSqlQuery q;q.prepare("UPDATE articles SET saved=1-saved WHERE url=?");q.addBindValue(url);q.exec();emit changed();}
 void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q.exec("DELETE FROM interests")||!q.exec("DELETE FROM interest_times")||!q.exec("DELETE FROM opened")||!q.exec("DELETE FROM semantic_events")){db.rollback();return;} db.commit();emit changed();}
 void NewsEngine::refresh(){
@@ -281,7 +348,7 @@ void NewsEngine::refresh(){
 }
 
 void NewsEngine::finishRefresh(){
- if(--pending==0){if(message=="Refreshing")message=tr("Refresh complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_content WHERE url NOT IN (SELECT url FROM articles)");
+ if(--pending==0){if(message=="Refreshing")message=tr("Refresh complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_content WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM publisher_text WHERE url NOT IN (SELECT url FROM articles)");
 #ifdef CURRENT_WITH_E5
  scheduleSemantic();
 #endif
