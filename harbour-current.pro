@@ -45,3 +45,5 @@ DISTFILES += translations/harbour-current-en.ts translations/harbour-current-de.
 
 DISTFILES += qml/pages/CustomSourcesPage.qml qml/pages/CustomSourcePage.qml
 HEADERS += src/safenetwork.h
+
+DISTFILES += qml/pages/OpmlPage.qml
