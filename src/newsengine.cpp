@@ -174,6 +174,73 @@ void NewsEngine::validateCustomHop(const QString &oldName,const QUrl &origin,con
   reply->deleteLater();customValidating=false;emit customValidationChanged();
  });
 }
+
+QString NewsEngine::exportOpml() const {
+ QString result;QXmlStreamWriter xml(&result);xml.setAutoFormatting(true);
+ xml.writeStartDocument();xml.writeStartElement("opml");xml.writeAttribute("version","2.0");
+ xml.writeStartElement("head");xml.writeTextElement("title","Current subscriptions");xml.writeEndElement();
+ xml.writeStartElement("body");
+ const auto disabled=QSettings().value("disabledSources").toStringList(),enabled=QSettings().value("enabledOptionalSources").toStringList();
+ for(const auto &s:allSources()){
+  if(s.optional?!enabled.contains(s.name):disabled.contains(s.name))continue;
+  xml.writeEmptyElement("outline");xml.writeAttribute("type","rss");xml.writeAttribute("text",s.name);xml.writeAttribute("title",s.name);xml.writeAttribute("xmlUrl",s.url);
+  xml.writeAttribute("currentCountry",s.country);xml.writeAttribute("currentCategory",s.category);xml.writeAttribute("currentLanguage",s.language);
+ }
+ xml.writeEndElement();xml.writeEndElement();xml.writeEndDocument();return result;
+}
+QVariantMap NewsEngine::previewOpml(const QString &input) const {
+ QVariantList rows;int skipped=0;bool valid=false,root=false,body=false;int depth=0;
+ if(input.size()>512*1024)return {{"valid",false},{"rows",rows},{"skipped",0}};
+ QSet<QString> names,urls;QHash<QString,QString> knownUrls;
+ for(const auto &s:allSources()){names.insert(s.name.toCaseFolded());knownUrls.insert(QUrl(s.url).toString(QUrl::FullyEncoded),s.name);}
+ int available=qMax(0,200-QSettings().value("customFeeds").toList().size());
+ QXmlStreamReader xml(input);
+ while(!xml.atEnd()){
+  xml.readNext();
+  if(xml.isDTD()){valid=false;break;}
+  if(xml.isStartElement()){
+   ++depth;if(depth>32){valid=false;break;}
+   if(!root){root=true;valid=xml.name()=="opml";if(!valid)break;}
+   else if(depth==2&&xml.name()=="body")body=true;
+   else if(body&&xml.name()=="outline"){
+    const auto attrs=xml.attributes();const QString raw=attrs.value("xmlUrl").toString();
+    if(raw.isEmpty())continue;
+    if(rows.size()+skipped>=1000){valid=false;break;}
+    const QUrl url(raw,QUrl::StrictMode);const QString key=url.toString(QUrl::FullyEncoded);
+    if(raw.size()>2048||urls.contains(key)){++skipped;continue;}
+    urls.insert(key);
+    if(knownUrls.contains(key)){rows.append(QVariantMap{{"name",knownUrls.value(key)},{"existing",true}});continue;}
+    if(!customEndpoint(url)||available<=0){++skipped;continue;}
+    QString name=attrs.value("title").toString().simplified().left(120);
+    if(name.isEmpty())name=attrs.value("text").toString().simplified().left(120);
+    if(name.isEmpty())name=url.host();
+    if(name.startsWith("GDELT:",Qt::CaseInsensitive)||names.contains(name.toCaseFolded())){++skipped;continue;}
+    QString country=attrs.value("currentCountry").toString(),category=attrs.value("currentCategory").toString(),lang=attrs.value("currentLanguage").toString();
+    if(!customMetadata(country,category,lang)){country="GB";category="general";lang="en";}
+    names.insert(name.toCaseFolded());--available;
+    rows.append(QVariantMap{{"name",name},{"url",url.toString()},{"country",country},{"category",category},{"language",lang},{"region",country=="GB"?"UK":country=="DE"?"Germany":"World"},{"existing",false}});
+   }
+  }else if(xml.isEndElement()){if(depth==2&&xml.name()=="body")body=false;--depth;}
+ }
+ valid=valid&&!xml.hasError()&&depth==0;
+ if(!valid)rows.clear();
+ return {{"valid",valid},{"rows",rows},{"skipped",skipped}};
+}
+int NewsEngine::importOpml(const QString &input){
+ if(busy()||customValidating)return -1;
+ const auto preview=previewOpml(input);if(!preview.value("valid").toBool())return -1;
+ QSettings settings;auto entries=settings.value("customFeeds").toList();auto enabled=settings.value("enabledOptionalSources").toStringList();auto disabled=settings.value("disabledSources").toStringList();
+ int count=0;
+ for(const auto &entry:preview.value("rows").toList()){
+  auto m=entry.toMap();
+  if(m.take("existing").toBool()){
+   continue;
+  }else {entries.append(m);}
+  ++count;
+ }
+ settings.setValue("customFeeds",entries);settings.setValue("enabledOptionalSources",enabled);settings.setValue("disabledSources",disabled);emit changed();return count;
+}
+
 void NewsEngine::removeCustomSource(const QString &name){
  if(busy()||customValidating)return;
  QSettings settings;auto entries=settings.value("customFeeds").toList();
