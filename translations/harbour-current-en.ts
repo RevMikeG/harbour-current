@@ -855,5 +855,57 @@
       <source>Feed could not be validated (HTTP %1). Enter the direct HTTPS RSS or Atom address.</source>
       <translation>Feed could not be validated (HTTP %1). Enter the direct HTTPS RSS or Atom address.</translation>
     </message>
+    <message id="current-custom-updated">
+      <source>Subscription updated.</source>
+      <translation>Subscription updated.</translation>
+    </message>
+    <message id="current-opml-import">
+      <source>Import OPML</source>
+      <translation>Import OPML</translation>
+    </message>
+    <message id="current-opml-export">
+      <source>Export OPML</source>
+      <translation>Export OPML</translation>
+    </message>
+    <message id="current-opml-export-help">
+      <source>Copy this OPML text into a file ending in .opml. Only enabled subscriptions are exported.</source>
+      <translation>Copy this OPML text into a file ending in .opml. Only enabled subscriptions are exported.</translation>
+    </message>
+    <message id="current-opml-import-help">
+      <source>Paste OPML text from another reader. Review the list before importing. New subscriptions remain disabled until you enable them. Existing subscriptions are unchanged.</source>
+      <translation>Paste OPML text from another reader. Review the list before importing. New subscriptions remain disabled until you enable them. Existing subscriptions are unchanged.</translation>
+    </message>
+    <message id="current-opml-paste">
+      <source>Paste OPML text</source>
+      <translation>Paste OPML text</translation>
+    </message>
+    <message id="current-opml-select">
+      <source>Copy OPML</source>
+      <translation>Copy OPML</translation>
+    </message>
+    <message id="current-opml-preview">
+      <source>Preview subscriptions</source>
+      <translation>Preview subscriptions</translation>
+    </message>
+    <message id="current-opml-invalid">
+      <source>Invalid or oversized OPML document.</source>
+      <translation>Invalid or oversized OPML document.</translation>
+    </message>
+    <message id="current-opml-summary">
+      <source>%1 entries, %2 skipped</source>
+      <translation>%1 entries, %2 skipped</translation>
+    </message>
+    <message id="current-opml-existing">
+      <source>Already in directory</source>
+      <translation>Already in directory</translation>
+    </message>
+    <message id="current-opml-confirm">
+      <source>Import subscriptions</source>
+      <translation>Import subscriptions</translation>
+    </message>
+    <message id="current-opml-imported">
+      <source>%1 new subscriptions imported. Enable them in News sources.</source>
+      <translation>%1 new subscriptions imported. Enable them in News sources.</translation>
+    </message>
   </context>
 </TS>
