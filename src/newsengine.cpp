@@ -51,7 +51,9 @@ NewsEngine::NewsEngine(QObject *p):QObject(p) {
  QDir().mkpath(path);
  db=QSqlDatabase::addDatabase("QSQLITE");
  db.setDatabaseName(path+"/news.sqlite");
- if(!db.open()){message=qtTrId("current-database-unavailable");return;}
+ if(!db.open()){message=
+ //% "Database unavailable"
+ qtTrId("current-database-unavailable");return;}
  QSqlQuery q;
  q.exec("CREATE TABLE IF NOT EXISTS articles(url TEXT PRIMARY KEY,title TEXT,source TEXT,published INTEGER,saved INTEGER DEFAULT 0)");
  q.exec("CREATE TABLE IF NOT EXISTS publisher_text(url TEXT PRIMARY KEY,body TEXT NOT NULL)");
@@ -313,8 +315,12 @@ void NewsEngine::refresh(){
  imageAttempted.clear();
  QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled))feeds.append(s);
  const bool discover=discoveryEnabled()&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
- if(feeds.isEmpty()&&!discover){message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit changed();return;}
- pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit changed();
+ if(feeds.isEmpty()&&!discover){message=
+ //% "No enabled feeds due for refresh"
+ qtTrId("current-no-enabled-feeds-due-for-refresh");emit changed();return;}
+ pending=feeds.size()+(discover?1:0);message=
+ //% "Refreshing"
+ qtTrId("current-refreshing");emit changed();
  if(discover)refreshDiscovery();
  for(const auto &feed:feeds)fetchFeed(feed,QUrl(feed.url),0);
 }
@@ -366,14 +372,22 @@ void NewsEngine::fetchFeed(const NewsSource &feed,const QUrl &url,int hops){
  }
  }
  }
- if(xml.hasError())message=qtTrId("current-some-feeds-could-not-be-retrieved");
- }else message=qtTrId("current-some-feeds-could-not-be-retrieved");
+ if(xml.hasError())message=
+ //% "Some feeds could not be retrieved"
+ qtTrId("current-some-feeds-could-not-be-retrieved");
+ }else message=
+ //% "Some feeds could not be retrieved"
+ qtTrId("current-some-feeds-could-not-be-retrieved");
  reply->deleteLater();finishRefresh();
  });
 }
 
 void NewsEngine::finishRefresh(){
- if(--pending==0){if(message==qtTrId("current-refreshing"))message=qtTrId("current-refresh-complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_content WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM publisher_text WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_images WHERE url NOT IN (SELECT url FROM articles)");
+ if(--pending==0){if(message==
+ //% "Refreshing"
+ qtTrId("current-refreshing"))message=
+ //% "Refresh complete"
+ qtTrId("current-refresh-complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_content WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM publisher_text WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_images WHERE url NOT IN (SELECT url FROM articles)");
 #ifdef CURRENT_WITH_E5
  scheduleSemantic();
 #endif
@@ -393,7 +407,9 @@ void NewsEngine::refreshDiscovery(){
  connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>2*1024*1024)reply->abort();});
  connect(reply,&QNetworkReply::finished,this,[this,reply,lang](){
  QJsonParseError error;auto doc=QJsonDocument::fromJson(reply->readAll(),&error);
- if(reply->error()!=QNetworkReply::NoError||error.error!=QJsonParseError::NoError||!doc.isObject()||!doc.object().value("articles").isArray()){message=qtTrId("current-some-news-sources-could-not-be-retrieved");}
+ if(reply->error()!=QNetworkReply::NoError||error.error!=QJsonParseError::NoError||!doc.isObject()||!doc.object().value("articles").isArray()){message=
+ //% "Some news sources could not be retrieved"
+ qtTrId("current-some-news-sources-could-not-be-retrieved");}
  else if(discoveryEnabled()){
  const auto items=doc.object().value("articles").toArray();int count=0;
  for(const auto &value:items){if(++count>100)break;auto item=value.toObject();QUrl url(item.value("url").toString());auto title=item.value("title").toString().trimmed().left(500);
