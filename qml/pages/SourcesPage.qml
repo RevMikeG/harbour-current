@@ -35,6 +35,17 @@ Page {
    case "UA": return qsTrId("current-country-ua")
    case "GB": return qsTrId("current-country-gb")
    case "US": return qsTrId("current-country-us")
+   case "AT": return qsTrId("current-country-at")
+   case "CH": return qsTrId("current-country-ch")
+   case "CZ": return qsTrId("current-country-cz")
+   case "HU": return qsTrId("current-country-hu")
+   case "LT": return qsTrId("current-country-lt")
+   case "SI": return qsTrId("current-country-si")
+   case "RS": return qsTrId("current-country-rs")
+   case "AD": return qsTrId("current-country-ad")
+   case "VA": return qsTrId("current-country-va")
+   case "AZ": return qsTrId("current-country-az")
+   case "TR": return qsTrId("current-country-tr")
    default: return code
   }
  }
@@ -86,6 +97,17 @@ Page {
    MenuItem { text: page.countryName("SE"); onClicked: page.countryFilter = "SE" }
    MenuItem { text: page.countryName("UA"); onClicked: page.countryFilter = "UA" }
    MenuItem { text: page.countryName("GB"); onClicked: page.countryFilter = "GB" }
+   MenuItem { text: page.countryName("AT"); onClicked: page.countryFilter = "AT" }
+   MenuItem { text: page.countryName("CH"); onClicked: page.countryFilter = "CH" }
+   MenuItem { text: page.countryName("CZ"); onClicked: page.countryFilter = "CZ" }
+   MenuItem { text: page.countryName("HU"); onClicked: page.countryFilter = "HU" }
+   MenuItem { text: page.countryName("LT"); onClicked: page.countryFilter = "LT" }
+   MenuItem { text: page.countryName("SI"); onClicked: page.countryFilter = "SI" }
+   MenuItem { text: page.countryName("RS"); onClicked: page.countryFilter = "RS" }
+   MenuItem { text: page.countryName("AD"); onClicked: page.countryFilter = "AD" }
+   MenuItem { text: page.countryName("VA"); onClicked: page.countryFilter = "VA" }
+   MenuItem { text: page.countryName("AZ"); onClicked: page.countryFilter = "AZ" }
+   MenuItem { text: page.countryName("TR"); onClicked: page.countryFilter = "TR" }
    MenuItem { text: page.countryName("US"); onClicked: page.countryFilter = "US" }
   }
  }
