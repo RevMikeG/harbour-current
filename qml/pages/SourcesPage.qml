@@ -56,6 +56,10 @@ Page {
    case "XK": return qsTrId("current-country-xk")
    case "ME": return qsTrId("current-country-me")
    case "MK": return qsTrId("current-country-mk")
+   case "SK": return qsTrId("current-country-sk")
+   case "AL": return qsTrId("current-country-al")
+   case "SM": return qsTrId("current-country-sm")
+   case "LI": return qsTrId("current-country-li")
    default: return code
   }
  }
@@ -128,6 +132,10 @@ Page {
    MenuItem { text: page.countryName("XK"); onClicked: page.countryFilter = "XK" }
    MenuItem { text: page.countryName("ME"); onClicked: page.countryFilter = "ME" }
    MenuItem { text: page.countryName("MK"); onClicked: page.countryFilter = "MK" }
+   MenuItem { text: page.countryName("SK"); onClicked: page.countryFilter = "SK" }
+   MenuItem { text: page.countryName("AL"); onClicked: page.countryFilter = "AL" }
+   MenuItem { text: page.countryName("SM"); onClicked: page.countryFilter = "SM" }
+   MenuItem { text: page.countryName("LI"); onClicked: page.countryFilter = "LI" }
    MenuItem { text: page.countryName("US"); onClicked: page.countryFilter = "US" }
   }
  }
