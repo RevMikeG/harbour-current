@@ -78,3 +78,11 @@ void NewsEngine::trimImages(){
  qint64 bytes=0;int count=0;
  for(const auto &f:files){bytes+=f.size();++count;if(bytes>32*1024*1024||count>250)dir.remove(f.fileName());}
 }
+
+void NewsEngine::clearImageCache(){
+ // Disable downloads before aborting; otherwise visible delegates immediately refill the cache.
+ setImagesEnabled(false);
+ QDir dir(cacheDirectory());
+ for(const auto &file:dir.entryList(QStringList()<<"*.jpg",QDir::Files))dir.remove(file);
+ emit imagePreferenceChanged();
+}
