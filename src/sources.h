@@ -149,7 +149,15 @@ inline QList<NewsSource> newsSources() {
  {"DutchNews.nl","https://www.dutchnews.nl/feed/","Netherlands","en","NL","general",true},
  {"Het Laatste Nieuws","https://www.hln.be/home/rss.xml","Belgium","nl","BE","general",true},
  {"De Standaard","https://www.standaard.be/rss/section/1f2838d4-99ea-49f0-9102-138784c7ea7c","Belgium","nl","BE","general",true},
- {"Le Soir","https://www.lesoir.be/rss/homepage.xml","Belgium","fr","BE","general",true}
+ {"Le Soir","https://www.lesoir.be/rss/homepage.xml","Belgium","fr","BE","general",true},
+ {"Bild","https://www.bild.de/rss-feeds/rss-16725492,feed=home.bild.html","Germany","de","DE","general",true},
+ {"Aftonbladet","https://rss.aftonbladet.se/rss2/small/pages/sections/nyheter/","Sweden","sv","SE","general",true},
+ {"Corriere della Sera","https://www.corriere.it/rss/homepage.xml","Italy","it","IT","general",true},
+ {"La Stampa","https://www.lastampa.it/rss","Italy","it","IT","general",true},
+ {"Il Messaggero","https://www.ilmessaggero.it/rss/home.xml","Italy","it","IT","general",true},
+ {"Il Giornale","https://www.ilgiornale.it/rss.xml","Italy","it","IT","general",true},
+ {"Irish Times","https://www.irishtimes.com/rss/the-irish-times-news-1.1319192","Ireland","en","IE","general",true},
+ {"Irish Examiner","https://feeds.feedburner.com/ietopstories","Ireland","en","IE","general",true}
  };
  return catalog;
 }
