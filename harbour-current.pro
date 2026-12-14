@@ -2,7 +2,7 @@ TEMPLATE = app
 TARGET = harbour-current
 QT += quick network sql
 CONFIG += sailfishapp c++11
-SOURCES += src/main.cpp src/newsengine.cpp
+SOURCES += src/main.cpp src/newsengine.cpp src/articleimages.cpp
 HEADERS += src/newsengine.h src/ranking.h src/sources.h src/stories.h
 DISTFILES += qml/harbour-current.qml qml/pages/NewsPage.qml qml/cover/CoverPage.qml qml/pages/CoveragePage.qml qml/pages/InterestsPage.qml qml/pages/ExplanationPage.qml qml/pages/SourcesPage.qml qml/pages/SearchPage.qml qml/pages/FollowingPage.qml harbour-current.desktop rpm/harbour-current.spec
 
