@@ -8,6 +8,11 @@ Page {
  property var details: ({})
  property int readingSize: 1
  property bool openRecorded: false
+ property bool fetching: false
+ property bool fetchFailed: false
+ function loadPublisher() {
+     fetching = true; fetchFailed = false; news.fetchArticle(story.url)
+ }
  onStatusChanged: {
      if (status === PageStatus.Active && !openRecorded && story.url) {
          openRecorded = true
@@ -17,7 +22,7 @@ Page {
  function reload() { details = news.articleDetails(story.url || "") }
  Component.onCompleted: reload()
  onStoryChanged: reload()
- Connections { target: news; onChanged: page.reload() }
+ Connections { target: news; onChanged: page.reload(); onArticleFetchFinished: { if (url === story.url) { page.fetching = false; page.fetchFailed = !ok; page.reload() } } }
  SilicaFlickable {
  anchors.fill: parent
  contentHeight: column.height + Theme.paddingLarge
@@ -36,9 +41,12 @@ Page {
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.title || story.title || ""; font.pixelSize: Theme.fontSizeExtraLarge; textFormat: Text.PlainText; wrapMode: Text.Wrap }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: [details.author || "",details.published || ""].filter(function(s){return s.length>0}).join(" · "); color: Theme.secondaryColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
  ComboBox { width: parent.width; label: qsTr("Text size"); currentIndex: 1; menu: ContextMenu { MenuItem { text: qsTr("Small"); onClicked: page.readingSize=0 } MenuItem { text: qsTr("Normal"); onClicked: page.readingSize=1 } MenuItem { text: qsTr("Large"); onClicked: page.readingSize=2 } } }
- Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.body ? qsTr("Publisher-provided feed content") : details.summary ? qsTr("Publisher-provided summary") : qsTr("No article text is available from this feed. Open the original website to read it."); color: Theme.secondaryColor; wrapMode: Text.Wrap }
- Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.body || details.summary || ""; visible: text.length>0; textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: page.readingSize===0?Theme.fontSizeSmall:page.readingSize===2?Theme.fontSizeLarge:Theme.fontSizeMedium }
- Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !details.body; text: qsTr("Read original website"); onClicked: Qt.openUrlExternally(story.url) }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.publisherBody ? qsTr("Extracted publisher text (may be incomplete)") : details.body ? qsTr("Publisher-provided feed content") : details.summary ? qsTr("Publisher-provided summary") : qsTr("No article text is available from this feed. Open the original website to read it."); color: Theme.secondaryColor; wrapMode: Text.Wrap }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.publisherBody || details.body || details.summary || ""; visible: text.length>0; textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: page.readingSize===0?Theme.fontSizeSmall:page.readingSize===2?Theme.fontSizeLarge:Theme.fontSizeMedium }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !details.publisherBody && !details.body; text: qsTr("Read original website"); onClicked: Qt.openUrlExternally(story.url) }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !details.publisherBody; enabled: !page.fetching && !!story.url; text: qsTr("Load publisher article"); onClicked: page.loadPublisher() }
+ BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; size: BusyIndicatorSize.Medium; running: page.fetching; visible: running }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.fetchFailed; wrapMode: Text.Wrap; color: Theme.secondaryHighlightColor; text: qsTr("Publisher text unavailable. You can still read the original website.") }
  SectionHeader { text: qsTr("Personalise your news") }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("More like this"); onClicked: news.feedback(story.url,6) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Less like this"); onClicked: news.feedback(story.url,-6) }
