@@ -1,0 +1,47 @@
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+Page {
+ id: page
+ property var countries: []
+ property var categories: []
+ property var customSources: news.sources.filter(function(source) { return source.custom }).sort(function(a,b) { return a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()) })
+ allowedOrientations: Orientation.All
+ SilicaListView {
+  anchors.fill: parent
+  model: page.customSources
+  header: Column {
+   width: parent.width
+   PageHeader { title: qsTrId("current-custom-manage") }
+   Button {
+    anchors.horizontalCenter: parent.horizontalCenter
+    text: qsTrId("current-custom-add")
+    enabled: !news.busy && !news.validatingSource
+    onClicked: pageStack.push(Qt.resolvedUrl("CustomSourcePage.qml"), {countries: page.countries, categories: page.categories})
+   }
+  }
+  delegate: ListItem {
+   id: customRow
+   width: ListView.view.width
+   contentHeight: Theme.itemSizeLarge
+   property string sourceName: modelData.name
+   property string sourceCountry: modelData.country
+   property string sourceCategory: modelData.category
+   property string sourceLanguage: modelData.language
+   menu: ContextMenu {
+    MenuItem {
+     text: qsTrId("current-custom-edit")
+     enabled: !news.busy && !news.validatingSource
+     onClicked: pageStack.push(Qt.resolvedUrl("CustomSourcePage.qml"), {countries:page.countries,categories:page.categories,existingName:customRow.sourceName,initialCountry:customRow.sourceCountry,initialCategory:customRow.sourceCategory,initialLanguage:customRow.sourceLanguage})
+    }
+    MenuItem {
+     text: qsTrId("current-custom-remove")
+     enabled: !news.busy && !news.validatingSource
+     onClicked: customRow.remorseAction(qsTrId("current-custom-remove"),function(){news.removeCustomSource(customRow.sourceName)})
+    }
+   }
+   Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; anchors.verticalCenter: parent.verticalCenter; text: customRow.sourceName; truncationMode: TruncationMode.Fade; textFormat: Text.PlainText; color: customRow.highlighted ? Theme.highlightColor : Theme.primaryColor }
+  }
+  ViewPlaceholder { enabled: page.customSources.length===0; text: qsTrId("current-custom-empty") }
+  VerticalScrollDecorator {}
+ }
+}
