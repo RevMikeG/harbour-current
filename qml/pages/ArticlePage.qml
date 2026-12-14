@@ -1,5 +1,6 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import Sailfish.Share 1.0
 Page {
  property var navigationStack
  id: page
@@ -20,6 +21,12 @@ Page {
          reload()
          if (news.autoLoadArticles && !details.publisherBody) loadPublisher()
      }
+ }
+ ShareAction {
+     id: shareArticle
+     title: qsTr("Share article")
+     mimeType: "text/x-url"
+     resources: [{ "type": "text/x-url", "linkTitle": page.story.title || "", "status": page.story.url || "", "name": "article.url", "data": page.story.url || "" }]
  }
  function reload() { details = news.articleDetails(story.url || "") }
  Component.onCompleted: reload()
@@ -60,7 +67,8 @@ Page {
  visible: status === Image.Ready && news.imagesEnabled
  x: Theme.horizontalPageMargin
  width: parent.width-2*x
- height: visible ? width * 0.56 : 0
+ height: visible && sourceSize.width > 0 ? Math.min(width * sourceSize.height / sourceSize.width, width * 0.85) : 0
+ cache: false
  fillMode: Image.PreserveAspectFit
  asynchronous: true
  }
@@ -71,6 +79,7 @@ Page {
  Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !details.publisherBody; enabled: !page.fetching && !!story.url; text: qsTr("Load publisher article"); onClicked: page.loadPublisher() }
  BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; size: BusyIndicatorSize.Medium; running: page.fetching; visible: running }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.fetchFailed; wrapMode: Text.Wrap; color: Theme.secondaryHighlightColor; text: qsTr("Publisher text unavailable. You can still read the original website.") }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Share article"); enabled: !!story.url; onClicked: shareArticle.trigger() }
  SectionHeader { text: qsTr("Personalise your news") }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("More like this"); onClicked: news.feedback(story.url,6) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Less like this"); onClicked: news.feedback(story.url,-6) }
