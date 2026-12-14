@@ -33,7 +33,7 @@ else
 fi
 sfdk config target=SailfishOS-5.1.0.11-aarch64
 sfdk build
-RPM=RPMS/harbour-current-0.1.7-3.aarch64.rpm
+RPM=RPMS/harbour-current-0.1.7-4.aarch64.rpm
 test -s "$RPM"
 sfdk check -s harbour "$RPM"
 sfdk check -s rpmlint "$RPM"
@@ -60,3 +60,5 @@ News editions and languages: choose a primary country or International, UK regio
 Politics, Education, Academia and Church are separate categories, available in the directory and custom subscription metadata. The 0.1.7-1 catalogue contains 523 candidate feeds; endpoint and rights review is ongoing.
 
 Subscriptions: choose Subscriptions from the main edition selector, search enabled publications, and open a chronological single-feed view. Pull down to refresh only that feed. Explicit subscription browsing includes enabled feeds outside current language filters; hide-read preference applies. Three unavailable Church feeds removed; saved articles preserved.
+
+Feed health: Settings → Feed health (also in the News sources pulley). View enabled feeds, last attempt and successful refresh, failure category and HTTP status; filter problems, refresh individual feeds or disable them. Diagnostics are local and do not trigger article ranking. Refresh totals describe the latest operation, not the entire catalogue.
