@@ -113,7 +113,6 @@ inline QList<NewsSource> newsSources() {
  {"Daily Mail","https://www.dailymail.co.uk/home/index.rss","UK","en","GB","general",true},
  {"Daily Express","https://www.express.co.uk/posts/rss/1/news","UK","en","GB","general",true},
  {"Metro","https://metro.co.uk/feed/","UK","en","GB","general",true},
- {"The Telegraph","https://www.telegraph.co.uk/rss.xml","UK","en","GB","general",true},
  {"Financial Times","https://www.ft.com/rss/home/uk","UK","en","GB","business",true},
  {"Evening Standard","https://www.standard.co.uk/rss","London","en","GB","general",true},
  {"i Paper","https://inews.co.uk/feed","UK","en","GB","general",true},
