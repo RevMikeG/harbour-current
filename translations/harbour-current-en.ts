@@ -695,5 +695,49 @@
       <source>United States</source>
       <translation>United States</translation>
     </message>
+    <message id="current-country-at">
+      <source>Austria</source>
+      <translation>Austria</translation>
+    </message>
+    <message id="current-country-ch">
+      <source>Switzerland</source>
+      <translation>Switzerland</translation>
+    </message>
+    <message id="current-country-cz">
+      <source>Czechia</source>
+      <translation>Czechia</translation>
+    </message>
+    <message id="current-country-hu">
+      <source>Hungary</source>
+      <translation>Hungary</translation>
+    </message>
+    <message id="current-country-lt">
+      <source>Lithuania</source>
+      <translation>Lithuania</translation>
+    </message>
+    <message id="current-country-si">
+      <source>Slovenia</source>
+      <translation>Slovenia</translation>
+    </message>
+    <message id="current-country-rs">
+      <source>Serbia</source>
+      <translation>Serbia</translation>
+    </message>
+    <message id="current-country-ad">
+      <source>Andorra</source>
+      <translation>Andorra</translation>
+    </message>
+    <message id="current-country-va">
+      <source>Vatican City</source>
+      <translation>Vatican City</translation>
+    </message>
+    <message id="current-country-az">
+      <source>Azerbaijan</source>
+      <translation>Azerbaijan</translation>
+    </message>
+    <message id="current-country-tr">
+      <source>Turkey</source>
+      <translation>Turkey</translation>
+    </message>
   </context>
 </TS>
