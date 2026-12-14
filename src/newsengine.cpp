@@ -548,15 +548,37 @@ void NewsEngine::fetchArticleHop(const QString &key,const QUrl &target,int redir
 
 void NewsEngine::save(const QString &url){QSqlQuery q;q.prepare("UPDATE articles SET saved=1-saved WHERE url=?");q.addBindValue(url);q.exec();emit changed();}
 void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q.exec("DELETE FROM interests")||!q.exec("DELETE FROM interest_times")||!q.exec("DELETE FROM opened")||!q.exec("DELETE FROM semantic_events")){db.rollback();return;} db.commit();emit changed();}
+bool NewsEngine::hasPublication(const QString &name) const {
+ for(const auto &s:allSources())if(s.name==name)return true;
+ return false;
+}
+QVariantList NewsEngine::publicationArticles(const QString &name) const {
+ QVariantList result;
+ if(!hasPublication(name))return result;
+ QSqlQuery q;
+ q.prepare("SELECT articles.url,title,source,published,saved,opened.opened,article_content.summary FROM articles LEFT JOIN opened ON articles.url=opened.url LEFT JOIN article_content ON articles.url=article_content.url WHERE source=? ORDER BY published DESC,articles.url");
+ q.addBindValue(name);if(!q.exec())return result;
+ const bool excludeRead=hideRead();
+ while(q.next()){
+  if(excludeRead&&!q.value(5).isNull()&&!q.value(4).toBool())continue;
+  result.append(QVariantMap{{"url",q.value(0)},{"title",q.value(1)},{"source",q.value(2)},{"publisher",publisherOf(q.value(2).toString())},{"published",q.value(3)},{"saved",q.value(4)},{"read",!q.value(5).isNull()},{"summary",q.value(6).toString().simplified().left(320)}});
+ }
+ return result;
+}
+void NewsEngine::refreshPublication(const QString &name){
+ if(name.isEmpty()||!hasPublication(name))return;
+ beginRefresh(false,name);
+}
+
 void NewsEngine::refresh(){beginRefresh(false);}
 void NewsEngine::startupRefresh(){if(!refreshStarted)beginRefresh(true);}
-void NewsEngine::beginRefresh(bool startup){
+void NewsEngine::beginRefresh(bool startup,const QString &publication){
  if(busy()||customValidating||!db.isOpen())return;
  refreshStarted=true;feedAttempts.clear();
- qInfo()<<"Current: refresh START"<<(startup?"startup":"manual");
+ qInfo()<<"Current: refresh START"<<(startup?"startup":publication.isEmpty()?"manual":"publication")<<publication;
  imageAttempted.clear();
- QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();const auto selectedRegion=region(),selectedCountry=editionCountry();const auto langs=preferredLanguages();const bool restrict=restrictLanguages();for(const auto &s:allSources())if(sourceActive(s,selectedRegion,selectedCountry,langs,restrict,disabled,enabled))feeds.append(s);
- const bool discover=discoveryEnabled()&&(!restrictLanguages()||preferredLanguages().contains(language()))&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
+ QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();const auto selectedRegion=region(),selectedCountry=editionCountry();const auto langs=preferredLanguages();const bool restrict=restrictLanguages();for(const auto &s:allSources())if(publication.isEmpty()?sourceActive(s,selectedRegion,selectedCountry,langs,restrict,disabled,enabled):(s.name==publication&&sourceEnabled(s,disabled,enabled)))feeds.append(s);
+ const bool discover=publication.isEmpty()&&discoveryEnabled()&&(!restrictLanguages()||preferredLanguages().contains(language()))&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
  if(feeds.isEmpty()&&!discover){message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit refreshStateChanged();return;}
  pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit refreshStateChanged();
  if(discover)refreshDiscovery();
