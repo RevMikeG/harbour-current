@@ -43,3 +43,6 @@
 - 0.1.1-1: source directory architecture, 22 existing sources classified, optional source settings, native search/category/enabled filters and four concurrent RSS requests. No new feed endpoints in this build. SDK/device testing pending; European catalog expansion, conditional HTTP and backoff remain future work.
 
 - 0.1.1-1 device diagnostic: SearchPage.qml:14:234 unexpected semicolon after EnterKey handler. Feed processing 0–78 ms, personalised model rebuild 136–150 ms for 664 rows in supplied screenshot. 0.1.1-2 removes the invalid separator; no backend or other QML changes. Device retest pending. Other checklist items not yet confirmed.
+
+- 0.1.1-2: author confirms main Search page loads; remaining checklist not explicitly confirmed.
+- 0.1.2-1: add 24 opt-in European feed endpoints from published listings and publisher documentation (France, Germany, Spain, Italy, Netherlands, Poland, Greece, Sweden, Iceland, Romania, Croatia, Belgium). Live endpoint retrieval, SDK and device checks pending. No change to networking, QML or default activation. Further European countries and specialist categories pending.
