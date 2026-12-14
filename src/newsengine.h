@@ -29,8 +29,8 @@ class NewsEngine : public QObject {
  Q_PROPERTY(bool autoLoadArticles READ autoLoadArticles NOTIFY readingPreferencesChanged)
  Q_PROPERTY(int readingSize READ readingSize NOTIFY readingPreferencesChanged)
  Q_PROPERTY(bool hideRead READ hideRead NOTIFY changed)
- Q_PROPERTY(bool busy READ busy NOTIFY changed)
- Q_PROPERTY(QString status READ status NOTIFY changed)
+ Q_PROPERTY(bool busy READ busy NOTIFY refreshStateChanged)
+ Q_PROPERTY(QString status READ status NOTIFY refreshStateChanged)
 public:
  explicit NewsEngine(QObject *parent=nullptr);
  QVariantList articles() const;
@@ -72,12 +72,16 @@ public:
  Q_INVOKABLE void resetLearning();
 signals:
  void changed();
+ void refreshStateChanged();
  void readingPreferencesChanged();
  void imagePreferenceChanged();
  void imageAvailable(const QString &article);
  void imageRequestFinished();
  void articleFetchFinished(const QString &url,bool ok);
 private:
+ mutable bool articleCacheValid=false;
+ mutable QVariantList articleCache;
+ QVariantList buildArticles() const;
  QSqlDatabase db;
  QNetworkAccessManager network;
  QNetworkAccessManager readerNetwork;
