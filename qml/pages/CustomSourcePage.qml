@@ -5,12 +5,17 @@ Page {
  property var countries: []
  property var categories: []
  property string existingName: ""
+ property string initialUrl: ""
  property string initialCountry: "GB"
  property string initialCategory: "general"
  property string initialLanguage: "en"
  property string selectedCountry: initialCountry
  property string selectedCategory: initialCategory
  property bool submitted: false
+ Connections {
+  target: news
+  onCustomValidationChanged: { if(page.submitted && !news.validatingSource && news.customSourceStatus === qsTrId("current-custom-updated")) pageStack.pop() }
+ }
  function indexOfCode(list,code) { for(var i=0;i<list.length;i++) if(list[i].code===code) return i; return 0 }
  allowedOrientations: Orientation.All
  SilicaFlickable {
@@ -24,7 +29,7 @@ Page {
    PageHeader { title: page.existingName ? qsTrId("current-custom-edit") : qsTrId("current-custom-add") }
    TextField {
     id: feedUrl
-    visible: !page.existingName
+    text: page.initialUrl
     width: parent.width
     label: qsTrId("current-custom-url")
     placeholderText: "https://"
@@ -34,14 +39,13 @@ Page {
    }
    TextField {
     id: feedName
-    visible: !page.existingName
+    text: page.existingName
     width: parent.width
     label: qsTrId("current-custom-name")
     placeholderText: label
     enabled: !news.validatingSource
     EnterKey.onClicked: focus=false
    }
-   Label { visible: !!page.existingName; x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: page.existingName }
    ComboBox {
     width: parent.width
     label: qsTrId("current-country-filter")
@@ -73,17 +77,16 @@ Page {
    Button {
     anchors.horizontalCenter: parent.horizontalCenter
     text: page.existingName ? qsTrId("current-custom-save") : qsTrId("current-custom-add")
-    enabled: !news.busy && !news.validatingSource && (page.existingName || feedUrl.text.length>8) && /^[a-z]{2,3}$/.test(feedLanguage.text.trim().toLowerCase())
+    enabled: !news.busy && !news.validatingSource && feedUrl.text.length>8 && /^[a-z]{2,3}$/.test(feedLanguage.text.trim().toLowerCase())
     onClicked: {
      page.submitted=true
      if(page.existingName) {
-      news.updateCustomSource(page.existingName,page.selectedCountry,page.selectedCategory,feedLanguage.text.trim().toLowerCase())
-      pageStack.pop()
+      news.editCustomSource(page.existingName,feedUrl.text,feedName.text,page.selectedCountry,page.selectedCategory,feedLanguage.text.trim().toLowerCase())
      } else news.addCustomSource(feedUrl.text,feedName.text,page.selectedCountry,page.selectedCategory,feedLanguage.text.trim().toLowerCase())
     }
    }
    BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: news.validatingSource; visible: running; size: BusyIndicatorSize.Medium }
-   Label { visible: page.submitted && !page.existingName; x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: news.customSourceStatus }
+   Label { visible: page.submitted; x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: news.customSourceStatus }
   }
  }
 }
