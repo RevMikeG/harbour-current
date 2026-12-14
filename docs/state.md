@@ -32,3 +32,5 @@
 - 2026-12-14: RevMikeG reports all 20 localisation and regression checks passed on 0.1.0-7. See docs/testing/alpha2-localisation.md. English/German catalogues and independent news language reported working. Inline translation annotations, independent linguistic/visual review, exact package validation evidence and security edge-case tests remain outstanding.
 
 - 0.1.0-8 work in progress: conservative same-host HTTPS feed redirects, inline translation annotations, translation and redirect fixtures, bounded image decoding and cache eviction helpers, opt-in publisher Open Graph discovery and image fixtures. Tests not executed; SDK, visual audit, fresh-install instructions and beta regression remain pending.
+
+- 0.1.0-8 candidate source review: corrected automatic semicolon insertion after return in relative time function; improved metadata wrapping, followed-item spacing, and cover bindings. README now documents fresh build and host fixtures. RPM release incremented to 8. No independent build, runtime profile, visual review or fixture execution yet. Public release not authorised.
