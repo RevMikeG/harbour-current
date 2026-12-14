@@ -25,6 +25,9 @@ class NewsEngine : public QObject {
  Q_PROPERTY(QStringList followedSources READ followedSources NOTIFY changed)
  Q_PROPERTY(bool discoveryEnabled READ discoveryEnabled NOTIFY changed)
  Q_PROPERTY(bool imagesEnabled READ imagesEnabled NOTIFY imagePreferenceChanged)
+ Q_PROPERTY(bool autoLoadArticles READ autoLoadArticles NOTIFY readingPreferencesChanged)
+ Q_PROPERTY(int readingSize READ readingSize NOTIFY readingPreferencesChanged)
+ Q_PROPERTY(bool hideRead READ hideRead NOTIFY changed)
  Q_PROPERTY(bool busy READ busy NOTIFY changed)
  Q_PROPERTY(QString status READ status NOTIFY changed)
 public:
@@ -52,6 +55,12 @@ public:
  Q_INVOKABLE void selectMode(const QString &mode);
  Q_INVOKABLE void feedback(const QString &url,int weight);
  Q_INVOKABLE QVariantMap articleDetails(const QString &url) const;
+ bool autoLoadArticles() const;
+ int readingSize() const;
+ bool hideRead() const;
+ Q_INVOKABLE void setAutoLoadArticles(bool enabled);
+ Q_INVOKABLE void setReadingSize(int size);
+ Q_INVOKABLE void setHideRead(bool enabled);
  Q_INVOKABLE void fetchArticle(const QString &url);
  bool imagesEnabled() const;
  Q_INVOKABLE void setImagesEnabled(bool enabled);
@@ -61,6 +70,7 @@ public:
  Q_INVOKABLE void resetLearning();
 signals:
  void changed();
+ void readingPreferencesChanged();
  void imagePreferenceChanged();
  void imageAvailable(const QString &article);
  void imageRequestFinished();
