@@ -1,6 +1,6 @@
 Name: harbour-current
-Version: 0.1.4
-Release: 4
+Version: 0.1.5
+Release: 1
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0
 URL: https://github.com/RevMikeG/harbour-current
@@ -35,6 +35,9 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Mon Dec 14 2026 Current contributors - 0.1.5-1
+- Add 91 optional business, science and culture feed candidates
+
 * Mon Dec 14 2026 Current contributors - 0.1.4-4
 - Cache article model per change notification and separate refresh state signals
 - Remove The Telegraph feed returning HTTP 402
