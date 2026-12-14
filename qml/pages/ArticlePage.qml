@@ -62,7 +62,7 @@ Page {
  qsTrId("current-article") }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.source || story.source || ""; color: Theme.highlightColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.title || story.title || ""; font.pixelSize: Theme.fontSizeExtraLarge; textFormat: Text.PlainText; wrapMode: Text.Wrap }
- Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: [details.author || "",details.published || ""].filter(function(s){return s.length>0}).join(" · "); color: Theme.secondaryColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: [details.author || "",details.published || ""].filter(function(s){return s.length>0}).join(" · "); textFormat: Text.PlainText; color: Theme.secondaryColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
  Image {
  id: photo
  property string articleUrl: story.url || ""
