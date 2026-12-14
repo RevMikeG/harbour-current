@@ -26,3 +26,5 @@
 - 0.1.0-6 adds Sailfish.Share 1.0 ShareAction (link payload, clipboard fallback retained), confirmed cache deletion action that disables image downloads to avoid immediate refill, and adaptive image sizing. API reference: https://sailfishos.org/develop/docs/declarative-transferengine/qml-sailfishshare-sailfish-share-shareaction.html/ and https://docs.sailfishos.org/Develop/Apps/Harbour/Allowed_APIs/. No new permissions. Publisher-page photo discovery deferred. SDK/device and share target compatibility not checked.
 
 - 2026-12-14: RevMikeG reports all 27 reading-experience device checks passed on 0.1.0-6. Automatic loading confirmed after enabling the setting, no fix necessary. See docs/testing/alpha2-reading-experience.md. Exact package checksum/validator output and security edge-case checks remain outstanding.
+
+- 0.1.0-7: 108 English/German translation IDs, system-language selection at startup and English fallback catalogue. News edition settings independent. Catalogue compilation, SDK dependency naming and rendered translations not yet checked. Source annotations and translation coverage audit pending.
