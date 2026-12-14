@@ -69,7 +69,7 @@ Page {
   return codes
  }
  property var countryChoices: countryCodes().map(function(code) { return {code: code, label: page.countryName(code)} }).sort(function(a,b) { return a.label.toLocaleLowerCase().localeCompare(b.label.toLocaleLowerCase()) })
- property var categoryChoices: [{code:"general",label:qsTrId("current-general-news")},{code:"technology",label:qsTrId("current-technology")},{code:"sport",label:qsTrId("current-sport")},{code:"business",label:qsTrId("current-business")},{code:"science",label:qsTrId("current-science")},{code:"culture",label:qsTrId("current-culture")}].sort(function(a,b) { return a.label.toLocaleLowerCase().localeCompare(b.label.toLocaleLowerCase()) })
+ property var categoryChoices: [{code:"general",label:qsTrId("current-general-news")},{code:"technology",label:qsTrId("current-technology")},{code:"sport",label:qsTrId("current-sport")},{code:"business",label:qsTrId("current-business")},{code:"science",label:qsTrId("current-science")},{code:"culture",label:qsTrId("current-culture")},{code:"politics",label:qsTrId("current-politics")},{code:"education",label:qsTrId("current-education")},{code:"academia",label:qsTrId("current-academia")},{code:"church",label:qsTrId("current-church")}].sort(function(a,b) { return a.label.toLocaleLowerCase().localeCompare(b.label.toLocaleLowerCase()) })
  property var filteredSources: directory.filter(function(source) {
   var query = filterText.toLowerCase().trim()
   return (countryFilter === "all" || source.country === countryFilter) && (!enabledOnly || source.enabled) && (category === "all" || source.category === category) && (!query || [source.name,source.country,countryName(source.country),source.region,source.language,source.category].join(" ").toLowerCase().indexOf(query) >= 0)
