@@ -1,4 +1,5 @@
 #include "newsengine.h"
+#include "safenetwork.h"
 #include "ranking.h"
 #include "stories.h"
 #include <QStringList>
@@ -285,8 +286,8 @@ void NewsEngine::fetchArticleHop(const QString &key,const QUrl &target,int redir
   const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
   const QUrl redirect=reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
   if(reply->error()==QNetworkReply::NoError&&status>=300&&status<400&&!redirect.isEmpty()&&redirects<3){
-   const QUrl next=target.resolved(redirect);
-   if(next.isValid()&&next.scheme()=="https"&&next.host().compare(target.host(),Qt::CaseInsensitive)==0&&next.userInfo().isEmpty()&&(next.port()==-1||next.port()==443)){
+   const QUrl next=SafeNetwork::redirect(target,redirect,redirects);
+   if(!next.isEmpty()){
     reply->deleteLater();fetchArticleHop(key,next,redirects+1);return;
    }
   }
@@ -315,16 +316,23 @@ void NewsEngine::refresh(){
  if(feeds.isEmpty()&&!discover){message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit changed();return;}
  pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit changed();
  if(discover)refreshDiscovery();
- for(const auto &feed:feeds){
- QNetworkRequest request{QUrl(feed.url)};
+ for(const auto &feed:feeds)fetchFeed(feed,QUrl(feed.url),0);
+}
+void NewsEngine::fetchFeed(const NewsSource &feed,const QUrl &url,int hops){
+ QNetworkRequest request(url);
  request.setRawHeader("User-Agent","Current/0.1.0 (Sailfish news reader)");
- // Qt 5.6: do not automatically follow unverified redirects.
- // Explicit redirect handling is deferred until it can enforce HTTPS safety.
+ request.setAttribute(QNetworkRequest::CookieLoadControlAttribute,QNetworkRequest::Manual);
+ request.setAttribute(QNetworkRequest::CookieSaveControlAttribute,QNetworkRequest::Manual);
  auto reply=network.get(request);
  QTimer::singleShot(30000,reply,[reply](){if(reply->isRunning())reply->abort();});
  connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>4*1024*1024)reply->abort();});
- connect(reply,&QNetworkReply::finished,this,[this,reply,feed](){
- if(reply->error()==QNetworkReply::NoError){
+ connect(reply,&QNetworkReply::finished,this,[this,reply,feed,url,hops](){
+ const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+ if(reply->error()==QNetworkReply::NoError&&status>=300&&status<400){
+  const auto next=SafeNetwork::redirect(url,reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl(),hops);
+  if(!next.isEmpty()){reply->deleteLater();fetchFeed(feed,next,hops+1);return;}
+ }
+ if(reply->error()==QNetworkReply::NoError&&status==200&&reply->bytesAvailable()<=4*1024*1024){
  QXmlStreamReader xml(reply->readAll());
  QString title,url,date,summary,body,author,image;bool item=false;
  while(!xml.atEnd()){
@@ -358,10 +366,10 @@ void NewsEngine::refresh(){
  }
  }
  }
+ if(xml.hasError())message=qtTrId("current-some-feeds-could-not-be-retrieved");
  }else message=qtTrId("current-some-feeds-could-not-be-retrieved");
  reply->deleteLater();finishRefresh();
  });
- }
 }
 
 void NewsEngine::finishRefresh(){
