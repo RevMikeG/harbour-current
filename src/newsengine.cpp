@@ -1,4 +1,5 @@
 #include "newsengine.h"
+#include "safenetwork.h"
 #include "ranking.h"
 #include "stories.h"
 #include <QStringList>
@@ -333,20 +334,32 @@ void NewsEngine::pumpFeeds(){
  while(activeFeeds<4&&!queuedFeeds.isEmpty()){
  const auto feed=queuedFeeds.takeFirst();
  ++activeFeeds;
- QNetworkRequest request{QUrl(feed.url)};
+ fetchFeedHop(feed,QUrl(feed.url),0,QSet<QUrl>());
+ }
+}
+
+void NewsEngine::fetchFeedHop(const NewsSource &feed,const QUrl &target,int hops,QSet<QUrl> visited){
+ visited.insert(target.adjusted(QUrl::RemoveFragment));
+ QNetworkRequest request{target};
  request.setRawHeader("User-Agent","Current/0.1.0 (Sailfish news reader)");
- // Qt 5.6: do not automatically follow unverified redirects.
- // Explicit redirect handling is deferred until it can enforce HTTPS safety.
+ // Qt 5.6: validate each redirect explicitly before issuing another request.
  auto reply=network.get(request);
  QTimer::singleShot(30000,reply,[reply](){if(reply->isRunning())reply->abort();});
  connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>4*1024*1024)reply->abort();});
- connect(reply,&QNetworkReply::finished,this,[this,reply,feed](){
+ connect(reply,&QNetworkReply::finished,this,[this,reply,feed,target,hops,visited](){
  QElapsedTimer elapsed;elapsed.start();
  const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
  const auto redirect=reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
+ if(reply->error()==QNetworkReply::NoError && (status==301||status==302||status==303||status==307||status==308)){
+ const auto next=SafeNetwork::feedRedirect(QUrl(feed.url),target,redirect,hops,visited);
+ if(!next.isEmpty()){
+ qInfo()<<"Current: feed REDIRECT"<<feed.name<<"HTTP"<<status<<"target host"<<next.host();
+ reply->deleteLater();fetchFeedHop(feed,next,hops+1,visited);return;
+ }
+ }
  QString failure;int accepted=0;
  if(reply->error()!=QNetworkReply::NoError)failure=reply->errorString();
- else if(!redirect.isEmpty()||(status>=300&&status<400))failure=QStringLiteral("HTTP redirect (not followed)");
+ else if(!redirect.isEmpty()||(status>=300&&status<400))failure=QStringLiteral("HTTP redirect rejected or limit reached");
  else if(status<200||status>=300)failure=QStringLiteral("Unexpected HTTP status");
  if(failure.isEmpty()&&db.transaction()){
  bool writesOk=true;
@@ -398,7 +411,6 @@ void NewsEngine::pumpFeeds(){
  }else qInfo()<<"Current: feed OK"<<feed.name<<"HTTP"<<status<<"articles"<<accepted<<"processing ms"<<elapsed.elapsed();
  reply->deleteLater();--activeFeeds;finishRefresh();pumpFeeds();
  });
- }
 }
 
 void NewsEngine::finishRefresh(){
