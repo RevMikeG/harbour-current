@@ -22,13 +22,8 @@ Repository access is required while private. Run these commands from the checkou
 set -euo pipefail
 python3 scripts/render-icons.py
 python3 scripts/check-pulley-menus.py
-python3 scripts/check-translations.py
 for test in ranking stories semantic; do
     g++ -std=c++11 -Wall -Wextra "tests/${test}_test.cpp" -o "/tmp/current-${test}-test"
-    "/tmp/current-${test}-test"
-done
-for test in safenetwork imagesafety; do
-    g++ -std=c++11 -Wall -Wextra -fPIC "tests/${test}_test.cpp" $(pkg-config --cflags --libs Qt5Core Qt5Gui) -o "/tmp/current-${test}-test"
     "/tmp/current-${test}-test"
 done
 if command -v qmllint-qt5 >/dev/null 2>&1; then
@@ -38,7 +33,7 @@ else
 fi
 sfdk config target=SailfishOS-5.1.0.11-aarch64
 sfdk build
-RPM=RPMS/harbour-current-0.1.0-8.aarch64.rpm
+RPM=RPMS/harbour-current-0.1.0-9.aarch64.rpm
 test -s "$RPM"
 sfdk check -s harbour "$RPM"
 sfdk check -s rpmlint "$RPM"
@@ -49,7 +44,7 @@ The SDK build compiles ID-based English and German catalogues. No neural model, 
 
 ## What was checked, and what was not
 
-Version 0.1.0-7: author-reported device checklist 20/20; earlier reports in docs/testing. Version 0.1.0-8: source review and new regression fixtures; SDK, fixture execution, runtime and rendered UI review pending. No claim of full Harbour or Silica compliance. Same-host HTTPS redirects only, best-effort article extraction, optional photographs, bounded image cache. DNS/network edge cases and malformed publisher content require further testing.
+Version 0.1.0-7: author-reported device checklist 20/20; earlier reports in docs/testing. Version 0.1.0-8 failed device testing; 0.1.0-9 restores the validated 0.1.0-7 application sources. Recovery SDK and device verification pending. Experimental hardening fixtures are retained for separate development, not the recovery build. No claim of full Harbour or Silica compliance. Same-host HTTPS redirects for article retrieval only, best-effort article extraction, optional photographs, bounded image cache. DNS/network edge cases and malformed publisher content require further testing.
 
 ## Review and attribution
 
