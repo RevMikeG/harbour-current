@@ -40,6 +40,28 @@ Page {
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.source || story.source || ""; color: Theme.highlightColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.title || story.title || ""; font.pixelSize: Theme.fontSizeExtraLarge; textFormat: Text.PlainText; wrapMode: Text.Wrap }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: [details.author || "",details.published || ""].filter(function(s){return s.length>0}).join(" · "); color: Theme.secondaryColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
+ Image {
+ id: photo
+ property string articleUrl: story.url || ""
+ function updateImage() {
+     source = news.imagesEnabled ? news.cachedImage(articleUrl) : ""
+     if(news.imagesEnabled && articleUrl && !source.toString()) news.requestImage(articleUrl)
+ }
+ Component.onCompleted: updateImage()
+ onArticleUrlChanged: updateImage()
+ Connections {
+     target: news
+     onImageAvailable: { if(article === photo.articleUrl) photo.updateImage() }
+     onImagePreferenceChanged: photo.updateImage()
+     onImageRequestFinished: { if(!photo.source.toString()) photo.updateImage() }
+ }
+ visible: status === Image.Ready && news.imagesEnabled
+ x: Theme.horizontalPageMargin
+ width: parent.width-2*x
+ height: visible ? width * 0.56 : 0
+ fillMode: Image.PreserveAspectFit
+ asynchronous: true
+ }
  ComboBox { width: parent.width; label: qsTr("Text size"); currentIndex: 1; menu: ContextMenu { MenuItem { text: qsTr("Small"); onClicked: page.readingSize=0 } MenuItem { text: qsTr("Normal"); onClicked: page.readingSize=1 } MenuItem { text: qsTr("Large"); onClicked: page.readingSize=2 } } }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.publisherBody ? qsTr("Extracted publisher text (may be incomplete)") : details.body ? qsTr("Publisher-provided feed content") : details.summary ? qsTr("Publisher-provided summary") : qsTr("No article text is available from this feed. Open the original website to read it."); color: Theme.secondaryColor; wrapMode: Text.Wrap }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.publisherBody || details.body || details.summary || ""; visible: text.length>0; textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: page.readingSize===0?Theme.fontSizeSmall:page.readingSize===2?Theme.fontSizeLarge:Theme.fontSizeMedium }
