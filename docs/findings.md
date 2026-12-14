@@ -15,3 +15,5 @@ Reported device log: NewsPage.qml:35: ReferenceError: pageStack is not defined. 
 - 2026-12-14: RevMikeG reports 18/18 photograph and presentation device checks passed on 0.1.0-5, including offline images, settings persistence, both orientations, ambience and reader regression. See docs/testing/alpha2-photographs.md. Cache eviction, malformed image and network edge-case fixtures, exact package validation evidence and independent screenshot review remain outstanding.
 
 - 2026-12-14: RevMikeG reports all 27 reading-experience device checks passed on 0.1.0-6. Automatic loading confirmed after enabling the setting, no fix necessary. See docs/testing/alpha2-reading-experience.md. Exact package checksum/validator output and security edge-case checks remain outstanding.
+
+- 2026-12-14: RevMikeG reports all 20 localisation and regression checks passed on 0.1.0-7. See docs/testing/alpha2-localisation.md. English/German catalogues and independent news language reported working. Inline translation annotations, independent linguistic/visual review, exact package validation evidence and security edge-case tests remain outstanding.
