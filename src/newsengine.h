@@ -14,7 +14,6 @@
 #include <QSet>
 #include <QTimer>
 #endif
-struct NewsSource;
 class NewsEngine : public QObject {
  Q_OBJECT
  Q_PROPERTY(QVariantList articles READ articles NOTIFY changed)
@@ -87,7 +86,6 @@ private:
  void trimImages();
  QSet<QString> readerPending;
  void fetchArticleHop(const QString &key,const QUrl &target,int redirects);
- void fetchFeed(const NewsSource &feed,const QUrl &url,int hops);
  void refreshDiscovery();
  void finishRefresh();
 #ifdef CURRENT_WITH_E5
