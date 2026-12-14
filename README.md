@@ -62,3 +62,23 @@ Politics, Education, Academia and Church are separate categories, available in t
 Subscriptions: choose Subscriptions from the main edition selector, search enabled publications, and open a chronological single-feed view. Pull down to refresh only that feed. Explicit subscription browsing includes enabled feeds outside current language filters; hide-read preference applies. Three unavailable Church feeds removed; saved articles preserved.
 
 Feed health: Settings → Feed health (also in the News sources pulley). View enabled feeds, last attempt and successful refresh, failure category and HTTP status; filter problems, refresh individual feeds or disable them. Diagnostics are local and do not trigger article ranking. Refresh totals describe the latest operation, not the entire catalogue.
+
+## Experimental neural dependency sources
+
+For neural development, use a recursive checkout:
+
+```bash
+git clone --branch develop --recurse-submodules https://github.com/RevMikeG/harbour-current.git
+cd harbour-current
+```
+
+For an existing checkout:
+
+```bash
+git pull --ff-only origin develop
+git submodule sync --recursive
+git submodule update --init --recursive
+git submodule status --recursive
+```
+
+ONNX Runtime and SentencePiece are real Git submodules pinned by the parent repository. Do not use `git submodule update --remote` for reproducible builds. The ordinary keyword-only RPM does not require these large source checkouts. Native compilation, transitive build dependencies, ABI/link verification, licence notices and checksummed E5 model acquisition remain separate steps. No model weights are committed. See docs/neural-audit-0.2.0-1.md.
