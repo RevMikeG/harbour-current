@@ -1,11 +1,19 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 Page {
+ property var navigationStack
  id: page
  allowedOrientations: Orientation.All
  property var story: ({})
  property var details: ({})
  property int readingSize: 1
+ property bool openRecorded: false
+ onStatusChanged: {
+     if (status === PageStatus.Active && !openRecorded && story.url) {
+         openRecorded = true
+         news.feedback(story.url, 1)
+     }
+ }
  function reload() { details = news.articleDetails(story.url || "") }
  Component.onCompleted: reload()
  onStoryChanged: reload()
@@ -17,7 +25,7 @@ Page {
  MenuItem { text: qsTr("Open in browser"); enabled: !!story.url; onClicked: Qt.openUrlExternally(story.url) }
  MenuItem { text: qsTr("Copy article link"); onClicked: Clipboard.text = story.url }
  MenuItem { text: details.saved ? qsTr("Remove saved article") : qsTr("Save article"); onClicked: news.save(story.url) }
- MenuItem { text: qsTr("Full coverage"); visible: story.coverage && story.coverage.length > 1; onClicked: pageStack.push(Qt.resolvedUrl("CoveragePage.qml"), { reports: story.coverage }) }
+ MenuItem { text: qsTr("Full coverage"); visible: story.coverage && story.coverage.length > 1; onClicked: navigationStack.push(Qt.resolvedUrl("CoveragePage.qml"), { reports: story.coverage, navigationStack: navigationStack }) }
  }
  Column {
  id: column
