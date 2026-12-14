@@ -157,7 +157,17 @@ inline QList<NewsSource> newsSources() {
  {"Il Messaggero","https://www.ilmessaggero.it/rss/home.xml","Italy","it","IT","general",true},
  {"Il Giornale","https://www.ilgiornale.it/rss.xml","Italy","it","IT","general",true},
  {"Irish Times","https://www.irishtimes.com/rss/the-irish-times-news-1.1319192","Ireland","en","IE","general",true},
- {"Irish Examiner","https://feeds.feedburner.com/ietopstories","Ireland","en","IE","general",true}
+ {"Irish Examiner","https://feeds.feedburner.com/ietopstories","Ireland","en","IE","general",true},
+ {"VG","https://www.vg.no/rss/feed/?categories=1069","Norway","no","NO","general",true},
+ {"Ekstra Bladet","https://ekstrabladet.dk/rssfeed/all/","Denmark","da","DK","general",true},
+ {"Politiken","https://politiken.dk/rss/senestenyt.rss","Denmark","da","DK","general",true},
+ {"Novinky","https://www.novinky.cz/rss2/","Czechia","cs","CZ","general",true},
+ {"Seznam Zprávy","https://www.seznamzpravy.cz/rss?noredirect=1","Czechia","cs","CZ","general",true},
+ {"Deník","https://www.denik.cz/rss/server-original.html","Czechia","cs","CZ","general",true},
+ {"Aktuálně.cz","https://zpravy.aktualne.cz/rss/","Czechia","cs","CZ","general",true},
+ {"Expresso","https://rss.impresa.pt/feed/latest/expresso.rss?type=ARTICLE,VIDEO,GALLERY,STREAM,PLAYLIST,EVENT,NEWSLETTER&limit=20&pubsubhub=true","Portugal","pt","PT","general",true},
+ {"Der Standard","https://www.derstandard.at/rss","Austria","de","AT","general",true},
+ {"RTÉ News","https://www.rte.ie/feeds/rss/?index=/news/","Ireland","en","IE","general",true}
  };
  return catalog;
 }
