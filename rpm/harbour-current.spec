@@ -1,6 +1,6 @@
 Name: harbour-current
 Version: 0.1.0
-Release: 7
+Release: 8
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0
 URL: https://github.com/RevMikeG/harbour-current
@@ -35,6 +35,10 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Mon Dec 14 2026 Current contributors - 0.1.0-8
+- Harden feed redirects, image cache and publisher metadata handling
+- Add translation annotations, regression fixtures and native layout refinements
+
 * Mon Dec 14 2026 Current contributors - 0.1.0-7
 - Add English and German ID-based interface catalogues
 
