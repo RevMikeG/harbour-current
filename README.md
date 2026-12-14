@@ -1,18 +1,56 @@
 # Current
 
-Native, privacy-first news for Sailfish OS. Alpha 1 prototype; not yet built or released. See docs/architecture.md.
+A native, privacy-first news reader for Sailfish OS. Development prototype; public beta candidate pending review and testing.
 
-## Development build (Alpha 1)
+## Features
 
-Use a Linux host with the Sailfish SDK and SailfishOS-5.1.0.11-aarch64 target installed. The ordinary build excludes experimental E5 dependencies.
+Personalised news, regional editions, followed topics and publications, full coverage, native article reading, optional publisher text retrieval and photographs, offline cache, sharing, English and German interfaces. Reading history and keyword learning stay on the device. Optional network requests reach publishers and GDELT; they are not anonymous. Experimental neural inference is not included in the ordinary build.
+
+## Fresh build
+
+Install the official Sailfish SDK with target SailfishOS-5.1.0.11-aarch64 and ensure sfdk is on PATH. On a Debian/Ubuntu host install:
 
 ```bash
-sudo apt install python3-cairosvg python3-pil g++
-python3 scripts/render-icons.py
-python3 scripts/check-pulley-menus.py
-sfdk config target=SailfishOS-5.1.0.11-aarch64
-sfdk build
-find RPMS -name 'harbour-current-*.rpm'
+sudo apt install git python3-cairosvg python3-pil g++ pkg-config qtbase5-dev
+git clone --branch develop https://github.com/RevMikeG/harbour-current.git
+cd harbour-current
 ```
 
-Run `sfdk check -s harbour PATH_TO_RPM` and `sfdk check -s rpmlint PATH_TO_RPM` before installing. This is an unverified development recipe. Launcher artwork uses the single rounded top-right Sailfish base shape. Raster icons are generated at 86, 108, 128 and 172 pixels. Every pulley menu must contain at most four actions. About remains under Settings.
+Repository access is required while private. Run these commands from the checkout:
+
+```bash
+set -euo pipefail
+python3 scripts/render-icons.py
+python3 scripts/check-pulley-menus.py
+python3 scripts/check-translations.py
+for test in ranking stories semantic; do
+    g++ -std=c++11 -Wall -Wextra "tests/${test}_test.cpp" -o "/tmp/current-${test}-test"
+    "/tmp/current-${test}-test"
+done
+for test in safenetwork imagesafety; do
+    g++ -std=c++11 -Wall -Wextra -fPIC "tests/${test}_test.cpp" $(pkg-config --cflags --libs Qt5Core Qt5Gui) -o "/tmp/current-${test}-test"
+    "/tmp/current-${test}-test"
+done
+if command -v qmllint-qt5 >/dev/null 2>&1; then
+    while IFS= read -r -d '' file; do qmllint-qt5 "$file"; done < <(find qml -name '*.qml' -print0)
+else
+    echo "NOT CHECKED: qmllint-qt5 unavailable"
+fi
+sfdk config target=SailfishOS-5.1.0.11-aarch64
+sfdk build
+RPM=RPMS/harbour-current-0.1.0-8.aarch64.rpm
+test -s "$RPM"
+sfdk check -s harbour "$RPM"
+sfdk check -s rpmlint "$RPM"
+sha256sum "$RPM"
+```
+
+The SDK build compiles ID-based English and German catalogues. No neural model, private API keys or extra libraries are needed for the normal build. Host Qt fixture tests supplement, not replace, Sailfish SDK/device verification.
+
+## What was checked, and what was not
+
+Version 0.1.0-7: author-reported device checklist 20/20; earlier reports in docs/testing. Version 0.1.0-8: source review and new regression fixtures; SDK, fixture execution, runtime and rendered UI review pending. No claim of full Harbour or Silica compliance. Same-host HTTPS redirects only, best-effort article extraction, optional photographs, bounded image cache. DNS/network edge cases and malformed publisher content require further testing.
+
+## Review and attribution
+
+See AGENTS.md, docs/state.md and docs/findings.md. Review focus: page-stack gestures, four-item pulley menus, theme spacing, translation IDs and catalogues, network and database lifecycle, image decoding and cache limits. Device logs: run with QT_LOGGING_TO_CONSOLE=1. Development uses LLM-assisted source generation; human review remains necessary. Thanks to moWerk, Jolla and contributors to the Sailfish design corpus. Publication requires maintainer approval.
