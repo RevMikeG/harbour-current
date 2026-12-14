@@ -24,7 +24,7 @@ Page {
  }
  ShareAction {
      id: shareArticle
-     title: qsTr("Share article")
+     title: qsTrId("current-share-article")
      mimeType: "text/x-url"
      resources: [{ "type": "text/x-url", "linkTitle": page.story.title || "", "status": page.story.url || "", "name": "article.url", "data": page.story.url || "" }]
  }
@@ -36,16 +36,16 @@ Page {
  anchors.fill: parent
  contentHeight: column.height + Theme.paddingLarge
  PullDownMenu {
- MenuItem { text: qsTr("Open in browser"); enabled: !!story.url; onClicked: Qt.openUrlExternally(story.url) }
- MenuItem { text: qsTr("Copy article link"); onClicked: Clipboard.text = story.url }
- MenuItem { text: details.saved ? qsTr("Remove saved article") : qsTr("Save article"); onClicked: news.save(story.url) }
- MenuItem { text: qsTr("Full coverage"); visible: story.coverage && story.coverage.length > 1; onClicked: navigationStack.push(Qt.resolvedUrl("CoveragePage.qml"), { reports: story.coverage, navigationStack: navigationStack }) }
+ MenuItem { text: qsTrId("current-open-in-browser"); enabled: !!story.url; onClicked: Qt.openUrlExternally(story.url) }
+ MenuItem { text: qsTrId("current-copy-article-link"); onClicked: Clipboard.text = story.url }
+ MenuItem { text: details.saved ? qsTrId("current-remove-saved-article") : qsTrId("current-save-article"); onClicked: news.save(story.url) }
+ MenuItem { text: qsTrId("current-full-coverage"); visible: story.coverage && story.coverage.length > 1; onClicked: navigationStack.push(Qt.resolvedUrl("CoveragePage.qml"), { reports: story.coverage, navigationStack: navigationStack }) }
  }
  Column {
  id: column
  width: parent.width
  spacing: Theme.paddingMedium
- PageHeader { title: qsTr("Article") }
+ PageHeader { title: qsTrId("current-article") }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.source || story.source || ""; color: Theme.highlightColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.title || story.title || ""; font.pixelSize: Theme.fontSizeExtraLarge; textFormat: Text.PlainText; wrapMode: Text.Wrap }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: [details.author || "",details.published || ""].filter(function(s){return s.length>0}).join(" · "); color: Theme.secondaryColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
@@ -72,17 +72,17 @@ Page {
  fillMode: Image.PreserveAspectFit
  asynchronous: true
  }
- ComboBox { width: parent.width; label: qsTr("Text size"); currentIndex: news.readingSize; menu: ContextMenu { MenuItem { text: qsTr("Small"); onClicked: news.setReadingSize(0) } MenuItem { text: qsTr("Normal"); onClicked: news.setReadingSize(1) } MenuItem { text: qsTr("Large"); onClicked: news.setReadingSize(2) } } }
- Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.publisherBody ? qsTr("Extracted publisher text (may be incomplete)") : details.body ? qsTr("Publisher-provided feed content") : details.summary ? qsTr("Publisher-provided summary") : qsTr("No article text is available from this feed. Open the original website to read it."); color: Theme.secondaryColor; wrapMode: Text.Wrap }
+ ComboBox { width: parent.width; label: qsTrId("current-text-size"); currentIndex: news.readingSize; menu: ContextMenu { MenuItem { text: qsTrId("current-small"); onClicked: news.setReadingSize(0) } MenuItem { text: qsTrId("current-normal"); onClicked: news.setReadingSize(1) } MenuItem { text: qsTrId("current-large"); onClicked: news.setReadingSize(2) } } }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.publisherBody ? qsTrId("current-extracted-publisher-text-may-be-incomplete") : details.body ? qsTrId("current-publisher-provided-feed-content") : details.summary ? qsTrId("current-publisher-provided-summary") : qsTrId("current-no-article-text-is-available-from-this-feed-open-the-original-website-to-read-it"); color: Theme.secondaryColor; wrapMode: Text.Wrap }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; text: details.publisherBody || details.body || details.summary || ""; visible: text.length>0; textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: page.readingSize===0?Theme.fontSizeSmall:page.readingSize===2?Theme.fontSizeLarge:Theme.fontSizeMedium }
- Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !details.publisherBody && !details.body; text: qsTr("Read original website"); onClicked: Qt.openUrlExternally(story.url) }
- Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !details.publisherBody; enabled: !page.fetching && !!story.url; text: qsTr("Load publisher article"); onClicked: page.loadPublisher() }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !details.publisherBody && !details.body; text: qsTrId("current-read-original-website"); onClicked: Qt.openUrlExternally(story.url) }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; visible: !details.publisherBody; enabled: !page.fetching && !!story.url; text: qsTrId("current-load-publisher-article"); onClicked: page.loadPublisher() }
  BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; size: BusyIndicatorSize.Medium; running: page.fetching; visible: running }
- Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.fetchFailed; wrapMode: Text.Wrap; color: Theme.secondaryHighlightColor; text: qsTr("Publisher text unavailable. You can still read the original website.") }
- Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Share article"); enabled: !!story.url; onClicked: shareArticle.trigger() }
- SectionHeader { text: qsTr("Personalise your news") }
- Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("More like this"); onClicked: news.feedback(story.url,6) }
- Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Less like this"); onClicked: news.feedback(story.url,-6) }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: page.fetchFailed; wrapMode: Text.Wrap; color: Theme.secondaryHighlightColor; text: qsTrId("current-publisher-text-unavailable-you-can-still-read-the-original-website") }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-share-article"); enabled: !!story.url; onClicked: shareArticle.trigger() }
+ SectionHeader { text: qsTrId("current-personalise-your-news") }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-more-like-this"); onClicked: news.feedback(story.url,6) }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-less-like-this"); onClicked: news.feedback(story.url,-6) }
  }
  VerticalScrollDecorator {}
  }
