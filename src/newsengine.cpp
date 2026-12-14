@@ -325,7 +325,14 @@ void NewsEngine::refresh(){
  if(feeds.isEmpty()&&!discover){message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit changed();return;}
  pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit changed();
  if(discover)refreshDiscovery();
- for(const auto &feed:feeds){
+ queuedFeeds=feeds;
+ activeFeeds=0;
+ pumpFeeds();
+}
+void NewsEngine::pumpFeeds(){
+ while(activeFeeds<4&&!queuedFeeds.isEmpty()){
+ const auto feed=queuedFeeds.takeFirst();
+ ++activeFeeds;
  QNetworkRequest request{QUrl(feed.url)};
  request.setRawHeader("User-Agent","Current/0.1.0 (Sailfish news reader)");
  // Qt 5.6: do not automatically follow unverified redirects.
@@ -374,7 +381,7 @@ void NewsEngine::refresh(){
  if(!writesOk||!db.commit()){db.rollback();message=qtTrId("current-some-feeds-could-not-be-retrieved");}
  }else message=qtTrId("current-some-feeds-could-not-be-retrieved");
  qInfo()<<"Current: feed processing ms"<<elapsed.elapsed();
- reply->deleteLater();finishRefresh();
+ reply->deleteLater();--activeFeeds;finishRefresh();pumpFeeds();
  });
  }
 }
