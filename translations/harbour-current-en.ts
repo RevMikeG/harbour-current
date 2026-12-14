@@ -1051,5 +1051,25 @@
       <source>Church</source>
       <translation>Church</translation>
     </message>
+    <message id="current-subscriptions">
+      <source>Subscriptions</source>
+      <translation>Subscriptions</translation>
+    </message>
+    <message id="current-my-subscriptions">
+      <source>My subscriptions</source>
+      <translation>My subscriptions</translation>
+    </message>
+    <message id="current-no-subscriptions">
+      <source>No matching subscriptions</source>
+      <translation>No matching subscriptions</translation>
+    </message>
+    <message id="current-view-publication">
+      <source>View publication</source>
+      <translation>View publication</translation>
+    </message>
+    <message id="current-refresh-publication">
+      <source>Refresh publication</source>
+      <translation>Refresh publication</translation>
+    </message>
   </context>
 </TS>
