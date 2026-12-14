@@ -1,5 +1,6 @@
 #include "newsengine.h"
 #include "safenetwork.h"
+#include "imagesafety.h"
 #include "ranking.h"
 #include "stories.h"
 #include <QStringList>
@@ -298,7 +299,15 @@ void NewsEngine::fetchArticleHop(const QString &key,const QUrl &target,int redir
   if(reply->error()==QNetworkReply::NoError&&status==200&&(type.startsWith("text/html")||type.startsWith("application/xhtml+xml"))){
    const auto bytes=reply->readAll();
    if(bytes.size()<=2*1024*1024){
-    const auto body=extractPublisherText(QTextCodec::codecForHtml(bytes,QTextCodec::codecForName("UTF-8"))->toUnicode(bytes));
+    const auto html=QTextCodec::codecForHtml(bytes,QTextCodec::codecForName("UTF-8"))->toUnicode(bytes);
+    if(imagesEnabled()){
+     const auto photo=ImageSafety::publisherImage(html,target);
+     if(!photo.isEmpty()){
+      QSqlQuery i;i.prepare("INSERT OR IGNORE INTO article_images(url,image) SELECT url,? FROM articles WHERE url=?");i.addBindValue(photo.toString());i.addBindValue(key);
+      if(i.exec()&&i.numRowsAffected()>0){imageAttempted.remove(key);requestImage(key);}
+     }
+    }
+    const auto body=extractPublisherText(html);
     if(!body.isEmpty()){
      QSqlQuery q;q.prepare("INSERT OR REPLACE INTO publisher_text(url,body) SELECT url,? FROM articles WHERE url=?");q.addBindValue(body);q.addBindValue(key);ok=q.exec()&&q.numRowsAffected()>0;
     }
