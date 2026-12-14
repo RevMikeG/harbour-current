@@ -853,7 +853,59 @@
     </message>
     <message id="current-custom-failed">
       <source>Feed could not be validated (HTTP %1). Enter the direct HTTPS RSS or Atom address.</source>
-      <translation>Feed konnte nicht geprüft werden (HTTP %1). Direkte HTTPS-RSS- oder Atom-Adresse eingeben.</translation>
+      <translation>Feed konnte nicht geprüft werden (HTTP %1). Gültige HTTPS-RSS- oder Atom-Adresse eingeben.</translation>
+    </message>
+    <message id="current-custom-updated">
+      <source>Subscription updated.</source>
+      <translation>Abonnement aktualisiert.</translation>
+    </message>
+    <message id="current-opml-import">
+      <source>Import OPML</source>
+      <translation>OPML importieren</translation>
+    </message>
+    <message id="current-opml-export">
+      <source>Export OPML</source>
+      <translation>OPML exportieren</translation>
+    </message>
+    <message id="current-opml-export-help">
+      <source>Copy this OPML text into a file ending in .opml. Only enabled subscriptions are exported.</source>
+      <translation>Diesen OPML-Text in eine Datei mit der Endung .opml kopieren. Nur aktivierte Abonnements werden exportiert.</translation>
+    </message>
+    <message id="current-opml-import-help">
+      <source>Paste OPML text from another reader. Review the list before importing. New subscriptions remain disabled until you enable them. Existing subscriptions are unchanged.</source>
+      <translation>OPML-Text aus einem anderen Reader einfügen. Liste vor dem Import prüfen. Neue Abonnements bleiben deaktiviert. Bestehende Abonnements bleiben unverändert.</translation>
+    </message>
+    <message id="current-opml-paste">
+      <source>Paste OPML text</source>
+      <translation>OPML-Text einfügen</translation>
+    </message>
+    <message id="current-opml-select">
+      <source>Copy OPML</source>
+      <translation>OPML kopieren</translation>
+    </message>
+    <message id="current-opml-preview">
+      <source>Preview subscriptions</source>
+      <translation>Abonnements prüfen</translation>
+    </message>
+    <message id="current-opml-invalid">
+      <source>Invalid or oversized OPML document.</source>
+      <translation>Ungültiges oder zu großes OPML-Dokument.</translation>
+    </message>
+    <message id="current-opml-summary">
+      <source>%1 entries, %2 skipped</source>
+      <translation>%1 Einträge, %2 übersprungen</translation>
+    </message>
+    <message id="current-opml-existing">
+      <source>Already in directory</source>
+      <translation>Bereits im Verzeichnis</translation>
+    </message>
+    <message id="current-opml-confirm">
+      <source>Import subscriptions</source>
+      <translation>Abonnements importieren</translation>
+    </message>
+    <message id="current-opml-imported">
+      <source>%1 new subscriptions imported. Enable them in News sources.</source>
+      <translation>%1 neue Abonnements importiert. In Nachrichtenquellen aktivieren.</translation>
     </message>
   </context>
 </TS>
