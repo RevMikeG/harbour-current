@@ -119,5 +119,5 @@ Page {
  }
  }
  }
- Component.onCompleted: news.refresh()
+ Timer { interval: 2000; running: true; repeat: false; onTriggered: news.startupRefresh() }
 }
