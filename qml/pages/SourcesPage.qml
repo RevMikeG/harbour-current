@@ -63,10 +63,12 @@ Page {
    default: return code
   }
  }
+ property var countryChoices: ["BE","CY","DK","EE","FI","FR","GE","DE","GR","HR","IS","IE","IT","LV","MT","NL","NO","PL","PT","RO","RU","ES","SE","UA","GB","US","AT","CH","CZ","HU","LT","SI","RS","AD","VA","AZ","TR","LU","MD","MC","AM","BY","BA","BG","XK","ME","MK","SK","AL","SM","LI"].map(function(code) { return {code: code, label: page.countryName(code)} }).sort(function(a,b) { return a.label.toLocaleLowerCase().localeCompare(b.label.toLocaleLowerCase()) })
+ property var categoryChoices: [{code:"general",label:qsTrId("current-general-news")},{code:"technology",label:qsTrId("current-technology")},{code:"sport",label:qsTrId("current-sport")},{code:"business",label:qsTrId("current-business")},{code:"science",label:qsTrId("current-science")},{code:"culture",label:qsTrId("current-culture")}].sort(function(a,b) { return a.label.toLocaleLowerCase().localeCompare(b.label.toLocaleLowerCase()) })
  property var filteredSources: directory.filter(function(source) {
   var query = filterText.toLowerCase().trim()
   return (countryFilter === "all" || source.country === countryFilter) && (!enabledOnly || source.enabled) && (category === "all" || source.category === category) && (!query || [source.name,source.country,countryName(source.country),source.region,source.language,source.category].join(" ").toLowerCase().indexOf(query) >= 0)
- })
+ }).sort(function(a,b) { return a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()) })
  allowedOrientations: Orientation.All
  SilicaListView {
  anchors.fill: parent
@@ -86,57 +88,10 @@ Page {
   label: qsTrId("current-country-filter")
   menu: ContextMenu {
    MenuItem { text: qsTrId("current-all-countries"); onClicked: page.countryFilter = "all" }
-   MenuItem { text: page.countryName("BE"); onClicked: page.countryFilter = "BE" }
-   MenuItem { text: page.countryName("CY"); onClicked: page.countryFilter = "CY" }
-   MenuItem { text: page.countryName("DK"); onClicked: page.countryFilter = "DK" }
-   MenuItem { text: page.countryName("EE"); onClicked: page.countryFilter = "EE" }
-   MenuItem { text: page.countryName("FI"); onClicked: page.countryFilter = "FI" }
-   MenuItem { text: page.countryName("FR"); onClicked: page.countryFilter = "FR" }
-   MenuItem { text: page.countryName("GE"); onClicked: page.countryFilter = "GE" }
-   MenuItem { text: page.countryName("DE"); onClicked: page.countryFilter = "DE" }
-   MenuItem { text: page.countryName("GR"); onClicked: page.countryFilter = "GR" }
-   MenuItem { text: page.countryName("HR"); onClicked: page.countryFilter = "HR" }
-   MenuItem { text: page.countryName("IS"); onClicked: page.countryFilter = "IS" }
-   MenuItem { text: page.countryName("IE"); onClicked: page.countryFilter = "IE" }
-   MenuItem { text: page.countryName("IT"); onClicked: page.countryFilter = "IT" }
-   MenuItem { text: page.countryName("LV"); onClicked: page.countryFilter = "LV" }
-   MenuItem { text: page.countryName("MT"); onClicked: page.countryFilter = "MT" }
-   MenuItem { text: page.countryName("NL"); onClicked: page.countryFilter = "NL" }
-   MenuItem { text: page.countryName("NO"); onClicked: page.countryFilter = "NO" }
-   MenuItem { text: page.countryName("PL"); onClicked: page.countryFilter = "PL" }
-   MenuItem { text: page.countryName("PT"); onClicked: page.countryFilter = "PT" }
-   MenuItem { text: page.countryName("RO"); onClicked: page.countryFilter = "RO" }
-   MenuItem { text: page.countryName("RU"); onClicked: page.countryFilter = "RU" }
-   MenuItem { text: page.countryName("ES"); onClicked: page.countryFilter = "ES" }
-   MenuItem { text: page.countryName("SE"); onClicked: page.countryFilter = "SE" }
-   MenuItem { text: page.countryName("UA"); onClicked: page.countryFilter = "UA" }
-   MenuItem { text: page.countryName("GB"); onClicked: page.countryFilter = "GB" }
-   MenuItem { text: page.countryName("AT"); onClicked: page.countryFilter = "AT" }
-   MenuItem { text: page.countryName("CH"); onClicked: page.countryFilter = "CH" }
-   MenuItem { text: page.countryName("CZ"); onClicked: page.countryFilter = "CZ" }
-   MenuItem { text: page.countryName("HU"); onClicked: page.countryFilter = "HU" }
-   MenuItem { text: page.countryName("LT"); onClicked: page.countryFilter = "LT" }
-   MenuItem { text: page.countryName("SI"); onClicked: page.countryFilter = "SI" }
-   MenuItem { text: page.countryName("RS"); onClicked: page.countryFilter = "RS" }
-   MenuItem { text: page.countryName("AD"); onClicked: page.countryFilter = "AD" }
-   MenuItem { text: page.countryName("VA"); onClicked: page.countryFilter = "VA" }
-   MenuItem { text: page.countryName("AZ"); onClicked: page.countryFilter = "AZ" }
-   MenuItem { text: page.countryName("TR"); onClicked: page.countryFilter = "TR" }
-   MenuItem { text: page.countryName("LU"); onClicked: page.countryFilter = "LU" }
-   MenuItem { text: page.countryName("MD"); onClicked: page.countryFilter = "MD" }
-   MenuItem { text: page.countryName("MC"); onClicked: page.countryFilter = "MC" }
-   MenuItem { text: page.countryName("AM"); onClicked: page.countryFilter = "AM" }
-   MenuItem { text: page.countryName("BY"); onClicked: page.countryFilter = "BY" }
-   MenuItem { text: page.countryName("BA"); onClicked: page.countryFilter = "BA" }
-   MenuItem { text: page.countryName("BG"); onClicked: page.countryFilter = "BG" }
-   MenuItem { text: page.countryName("XK"); onClicked: page.countryFilter = "XK" }
-   MenuItem { text: page.countryName("ME"); onClicked: page.countryFilter = "ME" }
-   MenuItem { text: page.countryName("MK"); onClicked: page.countryFilter = "MK" }
-   MenuItem { text: page.countryName("SK"); onClicked: page.countryFilter = "SK" }
-   MenuItem { text: page.countryName("AL"); onClicked: page.countryFilter = "AL" }
-   MenuItem { text: page.countryName("SM"); onClicked: page.countryFilter = "SM" }
-   MenuItem { text: page.countryName("LI"); onClicked: page.countryFilter = "LI" }
-   MenuItem { text: page.countryName("US"); onClicked: page.countryFilter = "US" }
+   Repeater {
+    model: page.countryChoices
+    MenuItem { text: modelData.label; onClicked: page.countryFilter = modelData.code }
+   }
   }
  }
  TextSwitch {
@@ -151,12 +106,10 @@ Page {
   label: qsTrId("current-category")
   menu: ContextMenu {
    MenuItem { text: qsTrId("current-all-categories"); onClicked: page.category = "all" }
-   MenuItem { text: qsTrId("current-general-news"); onClicked: page.category = "general" }
-   MenuItem { text: qsTrId("current-technology"); onClicked: page.category = "technology" }
-   MenuItem { text: qsTrId("current-sport"); onClicked: page.category = "sport" }
-   MenuItem { text: qsTrId("current-business"); onClicked: page.category = "business" }
-   MenuItem { text: qsTrId("current-science"); onClicked: page.category = "science" }
-   MenuItem { text: qsTrId("current-culture"); onClicked: page.category = "culture" }
+   Repeater {
+    model: page.categoryChoices
+    MenuItem { text: modelData.label; onClicked: page.category = modelData.code }
+   }
   }
  }
  TextSwitch { width: parent.width; text: qsTrId("current-wider-news-discovery"); description: qsTrId("current-use-gdelt-to-find-additional-news-general-queries-only-reading-history-stays-local"); checked: news.discoveryEnabled; automaticCheck: false; onClicked: news.setDiscoveryEnabled(!news.discoveryEnabled) }
