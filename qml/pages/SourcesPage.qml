@@ -118,32 +118,10 @@ Page {
   }
  }
  TextSwitch { width: parent.width; text: qsTrId("current-wider-news-discovery"); description: qsTrId("current-use-gdelt-to-find-additional-news-general-queries-only-reading-history-stays-local"); checked: news.discoveryEnabled; automaticCheck: false; onClicked: news.setDiscoveryEnabled(!news.discoveryEnabled) }
- ComboBox {
- width: parent.width
- label: qsTrId("current-news-language")
- currentIndex: news.language === "de" ? 1 : 0
- menu: ContextMenu {
- MenuItem { text: qsTrId("current-english"); onClicked: news.setLanguage("en") }
- MenuItem { text: qsTrId("current-german"); onClicked: news.setLanguage("de") }
- }
- }
- ComboBox {
- id: regionBox
- width: parent.width
- label: qsTrId("current-local-region")
- property var regions: ["UK","Yorkshire","Scotland","Wales","Northern Ireland","North West","London","Germany","World"]
- currentIndex: Math.max(0,regions.indexOf(news.region))
- menu: ContextMenu {
- MenuItem { text: qsTrId("current-united-kingdom"); onClicked: news.setRegion("UK") }
- MenuItem { text: qsTrId("current-yorkshire"); onClicked: news.setRegion("Yorkshire") }
- MenuItem { text: qsTrId("current-scotland"); onClicked: news.setRegion("Scotland") }
- MenuItem { text: qsTrId("current-wales"); onClicked: news.setRegion("Wales") }
- MenuItem { text: qsTrId("current-northern-ireland"); onClicked: news.setRegion("Northern Ireland") }
- MenuItem { text: qsTrId("current-north-west"); onClicked: news.setRegion("North West") }
- MenuItem { text: qsTrId("current-london"); onClicked: news.setRegion("London") }
- MenuItem { text: qsTrId("current-germany"); onClicked: news.setRegion("Germany") }
- MenuItem { text: qsTrId("current-world"); onClicked: news.setRegion("World") }
- }
+ Button {
+  anchors.horizontalCenter: parent.horizontalCenter
+  text: qsTrId("current-edition-preferences")
+  onClicked: pageStack.push(Qt.resolvedUrl("EditionsPage.qml"),{countries:page.countryChoices})
  }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTrId("current-refresh-after-changing-your-edition-only-active-feeds-are-downloaded"); color: Theme.secondaryColor }
  }
