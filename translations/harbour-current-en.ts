@@ -1071,5 +1071,109 @@
       <source>Refresh publication</source>
       <translation>Refresh publication</translation>
     </message>
+    <message id="current-feed-health">
+      <source>Feed health</source>
+      <translation>Feed health</translation>
+    </message>
+    <message id="current-health-summary">
+      <source>%1 successful · %2 failed · %3 pending</source>
+      <translation>%1 successful · %2 failed · %3 pending</translation>
+    </message>
+    <message id="current-health-discovery-failed">
+      <source>News discovery failed</source>
+      <translation>News discovery failed</translation>
+    </message>
+    <message id="current-health-ok">
+      <source>Successful</source>
+      <translation>Successful</translation>
+    </message>
+    <message id="current-health-failed">
+      <source>Failed</source>
+      <translation>Failed</translation>
+    </message>
+    <message id="current-health-loading">
+      <source>Refreshing</source>
+      <translation>Refreshing</translation>
+    </message>
+    <message id="current-health-retrying">
+      <source>Waiting to retry</source>
+      <translation>Waiting to retry</translation>
+    </message>
+    <message id="current-health-unknown">
+      <source>Not yet refreshed</source>
+      <translation>Not yet refreshed</translation>
+    </message>
+    <message id="current-health-timeout">
+      <source>Request timed out</source>
+      <translation>Request timed out</translation>
+    </message>
+    <message id="current-health-oversize">
+      <source>Feed exceeds size limit</source>
+      <translation>Feed exceeds size limit</translation>
+    </message>
+    <message id="current-health-redirect">
+      <source>Redirect rejected</source>
+      <translation>Redirect rejected</translation>
+    </message>
+    <message id="current-health-auth">
+      <source>Authentication required</source>
+      <translation>Authentication required</translation>
+    </message>
+    <message id="current-health-payment">
+      <source>Payment required</source>
+      <translation>Payment required</translation>
+    </message>
+    <message id="current-health-forbidden">
+      <source>Access forbidden</source>
+      <translation>Access forbidden</translation>
+    </message>
+    <message id="current-health-not-found">
+      <source>Feed not found</source>
+      <translation>Feed not found</translation>
+    </message>
+    <message id="current-health-rate-limit">
+      <source>Rate limit reached</source>
+      <translation>Rate limit reached</translation>
+    </message>
+    <message id="current-health-http">
+      <source>HTTP error</source>
+      <translation>HTTP error</translation>
+    </message>
+    <message id="current-health-network">
+      <source>Network connection failed</source>
+      <translation>Network connection failed</translation>
+    </message>
+    <message id="current-health-database">
+      <source>Database error</source>
+      <translation>Database error</translation>
+    </message>
+    <message id="current-health-xml">
+      <source>Invalid feed content</source>
+      <translation>Invalid feed content</translation>
+    </message>
+    <message id="current-health-never">
+      <source>Never</source>
+      <translation>Never</translation>
+    </message>
+    <message id="current-health-problems-only">
+      <source>Problematic feeds only</source>
+      <translation>Problematic feeds only</translation>
+    </message>
+    <message id="current-health-last-success">
+      <source>Last successful refresh: %1</source>
+      <translation>Last successful refresh: %1</translation>
+    </message>
+    <message id="current-health-last-attempt">
+      <source>Last attempt: %1</source>
+      <translation>Last attempt: %1</translation>
+    </message>
+    <message id="current-health-disable">
+      <source>Disable subscription</source>
+      <translation>Disable subscription</translation>
+    </message>
+    <message id="current-health-no-problems">
+      <source>No recorded feed problems</source>
+      <translation>No recorded feed problems</translation>
+    </message>
   </context>
 </TS>
