@@ -75,7 +75,21 @@ inline QList<NewsSource> newsSources() {
  {"The Independent","https://www.independent.co.uk/rss","UK","en","GB","general",true},
  {"La Repubblica","https://www.repubblica.it/rss/homepage/rss2.0.xml","Italy","it","IT","general",true},
  {"Il Post","https://www.ilpost.it/feed/","Italy","it","IT","general",true},
- {"Franceinfo","https://www.francetvinfo.fr/titres.rss","France","fr","FR","general",true}
+ {"Franceinfo","https://www.francetvinfo.fr/titres.rss","France","fr","FR","general",true},
+ // Published RSS addresses; optional until activated.
+ {"ORF News","https://rss.orf.at/news.xml","Austria","de","AT","general",true},
+ {"SRF News Schweiz","https://www.srf.ch/news/bnf/rss/1890","Switzerland","de","CH","general",true},
+ {"iDNES","https://servis.idnes.cz/rss.aspx","Czechia","cs","CZ","general",true},
+ {"Telex","https://telex.hu/rss","Hungary","hu","HU","general",true},
+ {"HVG","https://hvg.hu/rss","Hungary","hu","HU","general",true},
+ {"LRT English","https://www.lrt.lt/en/news-in-english?rss","Lithuania","en","LT","general",true},
+ {"STA English","https://english.sta.si/rss.php","Slovenia","en","SI","general",true},
+ {"N1 Serbia","https://rs.n1info.com/feed/","Serbia","sr","RS","general",true},
+ {"BonDia","https://www.bondia.ad/rss.xml","Andorra","ca","AD","general",true},
+ {"Vatican News Deutsch","https://www.vaticannews.va/de.rss.xml","Vatican City","de","VA","general",true},
+ {"Trend English","https://en.trend.az/feeds/index.rss","Azerbaijan","en","AZ","general",true},
+ {"CNN Türk","https://www.cnnturk.com/feed/rss/all/news","Turkey","tr","TR","general",true},
+ {"Hürriyet","https://www.hurriyet.com.tr/rss/anasayfa","Turkey","tr","TR","general",true}
  };
  return catalog;
 }
