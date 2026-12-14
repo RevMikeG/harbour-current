@@ -32,6 +32,7 @@ Native news application with local keyword-based recommendations.
 %changelog
 * Mon Dec 14 2026 Current contributors - 0.1.0-6
 - Persist reader preferences, relative publication times and read filtering
+- Add native sharing, photograph cache clearing and adaptive photo sizing
 
 * Mon Dec 14 2026 Current contributors - 0.1.0-5
 - Display cached summaries, dates and optional feed photographs
