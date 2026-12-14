@@ -20,25 +20,27 @@ Page {
  MenuItem { text: qsTr("Saved"); onClicked: news.selectMode("saved") }
  }
  }
- Label { x: Theme.horizontalPageMargin; text: news.status; color: Theme.secondaryColor }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: news.status; color: Theme.secondaryHighlightColor }
  }
  PullDownMenu {
  MenuItem { text: qsTr("Settings"); onClicked: pageStack.push(settingsPage) }
  MenuItem { text: qsTr("Search"); onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml")) }
  MenuItem { text: qsTr("Manage following"); onClicked: pageStack.push(Qt.resolvedUrl("FollowingPage.qml")) }
- MenuItem { text: qsTr("Refresh"); onClicked: news.refresh() }
+ MenuItem { text: qsTr("Refresh"); enabled: !news.busy; onClicked: news.refresh() }
  }
  delegate: ListItem {
+ id: newsRow
  width: ListView.view.width
- contentHeight: article.height + Theme.paddingLarge
+ contentHeight: Math.max(Theme.itemSizeMedium, article.height + 2*Theme.paddingLarge)
  onClicked: { var story=modelData; news.feedback(story.url,1); pageStack.push(Qt.resolvedUrl("ArticlePage.qml"), { story: story }) }
  Column {
  id: article
+ anchors.verticalCenter: parent.verticalCenter
  x: Theme.horizontalPageMargin
  width: parent.width-2*x
  spacing: Theme.paddingSmall
- Label { width: parent.width; text: modelData.title; wrapMode: Text.Wrap; textFormat: Text.PlainText }
- Label { width: parent.width; text: modelData.source; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
+ Label { width: parent.width; text: modelData.title; color: newsRow.highlighted ? Theme.highlightColor : Theme.primaryColor; wrapMode: Text.Wrap; textFormat: Text.PlainText }
+ Label { width: parent.width; text: modelData.source; textFormat: Text.PlainText; color: newsRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
  Label { width: parent.width; visible: modelData.publisherCount > 1; text: qsTr("Full coverage · %1 publishers").arg(modelData.publisherCount); color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall }
  }
  menu: ContextMenu {
@@ -56,15 +58,19 @@ Page {
  Component {
  id: settingsPage
  Page {
+ allowedOrientations: Orientation.All
+ RemorsePopup { id: resetRemorse }
  SilicaFlickable {
  anchors.fill: parent
- contentHeight: settingsColumn.height
+ contentHeight: settingsColumn.height + Theme.paddingLarge
+ VerticalScrollDecorator {}
  Column {
  id: settingsColumn
  width: parent.width
+ spacing: Theme.paddingMedium
  PageHeader { title: qsTr("Settings") }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Manage interests"); onClicked: pageStack.push(Qt.resolvedUrl("InterestsPage.qml")) }
- Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Reset learned interests"); onClicked: news.resetLearning() }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Reset learned interests"); onClicked: resetRemorse.execute(qsTr("Reset learned interests"), function() { news.resetLearning() }) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("News sources and edition"); onClicked: pageStack.push(Qt.resolvedUrl("SourcesPage.qml")) }
  SectionHeader { text: qsTr("About") }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTr("Current 0.1.0 Alpha 2 — local news personalisation prototype.") }
