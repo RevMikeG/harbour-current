@@ -1,6 +1,7 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 Page {
+ property var navigationStack
  id: page
  allowedOrientations: Orientation.All
  property var results: []
@@ -18,7 +19,7 @@ Page {
  id: searchRow
  width: ListView.view.width
  contentHeight: Math.max(Theme.itemSizeMedium, details.height+2*Theme.paddingLarge)
- onClicked: { var story=modelData; news.feedback(story.url,1); pageStack.push(Qt.resolvedUrl("ArticlePage.qml"), { story: story }) }
+ onClicked: { var selected=modelData; navigationStack.push(Qt.resolvedUrl("ArticlePage.qml"), { story: selected, navigationStack: navigationStack }) }
  Column {
  id: details
  anchors.verticalCenter: parent.verticalCenter
