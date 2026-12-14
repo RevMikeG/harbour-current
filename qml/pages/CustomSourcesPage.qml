@@ -19,11 +19,16 @@ Page {
     onClicked: pageStack.push(Qt.resolvedUrl("CustomSourcePage.qml"), {countries: page.countries, categories: page.categories})
    }
   }
+  PullDownMenu {
+   MenuItem { text: qsTrId("current-opml-import"); enabled: !news.busy && !news.validatingSource; onClicked: pageStack.push(Qt.resolvedUrl("OpmlPage.qml"),{exportMode:false}) }
+   MenuItem { text: qsTrId("current-opml-export"); onClicked: pageStack.push(Qt.resolvedUrl("OpmlPage.qml"),{exportMode:true}) }
+  }
   delegate: ListItem {
    id: customRow
    width: ListView.view.width
    contentHeight: Theme.itemSizeLarge
    property string sourceName: modelData.name
+   property string sourceUrl: modelData.url
    property string sourceCountry: modelData.country
    property string sourceCategory: modelData.category
    property string sourceLanguage: modelData.language
@@ -31,7 +36,7 @@ Page {
     MenuItem {
      text: qsTrId("current-custom-edit")
      enabled: !news.busy && !news.validatingSource
-     onClicked: pageStack.push(Qt.resolvedUrl("CustomSourcePage.qml"), {countries:page.countries,categories:page.categories,existingName:customRow.sourceName,initialCountry:customRow.sourceCountry,initialCategory:customRow.sourceCategory,initialLanguage:customRow.sourceLanguage})
+     onClicked: pageStack.push(Qt.resolvedUrl("CustomSourcePage.qml"), {countries:page.countries,categories:page.categories,existingName:customRow.sourceName,initialUrl:customRow.sourceUrl,initialCountry:customRow.sourceCountry,initialCategory:customRow.sourceCategory,initialLanguage:customRow.sourceLanguage})
     }
     MenuItem {
      text: qsTrId("current-custom-remove")
