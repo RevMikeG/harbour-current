@@ -8,3 +8,5 @@
 - No device or SDK shell access through the repository connector. Author performs device and SDK checks.
 
 - Reported: 0.1.0-2 installed; article tap failed with `ReferenceError: pageStack is not defined`. 0.1.0-3 source fix pending SDK and device validation. No claim of successful reader navigation yet.
+
+- 2026-12-14: RevMikeG reports 12/12 navigation regression checks passed on 0.1.0-3, including no pageStack errors in runtime logs. See docs/testing/alpha2-navigation.md. Other verification gates remain open.
