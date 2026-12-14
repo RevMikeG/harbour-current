@@ -68,8 +68,9 @@ Page {
  }
  visible: status === Image.Ready && news.imagesEnabled
  width: parent.width
- height: visible ? Theme.itemSizeLarge : 0
- fillMode: Image.PreserveAspectFit
+ height: visible ? Math.min(width * 0.5, Theme.itemSizeExtraLarge * 2) : 0
+ fillMode: Image.PreserveAspectCrop
+ cache: false
  asynchronous: true
  }
  Label { width: parent.width; text: modelData.title; color: newsRow.highlighted ? Theme.highlightColor : modelData.read ? Theme.secondaryColor : Theme.primaryColor; wrapMode: Text.Wrap; textFormat: Text.PlainText }
@@ -94,6 +95,7 @@ Page {
  Page {
  allowedOrientations: Orientation.All
  RemorsePopup { id: resetRemorse }
+ RemorsePopup { id: cacheRemorse }
  SilicaFlickable {
  anchors.fill: parent
  contentHeight: settingsColumn.height + Theme.paddingLarge
@@ -107,6 +109,7 @@ Page {
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Reset learned interests"); onClicked: resetRemorse.execute(qsTr("Reset learned interests"), function() { news.resetLearning() }) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("News sources and edition"); onClicked: navigationStack.push(Qt.resolvedUrl("SourcesPage.qml")) }
  TextSwitch { width: parent.width; text: qsTr("Download article photographs"); description: qsTr("Images may use mobile data. Off by default."); checked: news.imagesEnabled; automaticCheck: false; onClicked: news.setImagesEnabled(!news.imagesEnabled) }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Clear photograph cache"); onClicked: cacheRemorse.execute(qsTr("Clear photographs and disable downloads"), function() { news.clearImageCache() }) }
  SectionHeader { text: qsTr("Reading") }
  TextSwitch { width: parent.width; text: qsTr("Automatically load publisher articles"); description: qsTr("Connect to the publisher when opening an article. Off by default."); checked: news.autoLoadArticles; automaticCheck: false; onClicked: news.setAutoLoadArticles(!news.autoLoadArticles) }
  TextSwitch { width: parent.width; text: qsTr("Hide read articles"); description: qsTr("Saved articles remain visible."); checked: news.hideRead; automaticCheck: false; onClicked: news.setHideRead(!news.hideRead) }
