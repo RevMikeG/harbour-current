@@ -1,0 +1,547 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="de" sourcelanguage="en">
+  <context>
+    <name></name>
+    <message id="current-about">
+      <source>About</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Über Current</translation>
+    </message>
+    <message id="current-active">
+      <source>Active</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Aktiv</translation>
+    </message>
+    <message id="current-article">
+      <source>Article</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Artikel</translation>
+    </message>
+    <message id="current-automatically-load-publisher-articles">
+      <source>Automatically load publisher articles</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Originalartikel automatisch laden</translation>
+    </message>
+    <message id="current-clear-photograph-cache">
+      <source>Clear photograph cache</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Bildcache leeren</translation>
+    </message>
+    <message id="current-clear-photographs-and-disable-downloads">
+      <source>Clear photographs and disable downloads</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Bilder löschen und Downloads deaktivieren</translation>
+    </message>
+    <message id="current-connect-to-the-publisher-when-opening-an-article-off-by-default">
+      <source>Connect to the publisher when opening an article. Off by default.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Beim Öffnen eines Artikels mit der Quelle verbinden. Standardmäßig deaktiviert.</translation>
+    </message>
+    <message id="current-copy-article-link">
+      <source>Copy article link</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Artikellink kopieren</translation>
+    </message>
+    <message id="current-current">
+      <source>Current</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Current</translation>
+    </message>
+    <message id="current-current-0-1-0-alpha-2-local-news-personalisation-prototype">
+      <source>Current 0.1.0 Alpha 2 — local news personalisation prototype.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Current 0.1.0 Alpha 2 — Prototyp für lokale Nachrichtenpersonalisierung.</translation>
+    </message>
+    <message id="current-database-unavailable">
+      <source>Database unavailable</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Datenbank nicht verfügbar</translation>
+    </message>
+    <message id="current-download-article-photographs">
+      <source>Download article photographs</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Artikelfotos herunterladen</translation>
+    </message>
+    <message id="current-edition">
+      <source>Edition</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Ausgabe</translation>
+    </message>
+    <message id="current-english">
+      <source>English</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Englisch</translation>
+    </message>
+    <message id="current-extracted-publisher-text-may-be-incomplete">
+      <source>Extracted publisher text (may be incomplete)</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Extrahierter Originaltext (möglicherweise unvollständig)</translation>
+    </message>
+    <message id="current-follow">
+      <source>Follow</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Folgen</translation>
+    </message>
+    <message id="current-follow-a-topic">
+      <source>Follow a topic</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Einem Thema folgen</translation>
+    </message>
+    <message id="current-follow-publication">
+      <source>Follow publication</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Quelle folgen</translation>
+    </message>
+    <message id="current-follow-publications-from-a-story-s-context-menu-matching-stories-appear-in-the-following-edition">
+      <source>Follow publications from a story’s context menu. Matching stories appear in the Following edition.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Quellen über das Kontextmenü eines Artikels abonnieren. Passende Artikel erscheinen in der Ausgabe Abonniert.</translation>
+    </message>
+    <message id="current-follow-this-topic">
+      <source>Follow this topic</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Diesem Thema folgen</translation>
+    </message>
+    <message id="current-following">
+      <source>Following</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Abonniert</translation>
+    </message>
+    <message id="current-for-you">
+      <source>For you</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Für dich</translation>
+    </message>
+    <message id="current-forget-interest">
+      <source>Forget interest</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Interesse vergessen</translation>
+    </message>
+    <message id="current-full-coverage">
+      <source>Full coverage</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Alle Berichte</translation>
+    </message>
+    <message id="current-full-coverage-1-publishers">
+      <source>Full coverage · %1 publishers</source>
+      <extracomment>Preserve the %1 replacement parameter.</extracomment>
+      <translation>Alle Berichte · %1 Quellen</translation>
+    </message>
+    <message id="current-german">
+      <source>German</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Deutsch</translation>
+    </message>
+    <message id="current-germany">
+      <source>Germany</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Deutschland</translation>
+    </message>
+    <message id="current-headlines">
+      <source>Headlines</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Schlagzeilen</translation>
+    </message>
+    <message id="current-hide-read-articles">
+      <source>Hide read articles</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Gelesene Artikel ausblenden</translation>
+    </message>
+    <message id="current-images-may-use-mobile-data-off-by-default">
+      <source>Images may use mobile data. Off by default.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Bilder können mobile Daten verbrauchen. Standardmäßig deaktiviert.</translation>
+    </message>
+    <message id="current-inactive">
+      <source>Inactive</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Inaktiv</translation>
+    </message>
+    <message id="current-just-now">
+      <source>Just now</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Gerade eben</translation>
+    </message>
+    <message id="current-large">
+      <source>Large</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Groß</translation>
+    </message>
+    <message id="current-learned-interests">
+      <source>Learned interests</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Gelernte Interessen</translation>
+    </message>
+    <message id="current-less-like-this">
+      <source>Less like this</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Weniger davon</translation>
+    </message>
+    <message id="current-load-publisher-article">
+      <source>Load publisher article</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Originalartikel laden</translation>
+    </message>
+    <message id="current-local">
+      <source>Local</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Regional</translation>
+    </message>
+    <message id="current-local-region">
+      <source>Local region</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Region</translation>
+    </message>
+    <message id="current-local-semantic-matching-also-found-similarities-to-articles-you-previously-interacted-with">
+      <source>Local semantic matching also found similarities to articles you previously interacted with.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Der lokale semantische Abgleich hat auch Ähnlichkeiten mit früher verwendeten Artikeln gefunden.</translation>
+    </message>
+    <message id="current-london">
+      <source>London</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>London</translation>
+    </message>
+    <message id="current-manage-following">
+      <source>Manage following</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Abonnements verwalten</translation>
+    </message>
+    <message id="current-manage-interests">
+      <source>Manage interests</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Interessen verwalten</translation>
+    </message>
+    <message id="current-matches-learned-headline-terms-1-these-are-used-in-your-personalised-edition">
+      <source>Matches learned headline terms: %1. These are used in your personalised edition.</source>
+      <extracomment>Preserve the %1 replacement parameter.</extracomment>
+      <translation>Passende gelernte Schlagzeilenbegriffe: %1. Sie werden für deine personalisierte Ausgabe verwendet.</translation>
+    </message>
+    <message id="current-more-like-this">
+      <source>More like this</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Mehr davon</translation>
+    </message>
+    <message id="current-n-day-s-ago" numerus="yes">
+      <source>%n day(s) ago</source>
+      <extracomment>Relative publication age; preserve %n.</extracomment>
+      <translation><numerusform>Vor %n Tag</numerusform><numerusform>Vor %n Tagen</numerusform></translation>
+    </message>
+    <message id="current-n-hour-s-ago" numerus="yes">
+      <source>%n hour(s) ago</source>
+      <extracomment>Relative publication age; preserve %n.</extracomment>
+      <translation><numerusform>Vor %n Stunde</numerusform><numerusform>Vor %n Stunden</numerusform></translation>
+    </message>
+    <message id="current-n-minute-s-ago" numerus="yes">
+      <source>%n minute(s) ago</source>
+      <extracomment>Relative publication age; preserve %n.</extracomment>
+      <translation><numerusform>Vor %n Minute</numerusform><numerusform>Vor %n Minuten</numerusform></translation>
+    </message>
+    <message id="current-news-language">
+      <source>News language</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Nachrichtensprache</translation>
+    </message>
+    <message id="current-news-sources">
+      <source>News sources</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Nachrichtenquellen</translation>
+    </message>
+    <message id="current-news-sources-and-edition">
+      <source>News sources and edition</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Nachrichtenquellen und Ausgabe</translation>
+    </message>
+    <message id="current-no-article-text-is-available-from-this-feed-open-the-original-website-to-read-it">
+      <source>No article text is available from this feed. Open the original website to read it.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Dieser Feed enthält keinen Artikeltext. Zum Lesen die Originalwebsite öffnen.</translation>
+    </message>
+    <message id="current-no-articles">
+      <source>No articles</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Keine Artikel</translation>
+    </message>
+    <message id="current-no-cached-stories">
+      <source>No cached stories</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Keine gespeicherten Nachrichten</translation>
+    </message>
+    <message id="current-no-enabled-feeds-due-for-refresh">
+      <source>No enabled feeds due for refresh</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Keine aktiven Feeds zur Aktualisierung fällig</translation>
+    </message>
+    <message id="current-no-followed-publications">
+      <source>No followed publications</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Keine abonnierten Quellen</translation>
+    </message>
+    <message id="current-no-followed-topics">
+      <source>No followed topics</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Keine abonnierten Themen</translation>
+    </message>
+    <message id="current-no-learned-interests-yet">
+      <source>No learned interests yet</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Noch keine gelernten Interessen</translation>
+    </message>
+    <message id="current-no-matching-cached-stories">
+      <source>No matching cached stories</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Keine passenden gespeicherten Artikel</translation>
+    </message>
+    <message id="current-no-news-sources">
+      <source>No news sources</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Keine Nachrichtenquellen</translation>
+    </message>
+    <message id="current-no-other-reports">
+      <source>No other reports</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Keine weiteren Berichte</translation>
+    </message>
+    <message id="current-no-strong-matching-learned-terms-freshness-and-coverage-also-help-select-stories">
+      <source>No strong matching learned terms. Freshness and coverage also help select stories.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Keine stark übereinstimmenden gelernten Begriffe. Aktualität und Berichterstattung beeinflussen ebenfalls die Auswahl.</translation>
+    </message>
+    <message id="current-normal">
+      <source>Normal</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Normal</translation>
+    </message>
+    <message id="current-north-west">
+      <source>North West</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Nordwestengland</translation>
+    </message>
+    <message id="current-northern-ireland">
+      <source>Northern Ireland</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Nordirland</translation>
+    </message>
+    <message id="current-open-in-browser">
+      <source>Open in browser</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Im Browser öffnen</translation>
+    </message>
+    <message id="current-personalise-your-news">
+      <source>Personalise your news</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Nachrichten personalisieren</translation>
+    </message>
+    <message id="current-publications">
+      <source>Publications</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Quellen</translation>
+    </message>
+    <message id="current-publisher-provided-feed-content">
+      <source>Publisher-provided feed content</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Inhalt aus dem Nachrichtenfeed</translation>
+    </message>
+    <message id="current-publisher-provided-summary">
+      <source>Publisher-provided summary</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Zusammenfassung aus dem Nachrichtenfeed</translation>
+    </message>
+    <message id="current-publisher-text-unavailable-you-can-still-read-the-original-website">
+      <source>Publisher text unavailable. You can still read the original website.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Originaltext nicht verfügbar. Die Originalwebsite kann weiterhin geöffnet werden.</translation>
+    </message>
+    <message id="current-pull-down-to-refresh">
+      <source>Pull down to refresh</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Zum Aktualisieren herunterziehen</translation>
+    </message>
+    <message id="current-read">
+      <source>Read</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Gelesen</translation>
+    </message>
+    <message id="current-read-original-website">
+      <source>Read original website</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Originalwebsite lesen</translation>
+    </message>
+    <message id="current-reading">
+      <source>Reading</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Lesen</translation>
+    </message>
+    <message id="current-refresh">
+      <source>Refresh</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Aktualisieren</translation>
+    </message>
+    <message id="current-refresh-after-changing-your-edition-only-active-feeds-are-downloaded">
+      <source>Refresh after changing your edition. Only active feeds are downloaded.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Nach Änderung der Ausgabe aktualisieren. Nur aktive Feeds werden geladen.</translation>
+    </message>
+    <message id="current-refresh-complete">
+      <source>Refresh complete</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Aktualisierung abgeschlossen</translation>
+    </message>
+    <message id="current-refreshing">
+      <source>Refreshing</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Wird aktualisiert</translation>
+    </message>
+    <message id="current-refreshing-news">
+      <source>Refreshing news…</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Nachrichten werden aktualisiert …</translation>
+    </message>
+    <message id="current-remove-saved-article">
+      <source>Remove saved article</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Artikel aus Merkliste entfernen</translation>
+    </message>
+    <message id="current-reset-learned-interests">
+      <source>Reset learned interests</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Gelernte Interessen zurücksetzen</translation>
+    </message>
+    <message id="current-save-article">
+      <source>Save article</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Artikel merken</translation>
+    </message>
+    <message id="current-saved">
+      <source>Saved</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Gespeichert</translation>
+    </message>
+    <message id="current-saved-articles-remain-visible">
+      <source>Saved articles remain visible.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Gemerkte Artikel bleiben sichtbar.</translation>
+    </message>
+    <message id="current-scotland">
+      <source>Scotland</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Schottland</translation>
+    </message>
+    <message id="current-search">
+      <source>Search</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Suche</translation>
+    </message>
+    <message id="current-search-cached-headlines">
+      <source>Search cached headlines</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Gespeicherte Schlagzeilen suchen</translation>
+    </message>
+    <message id="current-search-news">
+      <source>Search news</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Nachrichten suchen</translation>
+    </message>
+    <message id="current-search-stays-on-this-device">
+      <source>Search stays on this device.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Die Suche bleibt auf diesem Gerät.</translation>
+    </message>
+    <message id="current-selected-to-help-you-discover-something-new">
+      <source>Selected to help you discover something new.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Ausgewählt, damit du etwas Neues entdecken kannst.</translation>
+    </message>
+    <message id="current-settings">
+      <source>Settings</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Einstellungen</translation>
+    </message>
+    <message id="current-share-article">
+      <source>Share article</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Artikel teilen</translation>
+    </message>
+    <message id="current-small">
+      <source>Small</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Klein</translation>
+    </message>
+    <message id="current-some-feeds-could-not-be-retrieved">
+      <source>Some feeds could not be retrieved</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Einige Feeds konnten nicht geladen werden</translation>
+    </message>
+    <message id="current-some-news-sources-could-not-be-retrieved">
+      <source>Some news sources could not be retrieved</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Einige Nachrichtenquellen konnten nicht geladen werden</translation>
+    </message>
+    <message id="current-text-size">
+      <source>Text size</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Schriftgröße</translation>
+    </message>
+    <message id="current-topic-or-phrase">
+      <source>Topic or phrase</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Thema oder Suchbegriff</translation>
+    </message>
+    <message id="current-topics">
+      <source>Topics</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Themen</translation>
+    </message>
+    <message id="current-unfollow">
+      <source>Unfollow</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Nicht mehr folgen</translation>
+    </message>
+    <message id="current-unfollow-publication">
+      <source>Unfollow publication</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Quelle nicht mehr folgen</translation>
+    </message>
+    <message id="current-united-kingdom">
+      <source>United Kingdom</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Vereinigtes Königreich</translation>
+    </message>
+    <message id="current-use-gdelt-to-find-additional-news-general-queries-only-reading-history-stays-local">
+      <source>Use GDELT to find additional news. General queries only; reading history stays local.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Mit GDELT weitere Nachrichten finden. Nur allgemeine Anfragen; der Leseverlauf bleibt lokal.</translation>
+    </message>
+    <message id="current-wales">
+      <source>Wales</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Wales</translation>
+    </message>
+    <message id="current-why-this-story">
+      <source>Why this story?</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Warum dieser Artikel?</translation>
+    </message>
+    <message id="current-wider-news-discovery">
+      <source>Wider news discovery</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Weitere Nachrichten entdecken</translation>
+    </message>
+    <message id="current-world">
+      <source>World</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Welt</translation>
+    </message>
+    <message id="current-yorkshire">
+      <source>Yorkshire</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Yorkshire</translation>
+    </message>
+    <message id="current-your-learned-interests-are-stored-on-this-device">
+      <source>Your learned interests are stored on this device.</source>
+      <extracomment>Current native news interface.</extracomment>
+      <translation>Deine gelernten Interessen werden auf diesem Gerät gespeichert.</translation>
+    </message>
+  </context>
+</TS>
