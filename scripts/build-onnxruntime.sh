@@ -6,8 +6,14 @@ src="$root/third_party/onnxruntime"
 build="$root/.build/neural/onnxruntime"
 prefix="$root/.build/neural/stage/onnxruntime"
 test "$(gcc -dumpmachine | cut -d- -f1)" = aarch64 || { echo "Run inside AArch64 Sailfish SDK" >&2; exit 1; }
-test "$(git -C "$src" rev-parse HEAD)" = 33ca9628233dc8f002435e868d4c2e9f82766ca1
-test -z "$(git -C "$src" status --porcelain --untracked-files=normal)"
+# The SDK does not necessarily contain Git; the host wrapper checks the source.
+if command -v git >/dev/null 2>&1; then
+    test "$(git -C "$src" rev-parse HEAD)" = 33ca9628233dc8f002435e868d4c2e9f82766ca1
+    test -z "$(git -C "$src" status --porcelain --untracked-files=normal)"
+else
+    test "${CURRENT_VERIFIED_REVISION:-}" = 33ca9628233dc8f002435e868d4c2e9f82766ca1 || { echo "Run bash scripts/build-neural-host.sh onnxruntime on the host first" >&2; exit 1; }
+fi
+test -f "$src/cmake/CMakeLists.txt"
 # Direct CMake build avoids build.sh's implicit submodule updates.
 # Upstream FetchContent may download additional dependencies using its manifest.
 cmake -S "$src/cmake" -B "$build" -G Ninja \
