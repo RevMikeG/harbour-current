@@ -26,6 +26,8 @@
 #include <QTextDocument>
 #include <QTextDocumentFragment>
 #include <QTextCodec>
+#include <QElapsedTimer>
+#include <QDebug>
 // Render feed markup to inert plain text, never load embedded resources.
 static QString feedText(QString html){
  html=html.left(256*1024);
@@ -120,6 +122,7 @@ void NewsEngine::setAutoLoadArticles(bool enabled){QSettings().setValue("reader/
 void NewsEngine::setReadingSize(int size){QSettings().setValue("reader/fontSize",qBound(0,size,2));emit readingPreferencesChanged();}
 void NewsEngine::setHideRead(bool enabled){QSettings().setValue("reader/hideRead",enabled);emit changed();}
 QVariantList NewsEngine::articles() const {
+ QElapsedTimer elapsed;elapsed.start();
  QVariantList result; QHash<QString,double> weights; const auto now=(QDateTime::currentMSecsSinceEpoch()/1000); QSqlQuery q("SELECT interests.word,weight,updated FROM interests LEFT JOIN interest_times USING(word)");
  while(q.next()) weights.insert(q.value(0).toString(),Ranking::decay(q.value(1).toDouble(),q.value(2).isNull()?0.0:(now-q.value(2).toLongLong())/86400.0));
  QSqlQuery a(mode=="saved"?"SELECT articles.url,title,source,published,saved,opened.opened,article_content.summary FROM articles LEFT JOIN opened ON articles.url=opened.url LEFT JOIN article_content ON articles.url=article_content.url WHERE saved=1 ORDER BY published DESC":"SELECT articles.url,title,source,published,saved,opened.opened,article_content.summary FROM articles LEFT JOIN opened ON articles.url=opened.url LEFT JOIN article_content ON articles.url=article_content.url ORDER BY published DESC");
@@ -130,10 +133,11 @@ QVariantList NewsEngine::articles() const {
  const auto history=mode=="personal"&&semanticReady?semanticHistory():std::vector<Semantic::Example>{};
 #endif
  const bool excludeRead=hideRead()&&mode!="saved";
+ const auto editionLanguage=language();const bool discovery=discoveryEnabled();
  while(a.next()){
   if(excludeRead&&!a.value(5).isNull()&&!a.value(4).toBool())continue;
   if(mode=="saved"&&!a.value(4).toBool())continue;
-  if(mode!="saved"&&!allowed.contains(a.value(2).toString())&&!discoverySource(a.value(2).toString(),language(),discoveryEnabled()))continue;
+  if(mode!="saved"&&!allowed.contains(a.value(2).toString())&&!discoverySource(a.value(2).toString(),editionLanguage,discovery))continue;
   if(mode=="local"&&!local.contains(a.value(2).toString()))continue;
   if(mode=="following"){
    bool matches=followed.contains(publisherOf(a.value(2).toString()));
@@ -191,6 +195,7 @@ QVariantList NewsEngine::articles() const {
   auto row=candidates.takeAt(chosen).toMap();row.insert("discovery",discovery);
   auto publisher=publisherOf(row.value("source").toString());if(publisher==previous)++run;else{previous=publisher;run=1;}diversified.append(row);
  }
+ if(elapsed.elapsed()>100)qInfo()<<"Current: article model rebuild ms"<<elapsed.elapsed()<<"rows"<<diversified.size();
  return diversified;
 }
 QVariantList NewsEngine::interests() const {
@@ -324,7 +329,9 @@ void NewsEngine::refresh(){
  QTimer::singleShot(30000,reply,[reply](){if(reply->isRunning())reply->abort();});
  connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>4*1024*1024)reply->abort();});
  connect(reply,&QNetworkReply::finished,this,[this,reply,feed](){
- if(reply->error()==QNetworkReply::NoError){
+ QElapsedTimer elapsed;elapsed.start();
+ if(reply->error()==QNetworkReply::NoError&&db.transaction()){
+ bool writesOk=true;
  QXmlStreamReader xml(reply->readAll());
  QString title,url,date,summary,body,author,image;bool item=false;
  while(!xml.atEnd()){
@@ -346,19 +353,22 @@ void NewsEngine::refresh(){
  item=false;QUrl link(url.trimmed());
  if(!title.trimmed().isEmpty()&&link.isValid()&&!link.host().isEmpty()&&(link.scheme()=="https"||link.scheme()=="http")){
  auto time=QDateTime::fromString(date,Qt::RFC2822Date);if(!time.isValid())time=QDateTime::fromString(date,Qt::ISODate);
- QSqlQuery q;q.prepare("INSERT OR IGNORE INTO articles(url,title,source,published) VALUES(?,?,?,?)");q.addBindValue(link.toString());q.addBindValue(title.trimmed());q.addBindValue(feed.name);q.addBindValue(time.isValid()?(time.toMSecsSinceEpoch()/1000):(QDateTime::currentMSecsSinceEpoch()/1000));q.exec();
+ QSqlQuery q;q.prepare("INSERT OR IGNORE INTO articles(url,title,source,published) VALUES(?,?,?,?)");q.addBindValue(link.toString());q.addBindValue(title.trimmed());q.addBindValue(feed.name);q.addBindValue(time.isValid()?(time.toMSecsSinceEpoch()/1000):(QDateTime::currentMSecsSinceEpoch()/1000));if(!q.exec())writesOk=false;
  if(!image.isEmpty()){
- QSqlQuery i;i.prepare("INSERT OR REPLACE INTO article_images(url,image) VALUES(?,?)");i.addBindValue(link.toString());i.addBindValue(image);i.exec();
+ QSqlQuery i;i.prepare("INSERT OR REPLACE INTO article_images(url,image) VALUES(?,?)");i.addBindValue(link.toString());i.addBindValue(image);if(!i.exec())writesOk=false;
  }
  if(!summary.isEmpty()||!body.isEmpty()||!author.isEmpty()){
- QSqlQuery c;c.prepare("INSERT OR IGNORE INTO article_content(url,summary,body,author) VALUES(?,'','','')");c.addBindValue(link.toString());c.exec();
+ QSqlQuery c;c.prepare("INSERT OR IGNORE INTO article_content(url,summary,body,author) VALUES(?,'','','')");c.addBindValue(link.toString());if(!c.exec())writesOk=false;
  c.prepare("UPDATE article_content SET summary=CASE WHEN ?<>'' THEN ? ELSE summary END,body=CASE WHEN ?<>'' THEN ? ELSE body END,author=CASE WHEN ?<>'' THEN ? ELSE author END WHERE url=?");
- c.addBindValue(summary);c.addBindValue(summary);c.addBindValue(body);c.addBindValue(body);c.addBindValue(author);c.addBindValue(author);c.addBindValue(link.toString());c.exec();
+ c.addBindValue(summary);c.addBindValue(summary);c.addBindValue(body);c.addBindValue(body);c.addBindValue(author);c.addBindValue(author);c.addBindValue(link.toString());if(!c.exec())writesOk=false;
  }
  }
  }
  }
+
+ if(!writesOk||!db.commit()){db.rollback();message=qtTrId("current-some-feeds-could-not-be-retrieved");}
  }else message=qtTrId("current-some-feeds-could-not-be-retrieved");
+ qInfo()<<"Current: feed processing ms"<<elapsed.elapsed();
  reply->deleteLater();finishRefresh();
  });
  }
@@ -369,7 +379,8 @@ void NewsEngine::finishRefresh(){
 #ifdef CURRENT_WITH_E5
  scheduleSemantic();
 #endif
- }emit changed();
+ emit changed();
+ }
 }
 void NewsEngine::refreshDiscovery(){
  const QString lang=language();
