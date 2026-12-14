@@ -38,7 +38,7 @@ Page {
  }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTr("Refresh after changing your edition. Only active feeds are downloaded."); color: Theme.secondaryColor }
  }
- PullDownMenu { MenuItem { text: qsTr("Refresh"); onClicked: news.refresh() } }
+ PullDownMenu { visible: !news.busy; MenuItem { text: qsTr("Refresh"); onClicked: news.refresh() } }
  delegate: TextSwitch {
  width: ListView.view.width
  text: modelData.name
@@ -47,6 +47,7 @@ Page {
  automaticCheck: false
  onClicked: news.setSourceEnabled(modelData.name,!modelData.enabled)
  }
+ ViewPlaceholder { enabled: news.sources.length === 0; text: qsTr("No news sources") }
  VerticalScrollDecorator {}
  }
 }
