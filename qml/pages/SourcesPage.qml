@@ -126,9 +126,9 @@ Page {
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTrId("current-refresh-after-changing-your-edition-only-active-feeds-are-downloaded"); color: Theme.secondaryColor }
  }
  PullDownMenu {
-  visible: !news.busy
+  MenuItem { text: qsTrId("current-feed-health"); onClicked: pageStack.push(Qt.resolvedUrl("FeedHealthPage.qml")) }
   MenuItem { text: qsTrId("current-custom-manage"); onClicked: pageStack.push(Qt.resolvedUrl("CustomSourcesPage.qml"), {countries: page.countryChoices, categories: page.categoryChoices}) }
-  MenuItem { text: qsTrId("current-refresh"); enabled: !news.validatingSource; onClicked: news.refresh() }
+  MenuItem { text: qsTrId("current-refresh"); enabled: !news.busy && !news.validatingSource; onClicked: news.refresh() }
  }
  delegate: TextSwitch {
  width: ListView.view.width
