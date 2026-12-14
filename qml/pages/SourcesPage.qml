@@ -6,9 +6,41 @@ Page {
  property string filterText: ""
  property bool enabledOnly: false
  property string category: "all"
+ property string countryFilter: "all"
+ function countryName(code) {
+  switch (code) {
+   case "BE": return qsTrId("current-country-be")
+   case "CY": return qsTrId("current-country-cy")
+   case "DK": return qsTrId("current-country-dk")
+   case "EE": return qsTrId("current-country-ee")
+   case "FI": return qsTrId("current-country-fi")
+   case "FR": return qsTrId("current-country-fr")
+   case "GE": return qsTrId("current-country-ge")
+   case "DE": return qsTrId("current-country-de")
+   case "GR": return qsTrId("current-country-gr")
+   case "HR": return qsTrId("current-country-hr")
+   case "IS": return qsTrId("current-country-is")
+   case "IE": return qsTrId("current-country-ie")
+   case "IT": return qsTrId("current-country-it")
+   case "LV": return qsTrId("current-country-lv")
+   case "MT": return qsTrId("current-country-mt")
+   case "NL": return qsTrId("current-country-nl")
+   case "NO": return qsTrId("current-country-no")
+   case "PL": return qsTrId("current-country-pl")
+   case "PT": return qsTrId("current-country-pt")
+   case "RO": return qsTrId("current-country-ro")
+   case "RU": return qsTrId("current-country-ru")
+   case "ES": return qsTrId("current-country-es")
+   case "SE": return qsTrId("current-country-se")
+   case "UA": return qsTrId("current-country-ua")
+   case "GB": return qsTrId("current-country-gb")
+   case "US": return qsTrId("current-country-us")
+   default: return code
+  }
+ }
  property var filteredSources: directory.filter(function(source) {
   var query = filterText.toLowerCase().trim()
-  return (!enabledOnly || source.enabled) && (category === "all" || source.category === category) && (!query || [source.name,source.country,source.region,source.language,source.category].join(" ").toLowerCase().indexOf(query) >= 0)
+  return (countryFilter === "all" || source.country === countryFilter) && (!enabledOnly || source.enabled) && (category === "all" || source.category === category) && (!query || [source.name,source.country,countryName(source.country),source.region,source.language,source.category].join(" ").toLowerCase().indexOf(query) >= 0)
  })
  allowedOrientations: Orientation.All
  SilicaListView {
@@ -23,6 +55,39 @@ Page {
   label: placeholderText
   onTextChanged: page.filterText = text
   EnterKey.onClicked: focus = false
+ }
+ ComboBox {
+  width: parent.width
+  label: qsTrId("current-country-filter")
+  menu: ContextMenu {
+   MenuItem { text: qsTrId("current-all-countries"); onClicked: page.countryFilter = "all" }
+   MenuItem { text: page.countryName("BE"); onClicked: page.countryFilter = "BE" }
+   MenuItem { text: page.countryName("CY"); onClicked: page.countryFilter = "CY" }
+   MenuItem { text: page.countryName("DK"); onClicked: page.countryFilter = "DK" }
+   MenuItem { text: page.countryName("EE"); onClicked: page.countryFilter = "EE" }
+   MenuItem { text: page.countryName("FI"); onClicked: page.countryFilter = "FI" }
+   MenuItem { text: page.countryName("FR"); onClicked: page.countryFilter = "FR" }
+   MenuItem { text: page.countryName("GE"); onClicked: page.countryFilter = "GE" }
+   MenuItem { text: page.countryName("DE"); onClicked: page.countryFilter = "DE" }
+   MenuItem { text: page.countryName("GR"); onClicked: page.countryFilter = "GR" }
+   MenuItem { text: page.countryName("HR"); onClicked: page.countryFilter = "HR" }
+   MenuItem { text: page.countryName("IS"); onClicked: page.countryFilter = "IS" }
+   MenuItem { text: page.countryName("IE"); onClicked: page.countryFilter = "IE" }
+   MenuItem { text: page.countryName("IT"); onClicked: page.countryFilter = "IT" }
+   MenuItem { text: page.countryName("LV"); onClicked: page.countryFilter = "LV" }
+   MenuItem { text: page.countryName("MT"); onClicked: page.countryFilter = "MT" }
+   MenuItem { text: page.countryName("NL"); onClicked: page.countryFilter = "NL" }
+   MenuItem { text: page.countryName("NO"); onClicked: page.countryFilter = "NO" }
+   MenuItem { text: page.countryName("PL"); onClicked: page.countryFilter = "PL" }
+   MenuItem { text: page.countryName("PT"); onClicked: page.countryFilter = "PT" }
+   MenuItem { text: page.countryName("RO"); onClicked: page.countryFilter = "RO" }
+   MenuItem { text: page.countryName("RU"); onClicked: page.countryFilter = "RU" }
+   MenuItem { text: page.countryName("ES"); onClicked: page.countryFilter = "ES" }
+   MenuItem { text: page.countryName("SE"); onClicked: page.countryFilter = "SE" }
+   MenuItem { text: page.countryName("UA"); onClicked: page.countryFilter = "UA" }
+   MenuItem { text: page.countryName("GB"); onClicked: page.countryFilter = "GB" }
+   MenuItem { text: page.countryName("US"); onClicked: page.countryFilter = "US" }
+  }
  }
  TextSwitch {
   width: parent.width
@@ -78,7 +143,7 @@ Page {
  delegate: TextSwitch {
  width: ListView.view.width
  text: modelData.name
- description: modelData.country + " · " + modelData.region + " · " + modelData.language + " · " + (modelData.active ? qsTrId("current-active") : qsTrId("current-inactive"))
+ description: page.countryName(modelData.country) + " · " + modelData.region + " · " + modelData.language + " · " + (modelData.active ? qsTrId("current-active") : qsTrId("current-inactive"))
  checked: modelData.enabled
  automaticCheck: false
  onClicked: news.setSourceEnabled(modelData.name,!modelData.enabled)
