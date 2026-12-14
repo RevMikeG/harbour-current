@@ -10,10 +10,10 @@ Page {
  model: page.results
  header: Column {
  width: parent.width
- PageHeader { title: qsTr("Search news") }
- SearchField { id: query; width: parent.width; placeholderText: qsTr("Search cached headlines"); label: qsTr("Search news"); EnterKey.onClicked: { debounce.stop(); page.results = news.search(text); focus = false }; onTextChanged: debounce.restart() }
- Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Follow this topic"); enabled: query.text.trim().length>0; onClicked: news.followTopic(query.text) }
- Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTr("Search stays on this device."); color: Theme.secondaryColor }
+ PageHeader { title: qsTrId("current-search-news") }
+ SearchField { id: query; width: parent.width; placeholderText: qsTrId("current-search-cached-headlines"); label: qsTrId("current-search-news"); EnterKey.onClicked: { debounce.stop(); page.results = news.search(text); focus = false }; onTextChanged: debounce.restart() }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-follow-this-topic"); enabled: query.text.trim().length>0; onClicked: news.followTopic(query.text) }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTrId("current-search-stays-on-this-device"); color: Theme.secondaryColor }
  }
  delegate: ListItem {
  id: searchRow
@@ -30,7 +30,7 @@ Page {
  Label { width: parent.width; text: modelData.source + (modelData.published ? " · " + Qt.formatDateTime(new Date(Number(modelData.published)*1000), Qt.DefaultLocaleShortDate) : ""); color: searchRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall; textFormat: Text.PlainText }
  }
  }
- ViewPlaceholder { enabled: query.text.length>0 && !debounce.running && page.results.length===0; text: qsTr("No matching cached stories") }
+ ViewPlaceholder { enabled: query.text.length>0 && !debounce.running && page.results.length===0; text: qsTrId("current-no-matching-cached-stories") }
  VerticalScrollDecorator {}
  }
  Timer { id: debounce; interval: 300; onTriggered: page.results=news.search(query.text) }
