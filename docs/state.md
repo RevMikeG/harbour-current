@@ -28,3 +28,5 @@
 - 2026-12-14: RevMikeG reports all 27 reading-experience device checks passed on 0.1.0-6. Automatic loading confirmed after enabling the setting, no fix necessary. See docs/testing/alpha2-reading-experience.md. Exact package checksum/validator output and security edge-case checks remain outstanding.
 
 - 0.1.0-7: 108 English/German translation IDs, system-language selection at startup and English fallback catalogue. News edition settings independent. Catalogue compilation, SDK dependency naming and rendered translations not yet checked. Source annotations and translation coverage audit pending.
+
+- 2026-12-14: RevMikeG reports all 20 localisation and regression checks passed on 0.1.0-7. See docs/testing/alpha2-localisation.md. English/German catalogues and independent news language reported working. Inline translation annotations, independent linguistic/visual review, exact package validation evidence and security edge-case tests remain outstanding.
