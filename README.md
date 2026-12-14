@@ -33,7 +33,7 @@ else
 fi
 sfdk config target=SailfishOS-5.1.0.11-aarch64
 sfdk build
-RPM=RPMS/harbour-current-0.1.7-1.aarch64.rpm
+RPM=RPMS/harbour-current-0.1.7-2.aarch64.rpm
 test -s "$RPM"
 sfdk check -s harbour "$RPM"
 sfdk check -s rpmlint "$RPM"
