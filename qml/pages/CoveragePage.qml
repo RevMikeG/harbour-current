@@ -19,7 +19,8 @@ Page {
  x: Theme.horizontalPageMargin
  width: parent.width-2*x
  Label { width: parent.width; text: modelData.title; color: coverageRow.highlighted ? Theme.highlightColor : Theme.primaryColor; textFormat: Text.PlainText; wrapMode: Text.Wrap }
- Label { width: parent.width; text: modelData.source; textFormat: Text.PlainText; color: coverageRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
+ Label { width: parent.width; visible: !!modelData.summary; text: modelData.summary || ""; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight; font.pixelSize: Theme.fontSizeSmall; color: coverageRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor }
+ Label { width: parent.width; text: modelData.source + (modelData.published ? " · " + Qt.formatDateTime(new Date(Number(modelData.published)*1000), Qt.DefaultLocaleShortDate) : ""); textFormat: Text.PlainText; color: coverageRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
  }
  }
  ViewPlaceholder { enabled: reports.length === 0; text: qsTr("No other reports") }
