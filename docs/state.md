@@ -34,3 +34,5 @@
 - 0.1.0-8 work in progress: conservative same-host HTTPS feed redirects, inline translation annotations, translation and redirect fixtures, bounded image decoding and cache eviction helpers, opt-in publisher Open Graph discovery and image fixtures. Tests not executed; SDK, visual audit, fresh-install instructions and beta regression remain pending.
 
 - 0.1.0-8 candidate source review: corrected automatic semicolon insertion after return in relative time function; improved metadata wrapping, followed-item spacing, and cover bindings. README now documents fresh build and host fixtures. RPM release incremented to 8. No independent build, runtime profile, visual review or fixture execution yet. Public release not authorised.
+
+- 0.1.0-8 rejected: user reports feed retrieval and page-loading failures. Runtime screenshot confirms duplicate textFormat assignment in ArticlePage.qml:65:228. Feed failure cause unconfirmed. Recovery 0.1.0-9 restores 0.1.0-7 runtime sources and build configuration; experimental test fixtures retained outside build. SDK and device recovery pending. Do not publish 0.1.0-8.
