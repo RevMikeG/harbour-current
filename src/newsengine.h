@@ -42,6 +42,13 @@ public:
  Q_INVOKABLE void followSource(const QString &source,bool enabled);
  Q_INVOKABLE QVariantList search(const QString &query) const;
  QVariantList sources() const;
+ Q_INVOKABLE void addCustomSource(const QString &url,const QString &name,const QString &country,const QString &category,const QString &language);
+ Q_INVOKABLE void removeCustomSource(const QString &name);
+ Q_INVOKABLE void updateCustomSource(const QString &name,const QString &country,const QString &category,const QString &language);
+ Q_PROPERTY(bool validatingSource READ validatingSource NOTIFY customValidationChanged)
+ bool validatingSource() const {return customValidating;}
+ Q_PROPERTY(QString customSourceStatus READ customSourceStatus NOTIFY customValidationChanged)
+ QString customSourceStatus() const {return customStatus;}
  QString region() const;
  QString language() const;
  Q_INVOKABLE void setRegion(const QString &value);
@@ -72,6 +79,7 @@ public:
  Q_INVOKABLE void resetLearning();
 signals:
  void changed();
+ void customValidationChanged();
  void refreshStateChanged();
  void readingPreferencesChanged();
  void imagePreferenceChanged();
@@ -79,6 +87,10 @@ signals:
  void imageRequestFinished();
  void articleFetchFinished(const QString &url,bool ok);
 private:
+ QList<NewsSource> allSources() const;
+ bool customValidating=false;
+ QString customStatus;
+ QNetworkAccessManager customNetwork;
  mutable bool articleCacheValid=false;
  mutable QVariantList articleCache;
  QVariantList buildArticles() const;
