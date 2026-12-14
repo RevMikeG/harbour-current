@@ -15,6 +15,7 @@
 #include <QStandardPaths>
 #include <QDir>
 #include <QNetworkReply>
+#include <QHostAddress>
 #include <QNetworkRequest>
 #include <QXmlStreamReader>
 #include <QDateTime>
@@ -69,6 +70,96 @@ NewsEngine::NewsEngine(QObject *p):QObject(p) {
  startSemantic(path);
 #endif
 }
+
+QList<NewsSource> NewsEngine::allSources() const {
+ auto list=newsSources();
+ for(const auto &entry:QSettings().value("customFeeds").toList()){
+  const auto m=entry.toMap();
+  list.append(NewsSource(m.value("name").toString(),m.value("url").toString(),m.value("region").toString(),m.value("language").toString(),m.value("country").toString(),m.value("category").toString(),true));
+ }
+ return list;
+}
+static bool customMetadata(const QString &country,const QString &category,const QString &language){
+ const QStringList categories={"general","technology","sport","business","science","culture"};
+ return QRegularExpression("^[A-Z]{2}$").match(country).hasMatch() && categories.contains(category) && QRegularExpression("^[a-z]{2,3}$").match(language).hasMatch();
+}
+static bool customEndpoint(const QUrl &url){
+ if(!SafeNetwork::httpsEndpoint(url)||url.hasFragment()||!url.host().contains('.')||url.host().endsWith(".local",Qt::CaseInsensitive)||url.host().endsWith(".localhost",Qt::CaseInsensitive))return false;
+ QHostAddress address;
+ return !address.setAddress(url.host());
+}
+void NewsEngine::addCustomSource(const QString &raw,const QString &label,const QString &country,const QString &category,const QString &language){
+ if(busy()||customValidating)return;
+ const QUrl url(raw.trimmed(),QUrl::StrictMode);
+ auto entries=QSettings().value("customFeeds").toList();
+ if(!customEndpoint(url)||!customMetadata(country,category,language)||entries.size()>=200||raw.size()>2048){
+  customStatus=qtTrId("current-custom-invalid");emit customValidationChanged();return;
+ }
+ for(const auto &s:allSources())if(QUrl(s.url)==url){
+  customStatus=qtTrId("current-custom-duplicate");emit customValidationChanged();return;
+ }
+ customValidating=true;customStatus=qtTrId("current-custom-validating");emit customValidationChanged();
+ QNetworkRequest req(url);
+ req.setRawHeader("User-Agent","Current (Sailfish news reader)");
+ req.setAttribute(QNetworkRequest::CookieLoadControlAttribute,QNetworkRequest::Manual);
+ req.setAttribute(QNetworkRequest::CookieSaveControlAttribute,QNetworkRequest::Manual);
+ auto reply=customNetwork.get(req);
+ QTimer::singleShot(30000,reply,[reply](){if(reply->isRunning())reply->abort();});
+ connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 n,qint64){if(n>4*1024*1024)reply->abort();});
+ connect(reply,&QNetworkReply::finished,this,[this,reply,url,label,country,category,language](){
+  const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+  QString title;bool root=false,valid=false;int depth=0;
+  if(reply->error()==QNetworkReply::NoError&&status>=200&&status<300){
+   const auto data=reply->readAll();
+   if(data.size()<=4*1024*1024){
+    QXmlStreamReader xml(data);
+    while(!xml.atEnd()){
+     xml.readNext();
+     if(xml.isStartElement()){
+      ++depth;
+      if(!root){root=true;valid=xml.name()=="rss"||xml.name()=="feed"||xml.name()=="RDF";if(!valid)break;}
+      if(title.isEmpty()&&depth<=3&&xml.name()=="title"){title=xml.readElementText(QXmlStreamReader::IncludeChildElements);--depth;}
+     }else if(xml.isEndElement())--depth;
+     else if(xml.isDTD()){valid=false;break;}
+    }
+    valid=valid&&!xml.hasError();
+   }
+  }
+  if(valid){
+   const QString name=(label.trimmed().isEmpty()?feedText(title):label.simplified()).left(120);
+   bool duplicate=name.isEmpty()||name.startsWith("GDELT:",Qt::CaseInsensitive);
+   for(const auto &s:allSources())if(s.name.compare(name,Qt::CaseInsensitive)==0||QUrl(s.url)==url)duplicate=true;
+   if(duplicate)customStatus=qtTrId("current-custom-duplicate");
+   else{
+    QSettings settings;auto entries=settings.value("customFeeds").toList();
+    entries.append(QVariantMap{{"name",name},{"url",url.toString()},{"region",country=="GB"?"UK":country=="DE"?"Germany":"World"},{"country",country},{"category",category},{"language",language}});
+    settings.setValue("customFeeds",entries);
+    auto enabled=settings.value("enabledOptionalSources").toStringList();enabled.append(name);settings.setValue("enabledOptionalSources",enabled);
+    customStatus=qtTrId("current-custom-added");emit changed();
+   }
+  }else customStatus=qtTrId("current-custom-failed").arg(status);
+  reply->deleteLater();customValidating=false;emit customValidationChanged();
+ });
+}
+void NewsEngine::removeCustomSource(const QString &name){
+ if(busy()||customValidating)return;
+ QSettings settings;auto entries=settings.value("customFeeds").toList();
+ for(int i=0;i<entries.size();++i)if(entries.at(i).toMap().value("name").toString()==name){
+  entries.removeAt(i);settings.setValue("customFeeds",entries);
+  auto enabled=settings.value("enabledOptionalSources").toStringList();enabled.removeAll(name);settings.setValue("enabledOptionalSources",enabled);
+  emit changed();return;
+ }
+}
+void NewsEngine::updateCustomSource(const QString &name,const QString &country,const QString &category,const QString &language){
+ if(busy()||customValidating||!customMetadata(country,category,language))return;
+ QSettings settings;auto entries=settings.value("customFeeds").toList();
+ for(int i=0;i<entries.size();++i){
+  auto m=entries.at(i).toMap();if(m.value("name").toString()!=name)continue;
+  m.insert("country",country);m.insert("category",category);m.insert("language",language);m.insert("region",country=="GB"?"UK":country=="DE"?"Germany":"World");
+  entries[i]=m;settings.setValue("customFeeds",entries);emit changed();return;
+ }
+}
+
 QString NewsEngine::region() const {return QSettings().value("edition/region",language()=="de"?"Germany":"UK").toString();}
 QString NewsEngine::language() const {return QSettings().value("edition/language","en").toString();}
 static bool sourceEnabled(const NewsSource &s,const QStringList &disabled,const QStringList &enabled){
@@ -81,7 +172,8 @@ static bool sourceActive(const NewsSource &s,const QString &region,const QString
 }
 QVariantList NewsEngine::sources() const {
  QVariantList result;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();
- for(const auto &s:newsSources())result.append(QVariantMap{{"name",s.name},{"region",s.region},{"language",s.language},{"country",s.country},{"category",s.category},{"enabled",sourceEnabled(s,disabled,enabled)},{"active",sourceActive(s,region(),language(),disabled,enabled)}});
+ QSet<QString> customNames;for(const auto &entry:QSettings().value("customFeeds").toList())customNames.insert(entry.toMap().value("name").toString());
+ for(const auto &s:allSources())result.append(QVariantMap{{"name",s.name},{"custom",customNames.contains(s.name)},{"region",s.region},{"language",s.language},{"country",s.country},{"category",s.category},{"enabled",sourceEnabled(s,disabled,enabled)},{"active",sourceActive(s,region(),language(),disabled,enabled)}});
  return result;
 }
 void NewsEngine::setRegion(const QString &v){
@@ -94,7 +186,7 @@ void NewsEngine::setLanguage(const QString &v){
  QSettings settings;settings.setValue("edition/language",v);settings.setValue("edition/region",v=="de"?"Germany":"UK");emit changed();
 }
 void NewsEngine::setSourceEnabled(const QString &name,bool enabled){
- bool known=false,optional=false;for(const auto &s:newsSources())if(s.name==name){known=true;optional=s.optional;break;}if(!known)return;
+ bool known=false,optional=false;for(const auto &s:allSources())if(s.name==name){known=true;optional=s.optional;break;}if(!known)return;
  if(optional){QSettings settings;auto list=settings.value("enabledOptionalSources").toStringList();list.removeAll(name);if(enabled)list.append(name);settings.setValue("enabledOptionalSources",list);emit changed();return;}
  QSettings settings;auto list=settings.value("disabledSources").toStringList();list.removeAll(name);if(!enabled)list.append(name);settings.setValue("disabledSources",list);emit changed();
 }
@@ -106,7 +198,7 @@ void NewsEngine::followTopic(const QString &topic){
 }
 void NewsEngine::unfollowTopic(const QString &topic){auto list=topics();list.removeAll(topic);QSettings().setValue("following/topics",list);emit changed();}
 void NewsEngine::followSource(const QString &source,bool enabled){
- bool known=false;for(const auto &s:newsSources())if(publisherOf(s.name)==source){known=true;break;}if(!known){QSqlQuery q("SELECT source FROM articles WHERE source LIKE 'GDELT:%'");while(q.next())if(publisherOf(q.value(0).toString())==source){known=true;break;}}if(!known&&enabled)return;
+ bool known=false;for(const auto &s:allSources())if(publisherOf(s.name)==source){known=true;break;}if(!known){QSqlQuery q("SELECT source FROM articles WHERE source LIKE 'GDELT:%'");while(q.next())if(publisherOf(q.value(0).toString())==source){known=true;break;}}if(!known&&enabled)return;
  auto list=followedSources();list.removeAll(source);if(enabled)list.append(source);QSettings().setValue("following/sources",list);emit changed();
 }
 bool NewsEngine::discoveryEnabled() const {return QSettings().value("discovery/enabled",false).toBool();}
@@ -115,7 +207,7 @@ static bool discoverySource(const QString &source,const QString &language,bool e
 QVariantList NewsEngine::search(const QString &query) const {
  QVariantList result;const auto term=query.simplified();if(term.isEmpty())return result;
  QSet<QString> allowed;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();
- for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled,enabled))allowed.insert(s.name);
+ for(const auto &s:allSources())if(sourceActive(s,region(),language(),disabled,enabled))allowed.insert(s.name);
  QSqlQuery q("SELECT articles.url,title,source,published,saved,article_content.summary FROM articles LEFT JOIN article_content USING(url) ORDER BY published DESC");
  while(q.next()&&result.size()<200){
  if(!allowed.contains(q.value(2).toString())&&!discoverySource(q.value(2).toString(),language(),discoveryEnabled()))continue;
@@ -140,7 +232,7 @@ QVariantList NewsEngine::buildArticles() const {
  QSqlQuery a(mode=="saved"?"SELECT articles.url,title,source,published,saved,opened.opened,article_content.summary FROM articles LEFT JOIN opened ON articles.url=opened.url LEFT JOIN article_content ON articles.url=article_content.url WHERE saved=1 ORDER BY published DESC":"SELECT articles.url,title,source,published,saved,opened.opened,article_content.summary FROM articles LEFT JOIN opened ON articles.url=opened.url LEFT JOIN article_content ON articles.url=article_content.url ORDER BY published DESC");
  const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();QSet<QString> allowed,local;
  const auto selectedRegion=region(), selectedLanguage=language();
- for(const auto &s:newsSources())if(sourceActive(s,selectedRegion,selectedLanguage,disabled,enabled)){allowed.insert(s.name);if(s.region==selectedRegion)local.insert(s.name);}
+ for(const auto &s:allSources())if(sourceActive(s,selectedRegion,selectedLanguage,disabled,enabled)){allowed.insert(s.name);if(s.region==selectedRegion)local.insert(s.name);}
  const auto followed=followedSources();const auto terms=topics();
 #ifdef CURRENT_WITH_E5
  const auto history=mode=="personal"&&semanticReady?semanticHistory():std::vector<Semantic::Example>{};
@@ -326,9 +418,9 @@ void NewsEngine::fetchArticleHop(const QString &key,const QUrl &target,int redir
 void NewsEngine::save(const QString &url){QSqlQuery q;q.prepare("UPDATE articles SET saved=1-saved WHERE url=?");q.addBindValue(url);q.exec();emit changed();}
 void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q.exec("DELETE FROM interests")||!q.exec("DELETE FROM interest_times")||!q.exec("DELETE FROM opened")||!q.exec("DELETE FROM semantic_events")){db.rollback();return;} db.commit();emit changed();}
 void NewsEngine::refresh(){
- if(busy()||!db.isOpen())return;
+ if(busy()||customValidating||!db.isOpen())return;
  imageAttempted.clear();
- QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();for(const auto &s:newsSources())if(sourceActive(s,region(),language(),disabled,enabled))feeds.append(s);
+ QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();for(const auto &s:allSources())if(sourceActive(s,region(),language(),disabled,enabled))feeds.append(s);
  const bool discover=discoveryEnabled()&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
  if(feeds.isEmpty()&&!discover){message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit refreshStateChanged();return;}
  pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit refreshStateChanged();
