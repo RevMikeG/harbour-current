@@ -63,7 +63,12 @@ Page {
    default: return code
   }
  }
- property var countryChoices: ["BE","CY","DK","EE","FI","FR","GE","DE","GR","HR","IS","IE","IT","LV","MT","NL","NO","PL","PT","RO","RU","ES","SE","UA","GB","US","AT","CH","CZ","HU","LT","SI","RS","AD","VA","AZ","TR","LU","MD","MC","AM","BY","BA","BG","XK","ME","MK","SK","AL","SM","LI"].map(function(code) { return {code: code, label: page.countryName(code)} }).sort(function(a,b) { return a.label.toLocaleLowerCase().localeCompare(b.label.toLocaleLowerCase()) })
+ function countryCodes() {
+  var codes = ["BE","CY","DK","EE","FI","FR","GE","DE","GR","HR","IS","IE","IT","LV","MT","NL","NO","PL","PT","RO","RU","ES","SE","UA","GB","US","AT","CH","CZ","HU","LT","SI","RS","AD","VA","AZ","TR","LU","MD","MC","AM","BY","BA","BG","XK","ME","MK","SK","AL","SM","LI"]
+  for(var i=0;i<directory.length;i++) if(codes.indexOf(directory[i].country)<0) codes.push(directory[i].country)
+  return codes
+ }
+ property var countryChoices: countryCodes().map(function(code) { return {code: code, label: page.countryName(code)} }).sort(function(a,b) { return a.label.toLocaleLowerCase().localeCompare(b.label.toLocaleLowerCase()) })
  property var categoryChoices: [{code:"general",label:qsTrId("current-general-news")},{code:"technology",label:qsTrId("current-technology")},{code:"sport",label:qsTrId("current-sport")},{code:"business",label:qsTrId("current-business")},{code:"science",label:qsTrId("current-science")},{code:"culture",label:qsTrId("current-culture")}].sort(function(a,b) { return a.label.toLocaleLowerCase().localeCompare(b.label.toLocaleLowerCase()) })
  property var filteredSources: directory.filter(function(source) {
   var query = filterText.toLowerCase().trim()
@@ -142,7 +147,11 @@ Page {
  }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTrId("current-refresh-after-changing-your-edition-only-active-feeds-are-downloaded"); color: Theme.secondaryColor }
  }
- PullDownMenu { visible: !news.busy; MenuItem { text: qsTrId("current-refresh"); onClicked: news.refresh() } }
+ PullDownMenu {
+  visible: !news.busy
+  MenuItem { text: qsTrId("current-custom-manage"); onClicked: pageStack.push(Qt.resolvedUrl("CustomSourcesPage.qml"), {countries: page.countryChoices, categories: page.categoryChoices}) }
+  MenuItem { text: qsTrId("current-refresh"); enabled: !news.validatingSource; onClicked: news.refresh() }
+ }
  delegate: TextSwitch {
  width: ListView.view.width
  text: modelData.name
