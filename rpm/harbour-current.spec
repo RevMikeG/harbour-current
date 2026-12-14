@@ -1,6 +1,6 @@
 Name: harbour-current
 Version: 0.1.5
-Release: 2
+Release: 3
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0
 URL: https://github.com/RevMikeG/harbour-current
@@ -35,6 +35,10 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Mon Dec 14 2026 Current contributors - 0.1.5-3
+- Add OPML text exchange, bounded preview and import
+- Validate custom subscription name and URL changes with bounded redirects
+
 * Mon Dec 14 2026 Current contributors - 0.1.5-2
 - Sort country, category and publication names
 - Add locally stored custom RSS/Atom subscriptions with HTTPS validation
