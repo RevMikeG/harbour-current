@@ -113,6 +113,12 @@ QVariantList NewsEngine::search(const QString &query) const {
  result.append(QVariantMap{{"url",q.value(0)},{"title",q.value(1)},{"source",q.value(2).toString().startsWith("GDELT:")?publisherOf(q.value(2).toString()):q.value(2).toString()},{"publisher",publisherOf(q.value(2).toString())},{"published",q.value(3)},{"saved",q.value(4)},{"summary",q.value(5).toString().simplified().left(320)}});
  }return result;
 }
+bool NewsEngine::autoLoadArticles() const {return QSettings().value("reader/autoLoad",false).toBool();}
+int NewsEngine::readingSize() const {return qBound(0,QSettings().value("reader/fontSize",1).toInt(),2);}
+bool NewsEngine::hideRead() const {return QSettings().value("reader/hideRead",false).toBool();}
+void NewsEngine::setAutoLoadArticles(bool enabled){QSettings().setValue("reader/autoLoad",enabled);emit readingPreferencesChanged();}
+void NewsEngine::setReadingSize(int size){QSettings().setValue("reader/fontSize",qBound(0,size,2));emit readingPreferencesChanged();}
+void NewsEngine::setHideRead(bool enabled){QSettings().setValue("reader/hideRead",enabled);emit changed();}
 QVariantList NewsEngine::articles() const {
  QVariantList result; QHash<QString,double> weights; const auto now=(QDateTime::currentMSecsSinceEpoch()/1000); QSqlQuery q("SELECT interests.word,weight,updated FROM interests LEFT JOIN interest_times USING(word)");
  while(q.next()) weights.insert(q.value(0).toString(),Ranking::decay(q.value(1).toDouble(),q.value(2).isNull()?0.0:(now-q.value(2).toLongLong())/86400.0));
@@ -123,7 +129,9 @@ QVariantList NewsEngine::articles() const {
 #ifdef CURRENT_WITH_E5
  const auto history=mode=="personal"&&semanticReady?semanticHistory():std::vector<Semantic::Example>{};
 #endif
+ const bool excludeRead=hideRead()&&mode!="saved";
  while(a.next()){
+  if(excludeRead&&!a.value(5).isNull()&&!a.value(4).toBool())continue;
   if(mode=="saved"&&!a.value(4).toBool())continue;
   if(mode!="saved"&&!allowed.contains(a.value(2).toString())&&!discoverySource(a.value(2).toString(),language(),discoveryEnabled()))continue;
   if(mode=="local"&&!local.contains(a.value(2).toString()))continue;
@@ -144,7 +152,7 @@ QVariantList NewsEngine::articles() const {
   if(mode=="personal"&&semanticReady){auto it=vectors.constFind(a.value(1).toString());if(it!=vectors.constEnd())semanticBoost=3.0*Semantic::relevance(it.value(),history);}
 #endif
   double age=qMax<qint64>(0,(QDateTime::currentMSecsSinceEpoch()/1000)-a.value(3).toLongLong())/3600.0;
-  result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2).toString().startsWith("GDELT:")?publisherOf(a.value(2).toString()):a.value(2).toString()},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())+semanticBoost},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())+semanticBoost},{"semanticBoost",semanticBoost},{"summary",a.value(6).toString().simplified().left(320)}});
+  result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2).toString().startsWith("GDELT:")?publisherOf(a.value(2).toString()):a.value(2).toString()},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())+semanticBoost},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())+semanticBoost},{"semanticBoost",semanticBoost},{"read",!a.value(5).isNull()},{"summary",a.value(6).toString().simplified().left(320)}});
  }
  if(mode=="personal")std::stable_sort(result.begin(),result.end(),[](const QVariant &a,const QVariant &b){return a.toMap().value("score").toDouble()>b.toMap().value("score").toDouble();});
  if(mode=="saved"||mode=="following")return result;
