@@ -47,3 +47,5 @@ DISTFILES += qml/pages/CustomSourcesPage.qml qml/pages/CustomSourcePage.qml
 HEADERS += src/safenetwork.h
 
 DISTFILES += qml/pages/OpmlPage.qml
+
+DISTFILES += qml/pages/EditionsPage.qml
