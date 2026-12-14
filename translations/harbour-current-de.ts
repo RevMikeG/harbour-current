@@ -583,5 +583,117 @@
       <source>Culture</source>
       <translation>Kultur</translation>
     </message>
+    <message id="current-country-filter">
+      <source>Country</source>
+      <translation>Land</translation>
+    </message>
+    <message id="current-all-countries">
+      <source>All countries</source>
+      <translation>Alle Länder</translation>
+    </message>
+    <message id="current-country-be">
+      <source>Belgium</source>
+      <translation>Belgien</translation>
+    </message>
+    <message id="current-country-cy">
+      <source>Cyprus</source>
+      <translation>Zypern</translation>
+    </message>
+    <message id="current-country-dk">
+      <source>Denmark</source>
+      <translation>Dänemark</translation>
+    </message>
+    <message id="current-country-ee">
+      <source>Estonia</source>
+      <translation>Estland</translation>
+    </message>
+    <message id="current-country-fi">
+      <source>Finland</source>
+      <translation>Finnland</translation>
+    </message>
+    <message id="current-country-fr">
+      <source>France</source>
+      <translation>Frankreich</translation>
+    </message>
+    <message id="current-country-ge">
+      <source>Georgia</source>
+      <translation>Georgien</translation>
+    </message>
+    <message id="current-country-de">
+      <source>Germany</source>
+      <translation>Deutschland</translation>
+    </message>
+    <message id="current-country-gr">
+      <source>Greece</source>
+      <translation>Griechenland</translation>
+    </message>
+    <message id="current-country-hr">
+      <source>Croatia</source>
+      <translation>Kroatien</translation>
+    </message>
+    <message id="current-country-is">
+      <source>Iceland</source>
+      <translation>Island</translation>
+    </message>
+    <message id="current-country-ie">
+      <source>Ireland</source>
+      <translation>Irland</translation>
+    </message>
+    <message id="current-country-it">
+      <source>Italy</source>
+      <translation>Italien</translation>
+    </message>
+    <message id="current-country-lv">
+      <source>Latvia</source>
+      <translation>Lettland</translation>
+    </message>
+    <message id="current-country-mt">
+      <source>Malta</source>
+      <translation>Malta</translation>
+    </message>
+    <message id="current-country-nl">
+      <source>Netherlands</source>
+      <translation>Niederlande</translation>
+    </message>
+    <message id="current-country-no">
+      <source>Norway</source>
+      <translation>Norwegen</translation>
+    </message>
+    <message id="current-country-pl">
+      <source>Poland</source>
+      <translation>Polen</translation>
+    </message>
+    <message id="current-country-pt">
+      <source>Portugal</source>
+      <translation>Portugal</translation>
+    </message>
+    <message id="current-country-ro">
+      <source>Romania</source>
+      <translation>Rumänien</translation>
+    </message>
+    <message id="current-country-ru">
+      <source>Russia</source>
+      <translation>Russland</translation>
+    </message>
+    <message id="current-country-es">
+      <source>Spain</source>
+      <translation>Spanien</translation>
+    </message>
+    <message id="current-country-se">
+      <source>Sweden</source>
+      <translation>Schweden</translation>
+    </message>
+    <message id="current-country-ua">
+      <source>Ukraine</source>
+      <translation>Ukraine</translation>
+    </message>
+    <message id="current-country-gb">
+      <source>United Kingdom</source>
+      <translation>Vereinigtes Königreich</translation>
+    </message>
+    <message id="current-country-us">
+      <source>United States</source>
+      <translation>Vereinigte Staaten</translation>
+    </message>
   </context>
 </TS>
