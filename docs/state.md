@@ -14,3 +14,5 @@
 - 0.1.0-4: source implements explicitly requested publisher text download, same-host HTTPS redirects (up to three), conservative article/main paragraph extraction and separate cache. No automatic download or cookie use. Build, fixture tests and device verification pending. Feed redirect handling remains unchanged.
 
 - 2026-12-14: RevMikeG reports all 14 publisher-reader device checks passed on 0.1.0-4. See docs/testing/alpha2-publisher-reader.md. Offline cache and BBC/Guardian extraction now reported working; security edge-case fixtures and exact package validation evidence remain outstanding.
+
+- 0.1.0-5: list summaries and publication dates added in source; image support pending. SDK and device checks outstanding.
