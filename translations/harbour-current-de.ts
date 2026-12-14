@@ -739,5 +739,45 @@
       <source>Turkey</source>
       <translation>Türkei</translation>
     </message>
+    <message id="current-country-lu">
+      <source>Luxembourg</source>
+      <translation>Luxemburg</translation>
+    </message>
+    <message id="current-country-md">
+      <source>Moldova</source>
+      <translation>Moldau</translation>
+    </message>
+    <message id="current-country-mc">
+      <source>Monaco</source>
+      <translation>Monaco</translation>
+    </message>
+    <message id="current-country-am">
+      <source>Armenia</source>
+      <translation>Armenien</translation>
+    </message>
+    <message id="current-country-by">
+      <source>Belarus</source>
+      <translation>Belarus</translation>
+    </message>
+    <message id="current-country-ba">
+      <source>Bosnia and Herzegovina</source>
+      <translation>Bosnien und Herzegowina</translation>
+    </message>
+    <message id="current-country-bg">
+      <source>Bulgaria</source>
+      <translation>Bulgarien</translation>
+    </message>
+    <message id="current-country-xk">
+      <source>Kosovo</source>
+      <translation>Kosovo</translation>
+    </message>
+    <message id="current-country-me">
+      <source>Montenegro</source>
+      <translation>Montenegro</translation>
+    </message>
+    <message id="current-country-mk">
+      <source>North Macedonia</source>
+      <translation>Nordmazedonien</translation>
+    </message>
   </context>
 </TS>
