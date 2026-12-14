@@ -29,3 +29,7 @@ Maintainer reports 23/23 PASS:
 - PASS: No new runtime QML errors
 
 Maintainer-reported results, not independently reproduced. Quantitative post-change rebuild timings, individual endpoint verification, full sports checklist, redirect unit-test execution and exact RPM evidence remain outstanding. Next milestone: 0.1.5 business, science, culture and custom RSS.
+
+## Follow-up device screenshot (2026-12-14)
+
+One visible article-model rebuild: 642 ms, 1455 rows. Earlier screenshot showed five consecutive rebuilds of 632, 665, 648, 678 and 675 ms (3298 ms total, 1425 rows). Observed comparison indicates about 80.5% less cumulative rebuild time, not a controlled benchmark or full-session measurement. HTTP 200 confirmed for The Register, BBC Leeds, Guardian Culture, Environment and Technology, and several other news, technology and sports sources. No failure visible in the supplied screenshot; full log and all-endpoint verification remain outstanding.
