@@ -5,6 +5,8 @@
 #include <QVariantMap>
 #include <QNetworkAccessManager>
 #include <QSqlDatabase>
+#include <QSet>
+#include <QUrl>
 #ifdef CURRENT_WITH_E5
 #include "embeddingworker.h"
 #include "semantic.h"
@@ -49,13 +51,18 @@ public:
  Q_INVOKABLE void selectMode(const QString &mode);
  Q_INVOKABLE void feedback(const QString &url,int weight);
  Q_INVOKABLE QVariantMap articleDetails(const QString &url) const;
+ Q_INVOKABLE void fetchArticle(const QString &url);
  Q_INVOKABLE void save(const QString &url);
  Q_INVOKABLE void resetLearning();
 signals:
  void changed();
+ void articleFetchFinished(const QString &url,bool ok);
 private:
  QSqlDatabase db;
  QNetworkAccessManager network;
+ QNetworkAccessManager readerNetwork;
+ QSet<QString> readerPending;
+ void fetchArticleHop(const QString &key,const QUrl &target,int redirects);
  void refreshDiscovery();
  void finishRefresh();
 #ifdef CURRENT_WITH_E5
