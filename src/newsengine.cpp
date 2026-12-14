@@ -548,8 +548,12 @@ void NewsEngine::fetchArticleHop(const QString &key,const QUrl &target,int redir
 
 void NewsEngine::save(const QString &url){QSqlQuery q;q.prepare("UPDATE articles SET saved=1-saved WHERE url=?");q.addBindValue(url);q.exec();emit changed();}
 void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q.exec("DELETE FROM interests")||!q.exec("DELETE FROM interest_times")||!q.exec("DELETE FROM opened")||!q.exec("DELETE FROM semantic_events")){db.rollback();return;} db.commit();emit changed();}
-void NewsEngine::refresh(){
+void NewsEngine::refresh(){beginRefresh(false);}
+void NewsEngine::startupRefresh(){if(!refreshStarted)beginRefresh(true);}
+void NewsEngine::beginRefresh(bool startup){
  if(busy()||customValidating||!db.isOpen())return;
+ refreshStarted=true;feedAttempts.clear();
+ qInfo()<<"Current: refresh START"<<(startup?"startup":"manual");
  imageAttempted.clear();
  QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();const auto selectedRegion=region(),selectedCountry=editionCountry();const auto langs=preferredLanguages();const bool restrict=restrictLanguages();for(const auto &s:allSources())if(sourceActive(s,selectedRegion,selectedCountry,langs,restrict,disabled,enabled))feeds.append(s);
  const bool discover=discoveryEnabled()&&(!restrictLanguages()||preferredLanguages().contains(language()))&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
@@ -574,8 +578,8 @@ void NewsEngine::fetchFeedHop(const NewsSource &feed,const QUrl &target,int hops
  request.setRawHeader("User-Agent","Current/0.1.0 (Sailfish news reader)");
  // Qt 5.6: validate each redirect explicitly before issuing another request.
  auto reply=network.get(request);
- QTimer::singleShot(30000,reply,[reply](){if(reply->isRunning())reply->abort();});
- connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>4*1024*1024)reply->abort();});
+ QTimer::singleShot(30000,reply,[reply](){if(reply->isRunning()){reply->setProperty("currentTimeout",true);reply->abort();}});
+ connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>4*1024*1024){reply->setProperty("currentOversize",true);reply->abort();}});
  connect(reply,&QNetworkReply::finished,this,[this,reply,feed,target,hops,visited](){
  QElapsedTimer elapsed;elapsed.start();
  const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
@@ -587,8 +591,33 @@ void NewsEngine::fetchFeedHop(const NewsSource &feed,const QUrl &target,int hops
  reply->deleteLater();fetchFeedHop(feed,next,hops+1,visited);return;
  }
  }
+ const auto error=reply->error();
+ const bool oversize=reply->property("currentOversize").toBool()||reply->bytesAvailable()>4*1024*1024;
+ const bool temporary=!oversize&&(status==408||status==429||status==500||status==502||status==503||status==504||
+  (status==0&&(reply->property("currentTimeout").toBool()||error==QNetworkReply::TimeoutError||error==QNetworkReply::TemporaryNetworkFailureError||error==QNetworkReply::RemoteHostClosedError||error==QNetworkReply::HostNotFoundError||error==QNetworkReply::ConnectionRefusedError||error==QNetworkReply::NetworkSessionFailedError)));
+ const int attempt=feedAttempts.value(feed.name,0);
+ if(temporary&&attempt<2){
+  qint64 delay=attempt==0?3000:10000;
+  const auto retryAfter=reply->rawHeader("Retry-After").trimmed();
+  bool numeric=false;const qint64 seconds=retryAfter.toLongLong(&numeric);
+  if(numeric&&seconds>=0)delay=qMax(delay,seconds>60?61000:seconds*1000);
+  else if(!retryAfter.isEmpty()){
+   auto date=QDateTime::fromString(QString::fromLatin1(retryAfter),Qt::RFC2822Date);
+   if(date.isValid())delay=qMax(delay,QDateTime::currentDateTimeUtc().msecsTo(date));
+  }
+  // Do not retry sooner than requested, or hold a refresh open indefinitely.
+  if(delay<=60000){
+   feedAttempts.insert(feed.name,attempt+1);
+   qInfo()<<"Current: feed RETRY"<<feed.name<<"HTTP"<<status<<"error"<<int(error)<<"attempt"<<attempt+1<<"delay ms"<<delay;
+   reply->deleteLater();--activeFeeds;
+   QTimer::singleShot(int(delay),this,[this,feed](){queuedFeeds.append(feed);pumpFeeds();});
+   pumpFeeds();return;
+  }
+ }
  QString failure;int accepted=0;
- if(reply->error()!=QNetworkReply::NoError)failure=reply->errorString();
+ if(oversize)failure=QStringLiteral("Feed exceeds size limit");
+ else if(reply->property("currentTimeout").toBool())failure=QStringLiteral("Feed request timed out");
+ else if(reply->error()!=QNetworkReply::NoError)failure=reply->errorString();
  else if(!redirect.isEmpty()||(status>=300&&status<400))failure=QStringLiteral("HTTP redirect rejected or limit reached");
  else if(status<200||status>=300)failure=QStringLiteral("Unexpected HTTP status");
  if(failure.isEmpty()&&db.transaction()){
@@ -644,7 +673,7 @@ void NewsEngine::fetchFeedHop(const NewsSource &feed,const QUrl &target,int hops
 }
 
 void NewsEngine::finishRefresh(){
- if(--pending==0){if(message==qtTrId("current-refreshing"))message=qtTrId("current-refresh-complete");QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_content WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM publisher_text WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_images WHERE url NOT IN (SELECT url FROM articles)");
+ if(--pending==0){if(message==qtTrId("current-refreshing"))message=qtTrId("current-refresh-complete");qInfo()<<"Current: refresh END"<<message;QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_content WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM publisher_text WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_images WHERE url NOT IN (SELECT url FROM articles)");
 #ifdef CURRENT_WITH_E5
  scheduleSemantic();
 #endif
@@ -666,8 +695,9 @@ void NewsEngine::refreshDiscovery(){
  connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>2*1024*1024)reply->abort();});
  connect(reply,&QNetworkReply::finished,this,[this,reply,lang](){
  QJsonParseError error;auto doc=QJsonDocument::fromJson(reply->readAll(),&error);
- if(reply->error()!=QNetworkReply::NoError||error.error!=QJsonParseError::NoError||!doc.isObject()||!doc.object().value("articles").isArray()){message=qtTrId("current-some-news-sources-could-not-be-retrieved");}
- else if(discoveryEnabled()){
+ if(reply->error()!=QNetworkReply::NoError||error.error!=QJsonParseError::NoError||!doc.isObject()||!doc.object().value("articles").isArray()){message=qtTrId("current-some-news-sources-could-not-be-retrieved");qWarning()<<"Current: discovery FAILED HTTP"<<reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()<<"network error"<<int(reply->error())<<"JSON error"<<int(error.error);}
+ else qInfo()<<"Current: discovery OK";
+ if(reply->error()==QNetworkReply::NoError&&error.error==QJsonParseError::NoError&&doc.isObject()&&doc.object().value("articles").isArray()&&discoveryEnabled()){
  const auto items=doc.object().value("articles").toArray();int count=0;
  for(const auto &value:items){if(++count>100)break;auto item=value.toObject();QUrl url(item.value("url").toString());auto title=item.value("title").toString().trimmed().left(500);
  if(!url.isValid()||url.host().isEmpty()||!url.userInfo().isEmpty()||(url.scheme()!="https"&&url.scheme()!="http")||title.isEmpty())continue;
