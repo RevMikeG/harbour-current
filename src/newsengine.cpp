@@ -265,25 +265,54 @@ QString NewsEngine::language() const {return QSettings().value("edition/language
 static bool sourceEnabled(const NewsSource &s,const QStringList &disabled,const QStringList &enabled){
  return s.optional?enabled.contains(s.name):!disabled.contains(s.name);
 }
-static bool sourceActive(const NewsSource &s,const QString &region,const QString &language,const QStringList &disabled,const QStringList &enabled){
- if(s.optional)return sourceEnabled(s,disabled,enabled);
- if(s.language!=language||disabled.contains(s.name))return false;
- return s.region=="World"||s.region==region||(language=="en"&&s.region=="UK")||(language=="de"&&s.region=="Germany");
+QString NewsEngine::editionCountry() const {
+ const auto old=region();
+ return QSettings().value("edition/country",old=="Germany"?"DE":old=="World"?"world":"GB").toString();
+}
+QStringList NewsEngine::preferredLanguages() const {
+ return QSettings().value("edition/preferredLanguages",QStringList{language()}).toStringList();
+}
+bool NewsEngine::restrictLanguages() const {return QSettings().value("edition/restrictLanguages",false).toBool();}
+void NewsEngine::setEditionCountry(const QString &value){
+ if(value!="world"){
+  bool known=false;for(const auto &s:allSources())if(s.country==value){known=true;break;}if(!known)return;
+ }
+ QSettings settings;settings.setValue("edition/country",value);
+ settings.setValue("edition/region",value=="GB"?"UK":value=="DE"?"Germany":"World");
+ emit changed();
+}
+void NewsEngine::setPreferredLanguage(const QString &value,bool enabled){
+ if(!QRegularExpression("^[a-z]{2,3}$").match(value).hasMatch())return;
+ auto list=preferredLanguages();if(enabled&&!list.contains(value))list.append(value);
+ if(!enabled&&list.size()>1)list.removeAll(value);
+ QSettings().setValue("edition/preferredLanguages",list);emit changed();
+}
+void NewsEngine::setRestrictLanguages(bool enabled){QSettings().setValue("edition/restrictLanguages",enabled);emit changed();}
+static bool localSource(const NewsSource &s,const QString &country,const QString &region){
+ if(country=="world")return s.region=="World";
+ if(s.country!=country)return false;
+ if(country=="GB"&&region!="UK")return s.region==region;
+ return true;
+}
+static bool sourceActive(const NewsSource &s,const QString &region,const QString &country,const QStringList &languages,bool restrict,const QStringList &disabled,const QStringList &enabled){
+ if(!sourceEnabled(s,disabled,enabled))return false;
+ if(s.optional)return !restrict||languages.contains(s.language);
+ return languages.contains(s.language)&&(s.region=="World"||localSource(s,country,region)||(s.country=="GB"&&s.region=="UK"));
 }
 QVariantList NewsEngine::sources() const {
  QVariantList result;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();
  QSet<QString> customNames;for(const auto &entry:QSettings().value("customFeeds").toList())customNames.insert(entry.toMap().value("name").toString());
- for(const auto &s:allSources())result.append(QVariantMap{{"name",s.name},{"custom",customNames.contains(s.name)},{"url",customNames.contains(s.name)?s.url:QString()},{"region",s.region},{"language",s.language},{"country",s.country},{"category",s.category},{"enabled",sourceEnabled(s,disabled,enabled)},{"active",sourceActive(s,region(),language(),disabled,enabled)}});
+ for(const auto &s:allSources())result.append(QVariantMap{{"name",s.name},{"custom",customNames.contains(s.name)},{"url",customNames.contains(s.name)?s.url:QString()},{"region",s.region},{"language",s.language},{"country",s.country},{"category",s.category},{"enabled",sourceEnabled(s,disabled,enabled)},{"active",sourceActive(s,region(),editionCountry(),preferredLanguages(),restrictLanguages(),disabled,enabled)}});
  return result;
 }
 void NewsEngine::setRegion(const QString &v){
  const QStringList allowed={"UK","Yorkshire","Scotland","Wales","Northern Ireland","North West","London","Germany","World"};
  if(!allowed.contains(v))return;
- QSettings().setValue("edition/region",v);emit changed();
+ QSettings settings;settings.setValue("edition/region",v);settings.setValue("edition/country",v=="Germany"?"DE":v=="World"?"world":"GB");emit changed();
 }
 void NewsEngine::setLanguage(const QString &v){
  if(v!="en"&&v!="de")return;
- QSettings settings;settings.setValue("edition/language",v);settings.setValue("edition/region",v=="de"?"Germany":"UK");emit changed();
+ QSettings().setValue("edition/language",v);emit changed();
 }
 void NewsEngine::setSourceEnabled(const QString &name,bool enabled){
  bool known=false,optional=false;for(const auto &s:allSources())if(s.name==name){known=true;optional=s.optional;break;}if(!known)return;
@@ -307,10 +336,10 @@ static bool discoverySource(const QString &source,const QString &language,bool e
 QVariantList NewsEngine::search(const QString &query) const {
  QVariantList result;const auto term=query.simplified();if(term.isEmpty())return result;
  QSet<QString> allowed;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();
- for(const auto &s:allSources())if(sourceActive(s,region(),language(),disabled,enabled))allowed.insert(s.name);
+ for(const auto &s:allSources())if(sourceActive(s,region(),editionCountry(),preferredLanguages(),restrictLanguages(),disabled,enabled))allowed.insert(s.name);
  QSqlQuery q("SELECT articles.url,title,source,published,saved,article_content.summary FROM articles LEFT JOIN article_content USING(url) ORDER BY published DESC");
  while(q.next()&&result.size()<200){
- if(!allowed.contains(q.value(2).toString())&&!discoverySource(q.value(2).toString(),language(),discoveryEnabled()))continue;
+ if(!allowed.contains(q.value(2).toString())&&!discoverySource(q.value(2).toString(),language(),discoveryEnabled()&&(!restrictLanguages()||preferredLanguages().contains(language()))))continue;
  if(!q.value(1).toString().contains(term,Qt::CaseInsensitive)&&!q.value(2).toString().contains(term,Qt::CaseInsensitive))continue;
  result.append(QVariantMap{{"url",q.value(0)},{"title",q.value(1)},{"source",q.value(2).toString().startsWith("GDELT:")?publisherOf(q.value(2).toString()):q.value(2).toString()},{"publisher",publisherOf(q.value(2).toString())},{"published",q.value(3)},{"saved",q.value(4)},{"summary",q.value(5).toString().simplified().left(320)}});
  }return result;
@@ -331,14 +360,14 @@ QVariantList NewsEngine::buildArticles() const {
  while(q.next()) weights.insert(q.value(0).toString(),Ranking::decay(q.value(1).toDouble(),q.value(2).isNull()?0.0:(now-q.value(2).toLongLong())/86400.0));
  QSqlQuery a(mode=="saved"?"SELECT articles.url,title,source,published,saved,opened.opened,article_content.summary FROM articles LEFT JOIN opened ON articles.url=opened.url LEFT JOIN article_content ON articles.url=article_content.url WHERE saved=1 ORDER BY published DESC":"SELECT articles.url,title,source,published,saved,opened.opened,article_content.summary FROM articles LEFT JOIN opened ON articles.url=opened.url LEFT JOIN article_content ON articles.url=article_content.url ORDER BY published DESC");
  const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();QSet<QString> allowed,local;
- const auto selectedRegion=region(), selectedLanguage=language();
- for(const auto &s:allSources())if(sourceActive(s,selectedRegion,selectedLanguage,disabled,enabled)){allowed.insert(s.name);if(s.region==selectedRegion)local.insert(s.name);}
+ const auto selectedRegion=region(), selectedCountry=editionCountry();const auto selectedLanguages=preferredLanguages();const bool restrict=restrictLanguages();
+ for(const auto &s:allSources())if(sourceActive(s,selectedRegion,selectedCountry,selectedLanguages,restrict,disabled,enabled)){allowed.insert(s.name);if(localSource(s,selectedCountry,selectedRegion))local.insert(s.name);}
  const auto followed=followedSources();const auto terms=topics();
 #ifdef CURRENT_WITH_E5
  const auto history=mode=="personal"&&semanticReady?semanticHistory():std::vector<Semantic::Example>{};
 #endif
  const bool excludeRead=hideRead()&&mode!="saved";
- const auto editionLanguage=language();const bool discovery=discoveryEnabled();
+ const auto editionLanguage=language();const bool discovery=discoveryEnabled()&&(!restrict||selectedLanguages.contains(editionLanguage));
  while(a.next()){
   if(excludeRead&&!a.value(5).isNull()&&!a.value(4).toBool())continue;
   if(mode=="saved"&&!a.value(4).toBool())continue;
@@ -520,8 +549,8 @@ void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q
 void NewsEngine::refresh(){
  if(busy()||customValidating||!db.isOpen())return;
  imageAttempted.clear();
- QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();for(const auto &s:allSources())if(sourceActive(s,region(),language(),disabled,enabled))feeds.append(s);
- const bool discover=discoveryEnabled()&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
+ QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();for(const auto &s:allSources())if(sourceActive(s,region(),editionCountry(),preferredLanguages(),restrictLanguages(),disabled,enabled))feeds.append(s);
+ const bool discover=discoveryEnabled()&&(!restrictLanguages()||preferredLanguages().contains(language()))&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
  if(feeds.isEmpty()&&!discover){message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit refreshStateChanged();return;}
  pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit refreshStateChanged();
  if(discover)refreshDiscovery();
