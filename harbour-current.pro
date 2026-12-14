@@ -3,7 +3,7 @@ TARGET = harbour-current
 QT += quick network sql
 CONFIG += sailfishapp c++11
 SOURCES += src/main.cpp src/newsengine.cpp src/articleimages.cpp
-HEADERS += src/imagesafety.h src/safenetwork.h src/newsengine.h src/ranking.h src/sources.h src/stories.h
+HEADERS += src/newsengine.h src/ranking.h src/sources.h src/stories.h
 DISTFILES += qml/harbour-current.qml qml/pages/NewsPage.qml qml/cover/CoverPage.qml qml/pages/CoveragePage.qml qml/pages/InterestsPage.qml qml/pages/ExplanationPage.qml qml/pages/SourcesPage.qml qml/pages/SearchPage.qml qml/pages/FollowingPage.qml harbour-current.desktop rpm/harbour-current.spec
 
 # Explicit install targets for RPM packaging
@@ -42,5 +42,3 @@ DISTFILES += qml/pages/ArticlePage.qml
 
 # ID-based catalogues compiled by the RPM build using lrelease -idbased.
 DISTFILES += translations/harbour-current-en.ts translations/harbour-current-de.ts
-
-DISTFILES += scripts/check-translations.py tests/safenetwork_test.cpp tests/imagesafety_test.cpp
