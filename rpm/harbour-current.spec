@@ -31,7 +31,7 @@ Native news application with local keyword-based recommendations.
 
 %changelog
 * Mon Dec 14 2026 Current contributors - 0.1.0-5
-- Display cached summaries and publication dates in news lists
+- Display cached summaries, dates and optional feed photographs
 
 * Mon Dec 14 2026 Current contributors - 0.1.0-4
 - Add optional publisher text retrieval and offline cache
