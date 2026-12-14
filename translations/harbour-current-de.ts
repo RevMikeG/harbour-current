@@ -1035,5 +1035,21 @@
       <source>Finnish</source>
       <translation>Finnisch</translation>
     </message>
+    <message id="current-politics">
+      <source>Politics</source>
+      <translation>Politik</translation>
+    </message>
+    <message id="current-education">
+      <source>Education</source>
+      <translation>Bildung</translation>
+    </message>
+    <message id="current-academia">
+      <source>Academia</source>
+      <translation>Hochschulen und Forschung</translation>
+    </message>
+    <message id="current-church">
+      <source>Church</source>
+      <translation>Kirche</translation>
+    </message>
   </context>
 </TS>
