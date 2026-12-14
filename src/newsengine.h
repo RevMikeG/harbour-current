@@ -65,6 +65,7 @@ public:
  bool imagesEnabled() const;
  Q_INVOKABLE void setImagesEnabled(bool enabled);
  Q_INVOKABLE QUrl cachedImage(const QString &article) const;
+ Q_INVOKABLE void clearImageCache();
  Q_INVOKABLE void requestImage(const QString &article);
  Q_INVOKABLE void save(const QString &url);
  Q_INVOKABLE void resetLearning();
