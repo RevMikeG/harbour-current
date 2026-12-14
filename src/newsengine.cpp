@@ -18,6 +18,7 @@
 #include <QHostAddress>
 #include <QNetworkRequest>
 #include <QXmlStreamReader>
+#include <QXmlStreamWriter>
 #include <QDateTime>
 #include <QRegularExpression>
 #include <QSet>
@@ -89,16 +90,27 @@ static bool customEndpoint(const QUrl &url){
  return !address.setAddress(url.host());
 }
 void NewsEngine::addCustomSource(const QString &raw,const QString &label,const QString &country,const QString &category,const QString &language){
+ validateCustomSource(QString(),raw,label,country,category,language);
+}
+void NewsEngine::editCustomSource(const QString &oldName,const QString &raw,const QString &label,const QString &country,const QString &category,const QString &language){
+ validateCustomSource(oldName,raw,label,country,category,language);
+}
+void NewsEngine::validateCustomSource(const QString &oldName,const QString &raw,const QString &label,const QString &country,const QString &category,const QString &language){
  if(busy()||customValidating)return;
  const QUrl url(raw.trimmed(),QUrl::StrictMode);
  auto entries=QSettings().value("customFeeds").toList();
- if(!customEndpoint(url)||!customMetadata(country,category,language)||entries.size()>=200||raw.size()>2048){
+ bool existing=false;for(const auto &entry:entries)if(entry.toMap().value("name").toString()==oldName)existing=true;
+ if(!customEndpoint(url)||!customMetadata(country,category,language)||(oldName.isEmpty()?entries.size()>=200:!existing)||raw.size()>2048){
   customStatus=qtTrId("current-custom-invalid");emit customValidationChanged();return;
  }
- for(const auto &s:allSources())if(QUrl(s.url)==url){
+ for(const auto &s:allSources())if(s.name!=oldName&&QUrl(s.url)==url){
   customStatus=qtTrId("current-custom-duplicate");emit customValidationChanged();return;
  }
  customValidating=true;customStatus=qtTrId("current-custom-validating");emit customValidationChanged();
+ validateCustomHop(oldName,url,url,label,country,category,language,0,QSet<QUrl>());
+}
+void NewsEngine::validateCustomHop(const QString &oldName,const QUrl &origin,const QUrl &url,const QString &label,const QString &country,const QString &category,const QString &language,int hops,QSet<QUrl> visited){
+ visited.insert(url);
  QNetworkRequest req(url);
  req.setRawHeader("User-Agent","Current (Sailfish news reader)");
  req.setAttribute(QNetworkRequest::CookieLoadControlAttribute,QNetworkRequest::Manual);
@@ -106,8 +118,12 @@ void NewsEngine::addCustomSource(const QString &raw,const QString &label,const Q
  auto reply=customNetwork.get(req);
  QTimer::singleShot(30000,reply,[reply](){if(reply->isRunning())reply->abort();});
  connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 n,qint64){if(n>4*1024*1024)reply->abort();});
- connect(reply,&QNetworkReply::finished,this,[this,reply,url,label,country,category,language](){
+ connect(reply,&QNetworkReply::finished,this,[this,reply,oldName,origin,url,label,country,category,language,hops,visited](){
   const int status=reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+  if(reply->error()==QNetworkReply::NoError&&(status==301||status==302||status==303||status==307||status==308)){
+   const auto next=SafeNetwork::feedRedirect(origin,url,reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl(),hops,visited);
+   if(customEndpoint(next)){reply->deleteLater();validateCustomHop(oldName,origin,next,label,country,category,language,hops+1,visited);return;}
+  }
   QString title;bool root=false,valid=false;int depth=0;
   if(reply->error()==QNetworkReply::NoError&&status>=200&&status<300){
    const auto data=reply->readAll();
@@ -128,14 +144,31 @@ void NewsEngine::addCustomSource(const QString &raw,const QString &label,const Q
   if(valid){
    const QString name=(label.trimmed().isEmpty()?feedText(title):label.simplified()).left(120);
    bool duplicate=name.isEmpty()||name.startsWith("GDELT:",Qt::CaseInsensitive);
-   for(const auto &s:allSources())if(s.name.compare(name,Qt::CaseInsensitive)==0||QUrl(s.url)==url)duplicate=true;
+   for(const auto &s:allSources())if(s.name!=oldName&&(s.name.compare(name,Qt::CaseInsensitive)==0||QUrl(s.url)==url))duplicate=true;
    if(duplicate)customStatus=qtTrId("current-custom-duplicate");
    else{
     QSettings settings;auto entries=settings.value("customFeeds").toList();
-    entries.append(QVariantMap{{"name",name},{"url",url.toString()},{"region",country=="GB"?"UK":country=="DE"?"Germany":"World"},{"country",country},{"category",category},{"language",language}});
-    settings.setValue("customFeeds",entries);
-    auto enabled=settings.value("enabledOptionalSources").toStringList();enabled.append(name);settings.setValue("enabledOptionalSources",enabled);
-    customStatus=qtTrId("current-custom-added");emit changed();
+    const QVariantMap record{{"name",name},{"url",url.toString()},{"region",country=="GB"?"UK":country=="DE"?"Germany":"World"},{"country",country},{"category",category},{"language",language}};
+    bool ok=true;
+    if(!oldName.isEmpty()&&name!=oldName){
+     if(!db.transaction())ok=false;
+     else{
+      QSqlQuery q;q.prepare("UPDATE articles SET source=? WHERE source=?");q.addBindValue(name);q.addBindValue(oldName);
+      if(!q.exec()||!db.commit()){db.rollback();ok=false;}
+     }
+    }
+    if(ok){
+     if(oldName.isEmpty())entries.append(record);
+     else for(int i=0;i<entries.size();++i)if(entries.at(i).toMap().value("name").toString()==oldName){entries[i]=record;break;}
+     settings.setValue("customFeeds",entries);
+     auto enabled=settings.value("enabledOptionalSources").toStringList();
+     if(oldName.isEmpty()||enabled.contains(oldName)){enabled.removeAll(oldName);if(!enabled.contains(name))enabled.append(name);}
+     settings.setValue("enabledOptionalSources",enabled);
+     if(!oldName.isEmpty()&&oldName!=name){
+      auto followed=followedSources();if(followed.removeAll(oldName)>0){if(!followed.contains(name))followed.append(name);settings.setValue("following/sources",followed);}
+     }
+     customStatus=qtTrId(oldName.isEmpty()?"current-custom-added":"current-custom-updated");emit changed();
+    }else customStatus=qtTrId("current-custom-invalid");
    }
   }else customStatus=qtTrId("current-custom-failed").arg(status);
   reply->deleteLater();customValidating=false;emit customValidationChanged();
@@ -173,7 +206,7 @@ static bool sourceActive(const NewsSource &s,const QString &region,const QString
 QVariantList NewsEngine::sources() const {
  QVariantList result;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();
  QSet<QString> customNames;for(const auto &entry:QSettings().value("customFeeds").toList())customNames.insert(entry.toMap().value("name").toString());
- for(const auto &s:allSources())result.append(QVariantMap{{"name",s.name},{"custom",customNames.contains(s.name)},{"region",s.region},{"language",s.language},{"country",s.country},{"category",s.category},{"enabled",sourceEnabled(s,disabled,enabled)},{"active",sourceActive(s,region(),language(),disabled,enabled)}});
+ for(const auto &s:allSources())result.append(QVariantMap{{"name",s.name},{"custom",customNames.contains(s.name)},{"url",customNames.contains(s.name)?s.url:QString()},{"region",s.region},{"language",s.language},{"country",s.country},{"category",s.category},{"enabled",sourceEnabled(s,disabled,enabled)},{"active",sourceActive(s,region(),language(),disabled,enabled)}});
  return result;
 }
 void NewsEngine::setRegion(const QString &v){
