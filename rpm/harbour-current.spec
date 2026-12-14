@@ -1,5 +1,5 @@
 Name: harbour-current
-Version: 0.1.3
+Version: 0.1.4
 Release: 1
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0
@@ -35,6 +35,9 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Mon Dec 14 2026 Current contributors - 0.1.4-1
+- Add 64 optional sports feeds
+
 * Mon Dec 14 2026 Current contributors - 0.1.3-1
 - Add 71 optional technology feeds including Jolla and Sailfish OS
 
