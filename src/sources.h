@@ -29,7 +29,32 @@ inline QList<NewsSource> newsSources() {
  {"Guardian Culture","https://www.theguardian.com/culture/rss","World","en","GB","culture"},
  {"Tagesschau","https://www.tagesschau.de/xml/rss2/","Germany","de","DE","general"},
  {"Deutsche Welle","https://rss.dw.com/rdf/rss-de-all","Germany","de","DE","general"},
- {"Heise","https://www.heise.de/rss/heise-atom.xml","Germany","de","DE","technology"}
+ {"Heise","https://www.heise.de/rss/heise-atom.xml","Germany","de","DE","technology"},
+ // European expansion: optional, independent of primary edition language.
+ {"Le Monde","https://www.lemonde.fr/rss/une.xml","France","fr","FR","general",true},
+ {"France 24","https://www.france24.com/fr/rss","France","fr","FR","general",true},
+ {"RFI","https://www.rfi.fr/fr/rss","France","fr","FR","general",true},
+ {"France 24 English","https://www.france24.com/en/rss","France","en","FR","general",true},
+ {"Der Spiegel","https://www.spiegel.de/schlagzeilen/index.rss","Germany","de","DE","general",true},
+ {"Die Zeit","https://newsfeed.zeit.de/index","Germany","de","DE","general",true},
+ {"El País Internacional","https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada","Spain","es","ES","general",true},
+ {"El Mundo","https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml","Spain","es","ES","general",true},
+ {"ANSA","https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml","Italy","it","IT","general",true},
+ {"Internazionale","https://www.internazionale.it/sitemaps/rss.xml","Italy","it","IT","general",true},
+ {"RAI News","https://www.rainews.it/rss/tutti","Italy","it","IT","general",true},
+ {"NOS","https://feeds.nos.nl/nosnieuwsalgemeen","Netherlands","nl","NL","general",true},
+ {"NU.nl","https://www.nu.nl/rss/Algemeen","Netherlands","nl","NL","general",true},
+ {"TVN24","https://tvn24.pl/najnowsze.xml","Poland","pl","PL","general",true},
+ {"Gazeta.pl","https://wiadomosci.gazeta.pl/pub/rss/wiadomosci.xml","Poland","pl","PL","general",true},
+ {"ERT News","https://www.ertnews.gr/feed/","Greece","el","GR","general",true},
+ {"in.gr","https://www.in.gr/feed/","Greece","el","GR","general",true},
+ {"SVT Nyheter","https://www.svt.se/nyheter/rss.xml","Sweden","sv","SE","general",true},
+ {"8 Sidor","https://8sidor.se/feed/","Sweden","sv","SE","general",true},
+ {"RÚV English","https://www.ruv.is/rss/english","Iceland","en","IS","general",true},
+ {"HotNews","https://hotnews.ro/feed/","Romania","ro","RO","general",true},
+ {"Jutarnji list","https://www.jutarnji.hr/feed","Croatia","hr","HR","general",true},
+ {"Politico Europe","https://www.politico.eu/feed/","Belgium","en","BE","general",true},
+ {"Le Monde English International","https://www.lemonde.fr/en/international/rss_full.xml","France","en","FR","general",true}
  };
  return catalog;
 }
