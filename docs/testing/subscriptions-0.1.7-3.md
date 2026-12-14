@@ -38,3 +38,7 @@ Maintainer supplied 31 PASS, 1 NOT CONFIRMED, 0 FAIL:
 - PASS: No new runtime QML errors
 
 Maintainer-reported device results, not independently reproduced. German translations of new pages require confirmation. Exact RPM checksum, Harbour validator output, complete endpoint audit, publisher rights and networking security review remain outstanding. Next milestone: 0.1.7-4 feed health indicators and diagnostics, preserving individual subscription reading and targeted refresh. No public release authorised.
+
+## Follow-up confirmation
+
+2026-12-14: maintainer explicitly confirms all 0.1.7-3 checks, including previously unconfirmed German translations. Final result: 32/32 PASS, 0 FAIL, 0 NOT CONFIRMED. Original report above retained for provenance.
