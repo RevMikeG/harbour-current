@@ -22,6 +22,9 @@ class NewsEngine : public QObject {
  Q_PROPERTY(QVariantList sources READ sources NOTIFY changed)
  Q_PROPERTY(QString region READ region NOTIFY changed)
  Q_PROPERTY(QString language READ language NOTIFY changed)
+ Q_PROPERTY(QString editionCountry READ editionCountry NOTIFY changed)
+ Q_PROPERTY(QStringList preferredLanguages READ preferredLanguages NOTIFY changed)
+ Q_PROPERTY(bool restrictLanguages READ restrictLanguages NOTIFY changed)
  Q_PROPERTY(QStringList topics READ topics NOTIFY changed)
  Q_PROPERTY(QStringList followedSources READ followedSources NOTIFY changed)
  Q_PROPERTY(bool discoveryEnabled READ discoveryEnabled NOTIFY changed)
@@ -55,6 +58,12 @@ public:
  QString customSourceStatus() const {return customStatus;}
  QString region() const;
  QString language() const;
+ QString editionCountry() const;
+ QStringList preferredLanguages() const;
+ bool restrictLanguages() const;
+ Q_INVOKABLE void setEditionCountry(const QString &value);
+ Q_INVOKABLE void setPreferredLanguage(const QString &value,bool enabled);
+ Q_INVOKABLE void setRestrictLanguages(bool enabled);
  Q_INVOKABLE void setRegion(const QString &value);
  Q_INVOKABLE void setLanguage(const QString &value);
  Q_INVOKABLE void setSourceEnabled(const QString &name,bool enabled);
