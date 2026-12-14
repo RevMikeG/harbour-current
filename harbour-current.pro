@@ -39,3 +39,6 @@ INSTALLS += icon172
 DISTFILES += icons/harbour-current.svg scripts/render-icons.py scripts/check-pulley-menus.py
 
 DISTFILES += qml/pages/ArticlePage.qml
+
+# ID-based catalogues compiled by the RPM build using lrelease -idbased.
+DISTFILES += translations/harbour-current-en.ts translations/harbour-current-de.ts
