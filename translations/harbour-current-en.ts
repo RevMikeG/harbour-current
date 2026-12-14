@@ -779,5 +779,21 @@
       <source>North Macedonia</source>
       <translation>North Macedonia</translation>
     </message>
+    <message id="current-country-sk">
+      <source>Slovakia</source>
+      <translation>Slovakia</translation>
+    </message>
+    <message id="current-country-al">
+      <source>Albania</source>
+      <translation>Albania</translation>
+    </message>
+    <message id="current-country-sm">
+      <source>San Marino</source>
+      <translation>San Marino</translation>
+    </message>
+    <message id="current-country-li">
+      <source>Liechtenstein</source>
+      <translation>Liechtenstein</translation>
+    </message>
   </context>
 </TS>
