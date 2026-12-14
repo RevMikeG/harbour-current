@@ -11,7 +11,8 @@ Page {
  header: Column {
  width: parent.width
  PageHeader { title: qsTrId("current-search-news") }
- SearchField { id: query; width: parent.width; placeholderText: qsTrId("current-search-cached-headlines"); label: qsTrId("current-search-news"); EnterKey.onClicked: { debounce.stop(); page.results = news.search(text); focus = false }; onTextChanged: debounce.restart() }
+ SearchField { id: query; width: parent.width; placeholderText: qsTrId("current-search-cached-headlines"); label: qsTrId("current-search-news"); EnterKey.onClicked: { debounce.stop(); page.results = news.search(text); focus = false }
+ onTextChanged: debounce.restart() }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-follow-this-topic"); enabled: query.text.trim().length>0; onClicked: news.followTopic(query.text) }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTrId("current-search-stays-on-this-device"); color: Theme.secondaryColor }
  }
