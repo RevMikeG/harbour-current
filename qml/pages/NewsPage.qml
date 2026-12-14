@@ -1,6 +1,7 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 Page {
+ property var navigationStack
  id: page
  allowedOrientations: Orientation.All
  SilicaListView {
@@ -23,16 +24,16 @@ Page {
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: news.status; color: Theme.secondaryHighlightColor }
  }
  PullDownMenu {
- MenuItem { text: qsTr("Settings"); onClicked: pageStack.push(settingsPage) }
- MenuItem { text: qsTr("Search"); onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml")) }
- MenuItem { text: qsTr("Manage following"); onClicked: pageStack.push(Qt.resolvedUrl("FollowingPage.qml")) }
+ MenuItem { text: qsTr("Settings"); onClicked: navigationStack.push(settingsPage) }
+ MenuItem { text: qsTr("Search"); onClicked: navigationStack.push(Qt.resolvedUrl("SearchPage.qml"), { navigationStack: navigationStack }) }
+ MenuItem { text: qsTr("Manage following"); onClicked: navigationStack.push(Qt.resolvedUrl("FollowingPage.qml")) }
  MenuItem { text: qsTr("Refresh"); enabled: !news.busy; onClicked: news.refresh() }
  }
  delegate: ListItem {
  id: newsRow
  width: ListView.view.width
  contentHeight: Math.max(Theme.itemSizeMedium, article.height + 2*Theme.paddingLarge)
- onClicked: { var story=modelData; news.feedback(story.url,1); pageStack.push(Qt.resolvedUrl("ArticlePage.qml"), { story: story }) }
+ onClicked: { var selected=modelData; navigationStack.push(Qt.resolvedUrl("ArticlePage.qml"), { story: selected, navigationStack: navigationStack }) }
  Column {
  id: article
  anchors.verticalCenter: parent.verticalCenter
@@ -44,9 +45,9 @@ Page {
  Label { width: parent.width; visible: modelData.publisherCount > 1; text: qsTr("Full coverage · %1 publishers").arg(modelData.publisherCount); color: Theme.highlightColor; font.pixelSize: Theme.fontSizeSmall }
  }
  menu: ContextMenu {
- MenuItem { visible: modelData.coverage && modelData.coverage.length > 1; text: qsTr("Full coverage"); onClicked: pageStack.push(Qt.resolvedUrl("CoveragePage.qml"), { reports: modelData.coverage }) }
+ MenuItem { visible: modelData.coverage && modelData.coverage.length > 1; text: qsTr("Full coverage"); onClicked: navigationStack.push(Qt.resolvedUrl("CoveragePage.qml"), { reports: modelData.coverage, navigationStack: navigationStack }) }
  MenuItem { text: news.followedSources.indexOf(modelData.publisher)>=0 ? qsTr("Unfollow publication") : qsTr("Follow publication"); onClicked: news.followSource(modelData.publisher,news.followedSources.indexOf(modelData.publisher)<0) }
- MenuItem { text: qsTr("Why this story?"); onClicked: pageStack.push(Qt.resolvedUrl("ExplanationPage.qml"), { story: modelData }) }
+ MenuItem { text: qsTr("Why this story?"); onClicked: navigationStack.push(Qt.resolvedUrl("ExplanationPage.qml"), { story: modelData }) }
  MenuItem { text: qsTr("More like this"); onClicked: news.feedback(modelData.url,6) }
  MenuItem { text: qsTr("Less like this"); onClicked: news.feedback(modelData.url,-6) }
  MenuItem { text: modelData.saved ? qsTr("Remove saved article") : qsTr("Save article"); onClicked: news.save(modelData.url) }
@@ -69,9 +70,9 @@ Page {
  width: parent.width
  spacing: Theme.paddingMedium
  PageHeader { title: qsTr("Settings") }
- Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Manage interests"); onClicked: pageStack.push(Qt.resolvedUrl("InterestsPage.qml")) }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Manage interests"); onClicked: navigationStack.push(Qt.resolvedUrl("InterestsPage.qml")) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Reset learned interests"); onClicked: resetRemorse.execute(qsTr("Reset learned interests"), function() { news.resetLearning() }) }
- Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("News sources and edition"); onClicked: pageStack.push(Qt.resolvedUrl("SourcesPage.qml")) }
+ Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("News sources and edition"); onClicked: navigationStack.push(Qt.resolvedUrl("SourcesPage.qml")) }
  SectionHeader { text: qsTr("About") }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTr("Current 0.1.0 Alpha 2 — local news personalisation prototype.") }
  }
