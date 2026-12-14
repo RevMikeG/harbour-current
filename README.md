@@ -33,7 +33,7 @@ else
 fi
 sfdk config target=SailfishOS-5.1.0.11-aarch64
 sfdk build
-RPM=RPMS/harbour-current-0.1.1-2.aarch64.rpm
+RPM=RPMS/harbour-current-0.1.2-1.aarch64.rpm
 test -s "$RPM"
 sfdk check -s harbour "$RPM"
 sfdk check -s rpmlint "$RPM"
@@ -51,4 +51,4 @@ Version 0.1.0-7: author-reported device checklist 20/20; earlier reports in docs
 See AGENTS.md, docs/state.md and docs/findings.md. Review focus: page-stack gestures, four-item pulley menus, theme spacing, translation IDs and catalogues, network and database lifecycle, image decoding and cache limits. Device logs: run with QT_LOGGING_TO_CONSOLE=1. Development uses LLM-assisted source generation; human review remains necessary. Thanks to moWerk, Jolla and contributors to the Sailfish design corpus. Publication requires maintainer approval.
 
 ## Source directory
-The initial directory contains the existing 22 feeds with country and category metadata. Future optional sources require explicit activation, independently of the primary edition language. Existing source preferences are retained. RSS refresh concurrency is limited to four; optional GDELT discovery is separate. European feed verification and wider country navigation remain pending.
+The directory contains 46 feeds: 22 original and 24 optional European feeds with country and category metadata. Future optional sources require explicit activation, independently of the primary edition language. Existing source preferences are retained. RSS refresh concurrency is limited to four; optional GDELT discovery is separate. European feed verification and wider country navigation remain pending.
