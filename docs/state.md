@@ -24,3 +24,5 @@
 - 0.1.0-6 source adds opt-in automatic publisher retrieval, persistent reading size, relative times on main news list and read filtering (saved items exempt). SDK and device tests pending. Sharing, cache clearing, and publisher photo discovery deferred.
 
 - 0.1.0-6 adds Sailfish.Share 1.0 ShareAction (link payload, clipboard fallback retained), confirmed cache deletion action that disables image downloads to avoid immediate refill, and adaptive image sizing. API reference: https://sailfishos.org/develop/docs/declarative-transferengine/qml-sailfishshare-sailfish-share-shareaction.html/ and https://docs.sailfishos.org/Develop/Apps/Harbour/Allowed_APIs/. No new permissions. Publisher-page photo discovery deferred. SDK/device and share target compatibility not checked.
+
+- 2026-12-14: RevMikeG reports all 27 reading-experience device checks passed on 0.1.0-6. Automatic loading confirmed after enabling the setting, no fix necessary. See docs/testing/alpha2-reading-experience.md. Exact package checksum/validator output and security edge-case checks remain outstanding.
