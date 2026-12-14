@@ -89,7 +89,19 @@ inline QList<NewsSource> newsSources() {
  {"Vatican News Deutsch","https://www.vaticannews.va/de.rss.xml","Vatican City","de","VA","general",true},
  {"Trend English","https://en.trend.az/feeds/index.rss","Azerbaijan","en","AZ","general",true},
  {"CNN Türk","https://www.cnnturk.com/feed/rss/all/news","Turkey","tr","TR","general",true},
- {"Hürriyet","https://www.hurriyet.com.tr/rss/anasayfa","Turkey","tr","TR","general",true}
+ {"Hürriyet","https://www.hurriyet.com.tr/rss/anasayfa","Turkey","tr","TR","general",true},
+ // Country-focused international and domestic feeds, opt-in.
+ {"RTL Today","https://today.rtl.lu/news/luxembourg.rss","Luxembourg","en","LU","general",true},
+ {"NewsMaker","https://newsmaker.md/feed","Moldova","ru","MD","general",true},
+ {"Monaco Tribune English","https://www.monaco-tribune.com/en/category/news/feed/","Monaco","en","MC","general",true},
+ {"RFE/RL Armenia","https://www.rferl.org/api/ztoiyl-vomx-tpekkmv","Armenia","en","AM","general",true},
+ {"RFE/RL Belarus","https://www.rferl.org/api/zgoiql-vomx-tpe-kmo","Belarus","en","BY","general",true},
+ {"RFE/RL Bosnia","https://www.rferl.org/api/z-iiql-vomx-tperjmq","Bosnia and Herzegovina","en","BA","general",true},
+ {"RFE/RL Bulgaria","https://www.rferl.org/api/zgkim_l-vomx-tpe-p_my","Bulgaria","en","BG","general",true},
+ {"RFE/RL Kosovo","https://www.rferl.org/api/zqpipl-vomx-tpeijmm","Kosovo","en","XK","general",true},
+ {"RFE/RL Moldova","https://www.rferl.org/api/zoiiyl-vomx-tpepgmv","Moldova","en","MD","general",true},
+ {"RFE/RL Montenegro","https://www.rferl.org/api/zbiiol-vomx-tpeqjmo","Montenegro","en","ME","general",true},
+ {"RFE/RL North Macedonia","https://www.rferl.org/api/zkyivl-vomx-tpejr_t","North Macedonia","en","MK","general",true}
  };
  return catalog;
 }
