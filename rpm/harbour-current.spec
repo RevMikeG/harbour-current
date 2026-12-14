@@ -1,6 +1,6 @@
 Name: harbour-current
-Version: 0.1.0
-Release: 10
+Version: 0.1.1
+Release: 1
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0
 URL: https://github.com/RevMikeG/harbour-current
@@ -35,6 +35,10 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Mon Dec 14 2026 Current contributors - 0.1.1-1
+- Add searchable source directory metadata and opt-in multilingual sources
+- Limit concurrent RSS feed requests to four
+
 * Mon Dec 14 2026 Current contributors - 0.1.0-10
 - Batch feed database writes and publish article updates at refresh completion
 - Add content-free timing diagnostics
