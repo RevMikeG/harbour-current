@@ -1,4 +1,5 @@
 #include "newsengine.h"
+#include "imagesafety.h"
 #include <QSettings>
 #include <QStandardPaths>
 #include <QDir>
@@ -56,16 +57,10 @@ void NewsEngine::requestImage(const QString &article){
  connect(reply,&QNetworkReply::finished,this,[this,reply,article,path](){
   bool ok=false;
   if(imagesEnabled()&&reply->error()==QNetworkReply::NoError&&reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()==200){
-   QByteArray data=reply->readAll();QBuffer buffer(&data);buffer.open(QIODevice::ReadOnly);
-   QImageReader reader(&buffer);reader.setDecideFormatFromContent(true);
-   const auto format=reader.format();const auto size=reader.size();
-   if(data.size()<=2*1024*1024&&(format=="jpeg"||format=="png")&&size.isValid()&&size.width()>0&&size.height()>0&&size.width()<=4096&&size.height()<=4096&&qint64(size.width())*size.height()<=8000000){
-    if(size.width()>960||size.height()>960)reader.setScaledSize(size.scaled(960,960,Qt::KeepAspectRatio));
-    const auto image=reader.read();
-    if(!image.isNull()){
-     QSaveFile file(path);
-     if(file.open(QIODevice::WriteOnly)&&image.save(&file,"JPEG",82))ok=file.commit();
-    }
+   const auto image=ImageSafety::decode(reply->readAll());
+   if(!image.isNull()){
+    QSaveFile file(path);
+    if(file.open(QIODevice::WriteOnly)&&image.save(&file,"JPEG",82))ok=file.commit();
    }
   }
   reply->deleteLater();imagePending.remove(article);
@@ -74,9 +69,7 @@ void NewsEngine::requestImage(const QString &article){
  });
 }
 void NewsEngine::trimImages(){
- QDir dir(cacheDirectory());const auto files=dir.entryInfoList(QStringList()<<"*.jpg",QDir::Files,QDir::Time);
- qint64 bytes=0;int count=0;
- for(const auto &f:files){bytes+=f.size();++count;if(bytes>32*1024*1024||count>250)dir.remove(f.fileName());}
+ ImageSafety::trim(QDir(cacheDirectory()));
 }
 
 void NewsEngine::clearImageCache(){
