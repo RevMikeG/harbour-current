@@ -10,20 +10,22 @@ Page {
  header: Column {
  width: parent.width
  PageHeader { title: qsTr("Search news") }
- SearchField { id: query; width: parent.width; placeholderText: qsTr("Search cached headlines"); onTextChanged: debounce.restart() }
+ SearchField { id: query; width: parent.width; placeholderText: qsTr("Search cached headlines"); label: qsTr("Search news"); EnterKey.onClicked: { debounce.stop(); page.results = news.search(text); focus = false }; onTextChanged: debounce.restart() }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Follow this topic"); enabled: query.text.trim().length>0; onClicked: news.followTopic(query.text) }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTr("Search stays on this device."); color: Theme.secondaryColor }
  }
  delegate: ListItem {
+ id: searchRow
  width: ListView.view.width
- contentHeight: details.height+Theme.paddingLarge
+ contentHeight: Math.max(Theme.itemSizeMedium, details.height+2*Theme.paddingLarge)
  onClicked: { var story=modelData; news.feedback(story.url,1); pageStack.push(Qt.resolvedUrl("ArticlePage.qml"), { story: story }) }
  Column {
  id: details
+ anchors.verticalCenter: parent.verticalCenter
  x: Theme.horizontalPageMargin
  width: parent.width-2*x
- Label { width: parent.width; text: modelData.title; wrapMode: Text.Wrap; textFormat: Text.PlainText }
- Label { width: parent.width; text: modelData.source; color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall; textFormat: Text.PlainText }
+ Label { width: parent.width; text: modelData.title; color: searchRow.highlighted ? Theme.highlightColor : Theme.primaryColor; wrapMode: Text.Wrap; textFormat: Text.PlainText }
+ Label { width: parent.width; text: modelData.source; color: searchRow.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall; textFormat: Text.PlainText }
  }
  }
  ViewPlaceholder { enabled: query.text.length>0 && !debounce.running && page.results.length===0; text: qsTr("No matching cached stories") }
