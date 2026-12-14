@@ -302,7 +302,8 @@ static bool sourceActive(const NewsSource &s,const QString &region,const QString
 }
 QVariantList NewsEngine::feedHealth() const {
  QVariantList result;
- QHash<QString,QVariantMap> stored;
+ QHash<QString,QVariantMap> stored;QHash<QString,QString> urls;
+ for(const auto &source:allSources())urls.insert(source.name,source.url);
  QSqlQuery q("SELECT name,url,attempt,success,state,http,reason,articles FROM feed_health");
  while(q.next())stored.insert(q.value(0).toString(),QVariantMap{{"url",q.value(1)},{"attempt",q.value(2)},{"success",q.value(3)},{"state",q.value(4)},{"http",q.value(5)},{"reason",q.value(6)},{"articles",q.value(7)}});
  for(const auto &entry:sources()){
@@ -310,9 +311,10 @@ QVariantList NewsEngine::feedHealth() const {
   const auto name=row.value("name").toString();
   auto health=stored.value(name);
   // URL changes invalidate diagnostics; never show old endpoint failures as current.
-  if(row.value("feedUrl").toString()!=health.value("url").toString())health.clear();
+  if(urls.value(name)!=health.value("url").toString())health.clear();
   row.insert("state",liveFeedStates.value(name,health.value("state","unknown").toString()));
   for(const auto &key:QStringList{"attempt","success","http","reason","articles"})row.insert(key,health.value(key));
+  if(liveFeedStates.contains(name)){row.insert("reason",QString());row.insert("http",0);}
   row.remove("feedUrl");row.remove("url");result.append(row);
  }
  return result;
@@ -343,7 +345,7 @@ QVariantList NewsEngine::sources() const {
  QVariantList result;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();
  QSet<QString> customNames;for(const auto &entry:QSettings().value("customFeeds").toList())customNames.insert(entry.toMap().value("name").toString());
  const auto selectedRegion=region(), selectedCountry=editionCountry();const auto langs=preferredLanguages();const bool restrict=restrictLanguages();
- for(const auto &s:allSources())result.append(QVariantMap{{"name",s.name},{"feedUrl",s.url},{"custom",customNames.contains(s.name)},{"url",customNames.contains(s.name)?s.url:QString()},{"region",s.region},{"language",s.language},{"country",s.country},{"category",s.category},{"enabled",sourceEnabled(s,disabled,enabled)},{"active",sourceActive(s,selectedRegion,selectedCountry,langs,restrict,disabled,enabled)}});
+ for(const auto &s:allSources())result.append(QVariantMap{{"name",s.name},{"custom",customNames.contains(s.name)},{"url",customNames.contains(s.name)?s.url:QString()},{"region",s.region},{"language",s.language},{"country",s.country},{"category",s.category},{"enabled",sourceEnabled(s,disabled,enabled)},{"active",sourceActive(s,selectedRegion,selectedCountry,langs,restrict,disabled,enabled)}});
  return result;
 }
 void NewsEngine::setRegion(const QString &v){
@@ -620,9 +622,8 @@ void NewsEngine::beginRefresh(bool startup,const QString &publication){
  QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();const auto selectedRegion=region(),selectedCountry=editionCountry();const auto langs=preferredLanguages();const bool restrict=restrictLanguages();for(const auto &s:allSources())if(publication.isEmpty()?sourceActive(s,selectedRegion,selectedCountry,langs,restrict,disabled,enabled):(s.name==publication&&sourceEnabled(s,disabled,enabled)))feeds.append(s);
  const bool discover=publication.isEmpty()&&discoveryEnabled()&&(!restrictLanguages()||preferredLanguages().contains(language()))&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
  feedTotal=feeds.size();discoveryAttempted=discover;
- emit feedHealthChanged();
- if(feeds.isEmpty()&&!discover){message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit refreshStateChanged();return;}
- pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit refreshStateChanged();
+ if(feeds.isEmpty()&&!discover){emit feedHealthChanged();message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit refreshStateChanged();return;}
+ pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit refreshStateChanged();emit feedHealthChanged();
  if(discover)refreshDiscovery();
  queuedFeeds=feeds;
  activeFeeds=0;
