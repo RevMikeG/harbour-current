@@ -33,7 +33,7 @@ else
 fi
 sfdk config target=SailfishOS-5.1.0.11-aarch64
 sfdk build
-RPM=RPMS/harbour-current-0.1.6-2.aarch64.rpm
+RPM=RPMS/harbour-current-0.1.7-1.aarch64.rpm
 test -s "$RPM"
 sfdk check -s harbour "$RPM"
 sfdk check -s rpmlint "$RPM"
@@ -51,8 +51,10 @@ Version 0.1.0-7: author-reported device checklist 20/20; earlier reports in docs
 See AGENTS.md, docs/state.md and docs/findings.md. Review focus: page-stack gestures, four-item pulley menus, theme spacing, translation IDs and catalogues, network and database lifecycle, image decoding and cache limits. Device logs: run with QT_LOGGING_TO_CONSOLE=1. Development uses LLM-assisted source generation; human review remains necessary. Thanks to moWerk, Jolla and contributors to the Sailfish design corpus. Publication requires maintainer approval.
 
 ## Source directory
-The directory contains 379 feeds: 22 original and 357 optional feeds with country and category metadata. Future optional sources require explicit activation, independently of the primary edition language. Existing source preferences are retained. RSS refresh concurrency is limited to four; optional GDELT discovery is separate. Country filtering and English/German country names are included. All 50 countries in the project's chosen European scope now have directory entries; individual live endpoint verification remains pending.
+The directory contains 523 feeds: 22 original and 501 optional feeds with country and category metadata. Future optional sources require explicit activation, independently of the primary edition language. Existing source preferences are retained. RSS refresh concurrency is limited to four; optional GDELT discovery is separate. Country filtering and English/German country names are included. All 50 countries in the project's chosen European scope now have directory entries; individual live endpoint verification remains pending.
 
 Custom subscriptions: Settings → News sources → Custom subscriptions (pulley). Add a direct HTTPS RSS/Atom URL and optional name; choose metadata and validate. Enable/disable from the main directory, edit metadata or remove from the custom list. Edit name and URL with feed validation. OPML import/export is via copy/paste text in Custom subscriptions; new imported entries stay disabled and are not network-validated during import. Existing entries are unchanged. Direct file picker integration is deferred. Same-host HTTPS redirects are supported during validation. Up to 200 custom feeds, stored locally.
 
 News editions and languages: choose a primary country or International, UK region where applicable, and preferred languages. Optional/custom feeds retain existing opt-in behavior unless Only preferred languages is enabled. The Local view uses country metadata or selected UK region; International Local shows feeds labelled World. Discovery language remains English/German and independent of preferred languages. Refresh after changing settings. Selecting a country does not automatically enable optional feeds.
+
+Politics, Education, Academia and Church are separate categories, available in the directory and custom subscription metadata. The 0.1.7-1 catalogue contains 523 candidate feeds; endpoint and rights review is ongoing.
