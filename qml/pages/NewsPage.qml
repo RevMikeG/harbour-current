@@ -3,6 +3,7 @@ import Sailfish.Silica 1.0
 Page {
  property var navigationStack
  id: page
+ Timer { id: editionReset; interval: 0; repeat: false; onTriggered: editionBox.currentIndex=editionBox.lastEdition }
  property double clockNow: Date.now()
  Timer { interval: 60000; running: page.status === PageStatus.Active; repeat: true; onTriggered: page.clockNow = Date.now() }
  function publicationAge(timestamp) {
@@ -21,14 +22,17 @@ Page {
  width: parent.width
  PageHeader { title: qsTrId("current-current") }
  ComboBox {
+ id: editionBox
+ property int lastEdition: 0
  width: parent.width
  label: qsTrId("current-edition")
  menu: ContextMenu {
- MenuItem { text: qsTrId("current-for-you"); onClicked: news.selectMode("personal") }
- MenuItem { text: qsTrId("current-headlines"); onClicked: news.selectMode("headlines") }
- MenuItem { text: qsTrId("current-local"); onClicked: news.selectMode("local") }
- MenuItem { text: qsTrId("current-following"); onClicked: news.selectMode("following") }
- MenuItem { text: qsTrId("current-saved"); onClicked: news.selectMode("saved") }
+ MenuItem { text: qsTrId("current-for-you"); onClicked: { editionBox.lastEdition=0; news.selectMode("personal") } }
+ MenuItem { text: qsTrId("current-headlines"); onClicked: { editionBox.lastEdition=1; news.selectMode("headlines") } }
+ MenuItem { text: qsTrId("current-local"); onClicked: { editionBox.lastEdition=2; news.selectMode("local") } }
+ MenuItem { text: qsTrId("current-following"); onClicked: { editionBox.lastEdition=3; news.selectMode("following") } }
+ MenuItem { text: qsTrId("current-saved"); onClicked: { editionBox.lastEdition=4; news.selectMode("saved") } }
+ MenuItem { text: qsTrId("current-subscriptions"); onClicked: { navigationStack.push(Qt.resolvedUrl("SubscriptionsPage.qml"),{navigationStack:page.navigationStack}); editionReset.restart() } }
  }
  }
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: news.status; color: Theme.secondaryHighlightColor }
@@ -81,6 +85,7 @@ Page {
  menu: ContextMenu {
  MenuItem { visible: modelData.coverage && modelData.coverage.length > 1; text: qsTrId("current-full-coverage"); onClicked: navigationStack.push(Qt.resolvedUrl("CoveragePage.qml"), { reports: modelData.coverage, navigationStack: navigationStack }) }
  MenuItem { text: news.followedSources.indexOf(modelData.publisher)>=0 ? qsTrId("current-unfollow-publication") : qsTrId("current-follow-publication"); onClicked: news.followSource(modelData.publisher,news.followedSources.indexOf(modelData.publisher)<0) }
+ MenuItem { text: qsTrId("current-view-publication"); visible: news.hasPublication(modelData.source); onClicked: navigationStack.push(Qt.resolvedUrl("PublicationPage.qml"),{publication:modelData.source,navigationStack:page.navigationStack}) }
  MenuItem { text: qsTrId("current-why-this-story"); onClicked: navigationStack.push(Qt.resolvedUrl("ExplanationPage.qml"), { story: modelData }) }
  MenuItem { text: qsTrId("current-more-like-this"); onClicked: news.feedback(modelData.url,6) }
  MenuItem { text: qsTrId("current-less-like-this"); onClicked: news.feedback(modelData.url,-6) }
