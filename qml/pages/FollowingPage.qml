@@ -8,6 +8,7 @@ Page {
  Column {
  id: body
  width: parent.width
+ spacing: Theme.paddingSmall
  PageHeader { title: 
  //% "Following"
  qsTrId("current-following") }
@@ -25,7 +26,7 @@ Page {
  Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; visible: news.topics.length===0; color: Theme.secondaryHighlightColor; text: 
  //% "No followed topics"
  qsTrId("current-no-followed-topics"); wrapMode: Text.Wrap }
- Repeater { model: news.topics; delegate: ListItem { width: body.width; contentHeight: Theme.itemSizeMedium; Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; anchors.verticalCenter: parent.verticalCenter; text: modelData; truncationMode: TruncationMode.Fade; textFormat: Text.PlainText } menu: ContextMenu { MenuItem { text: 
+ Repeater { model: news.topics; delegate: ListItem { id: followedRow; width: body.width; contentHeight: Theme.itemSizeMedium; Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; anchors.verticalCenter: parent.verticalCenter; color: followedRow.highlighted ? Theme.highlightColor : Theme.primaryColor; text: modelData; truncationMode: TruncationMode.Fade; textFormat: Text.PlainText } menu: ContextMenu { MenuItem { text: 
  //% "Unfollow"
  qsTrId("current-unfollow"); onClicked: news.unfollowTopic(modelData) } } } }
  SectionHeader { text: 
