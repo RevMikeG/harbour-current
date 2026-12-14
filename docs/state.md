@@ -16,3 +16,5 @@
 - 2026-12-14: RevMikeG reports all 14 publisher-reader device checks passed on 0.1.0-4. See docs/testing/alpha2-publisher-reader.md. Offline cache and BBC/Guardian extraction now reported working; security edge-case fixtures and exact package validation evidence remain outstanding.
 
 - 0.1.0-5: list summaries and publication dates added in source; image support pending. SDK and device checks outstanding.
+
+- 0.1.0-5 image backend and QML committed: opt-in JPEG/PNG retrieval from feed metadata, JPEG disk cache (32 MiB/250 files), no redirects. Runtime, cache bounds, image decoding, layout and privacy edge-case tests outstanding. Refresh feeds to populate metadata for existing stories.
