@@ -1,6 +1,6 @@
 Name: harbour-current
 Version: 0.1.7
-Release: 3
+Release: 4
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0
 URL: https://github.com/RevMikeG/harbour-current
@@ -35,6 +35,9 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Mon Dec 14 2026 Current contributors - 0.1.7-4
+- Add persistent feed health diagnostics, targeted refresh and failure summaries
+
 * Mon Dec 14 2026 Current contributors - 0.1.7-3
 - Add individual subscription browsing and targeted refresh
 - Remove three unavailable church feeds
