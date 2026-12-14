@@ -24,6 +24,7 @@ class NewsEngine : public QObject {
  Q_PROPERTY(QStringList topics READ topics NOTIFY changed)
  Q_PROPERTY(QStringList followedSources READ followedSources NOTIFY changed)
  Q_PROPERTY(bool discoveryEnabled READ discoveryEnabled NOTIFY changed)
+ Q_PROPERTY(bool imagesEnabled READ imagesEnabled NOTIFY imagePreferenceChanged)
  Q_PROPERTY(bool busy READ busy NOTIFY changed)
  Q_PROPERTY(QString status READ status NOTIFY changed)
 public:
@@ -52,15 +53,26 @@ public:
  Q_INVOKABLE void feedback(const QString &url,int weight);
  Q_INVOKABLE QVariantMap articleDetails(const QString &url) const;
  Q_INVOKABLE void fetchArticle(const QString &url);
+ bool imagesEnabled() const;
+ Q_INVOKABLE void setImagesEnabled(bool enabled);
+ Q_INVOKABLE QUrl cachedImage(const QString &article) const;
+ Q_INVOKABLE void requestImage(const QString &article);
  Q_INVOKABLE void save(const QString &url);
  Q_INVOKABLE void resetLearning();
 signals:
  void changed();
+ void imagePreferenceChanged();
+ void imageAvailable(const QString &article);
+ void imageRequestFinished();
  void articleFetchFinished(const QString &url,bool ok);
 private:
  QSqlDatabase db;
  QNetworkAccessManager network;
  QNetworkAccessManager readerNetwork;
+ QNetworkAccessManager imageNetwork;
+ QSet<QString> imagePending,imageAttempted;
+ QString imagePath(const QString &article) const;
+ void trimImages();
  QSet<QString> readerPending;
  void fetchArticleHop(const QString &key,const QUrl &target,int redirects);
  void refreshDiscovery();
