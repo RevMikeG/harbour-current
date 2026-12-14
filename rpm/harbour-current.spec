@@ -1,6 +1,6 @@
 Name: harbour-current
 Version: 0.1.4
-Release: 1
+Release: 2
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0
 URL: https://github.com/RevMikeG/harbour-current
@@ -35,6 +35,9 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Mon Dec 14 2026 Current contributors - 0.1.4-2
+- Log per-feed HTTP and XML failures without changing concurrency
+
 * Mon Dec 14 2026 Current contributors - 0.1.4-1
 - Add 64 optional sports feeds
 
