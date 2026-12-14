@@ -54,7 +54,28 @@ inline QList<NewsSource> newsSources() {
  {"HotNews","https://hotnews.ro/feed/","Romania","ro","RO","general",true},
  {"Jutarnji list","https://www.jutarnji.hr/feed","Croatia","hr","HR","general",true},
  {"Politico Europe","https://www.politico.eu/feed/","Belgium","en","BE","general",true},
- {"Le Monde English International","https://www.lemonde.fr/en/international/rss_full.xml","France","en","FR","general",true}
+ {"Le Monde English International","https://www.lemonde.fr/en/international/rss_full.xml","France","en","FR","general",true},
+ // Additional European sources; all explicitly opt-in.
+ {"The Journal","https://www.thejournal.ie/feed/","Ireland","en","IE","general",true},
+ {"BreakingNews.ie","https://feeds.breakingnews.ie/bntopstories","Ireland","en","IE","general",true},
+ {"RTP Notícias","https://www.rtp.pt/noticias/rss","Portugal","pt","PT","general",true},
+ {"NRK","https://www.nrk.no/nyheter/siste.rss","Norway","no","NO","general",true},
+ {"DR Nyheder","https://www.dr.dk/nyheder/service/feeds/allenyheder","Denmark","da","DK","general",true},
+ {"Yle News","https://yle.fi/rss/news","Finland","en","FI","general",true},
+ {"ERR News","https://news.err.ee/rss","Estonia","en","EE","general",true},
+ {"LSM English","https://eng.lsm.lv/rss/","Latvia","en","LV","general",true},
+ {"Times of Malta","https://rss.timesofmalta.com/","Malta","en","MT","general",true},
+ {"Cyprus Mail","https://cyprus-mail.com/feed","Cyprus","en","CY","general",true},
+ {"Ukrainska Pravda","https://www.pravda.com.ua/rss/","Ukraine","uk","UA","general",true},
+ {"UNIAN English","https://rss.unian.net/site/news_eng.rss","Ukraine","en","UA","general",true},
+ {"Civil Georgia","https://civil.ge/feed","Georgia","en","GE","general",true},
+ {"Meduza","https://meduza.io/rss/all","Russia","ru","RU","general",true},
+ {"Moscow Times","https://www.themoscowtimes.com/rss/news","Russia","en","RU","general",true},
+ {"Sky News","https://feeds.skynews.com/feeds/rss/home.xml","UK","en","GB","general",true},
+ {"The Independent","https://www.independent.co.uk/rss","UK","en","GB","general",true},
+ {"La Repubblica","https://www.repubblica.it/rss/homepage/rss2.0.xml","Italy","it","IT","general",true},
+ {"Il Post","https://www.ilpost.it/feed/","Italy","it","IT","general",true},
+ {"Franceinfo","https://www.francetvinfo.fr/titres.rss","France","fr","FR","general",true}
  };
  return catalog;
 }
