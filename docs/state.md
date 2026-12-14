@@ -18,3 +18,5 @@
 - 0.1.0-5: list summaries and publication dates added in source; image support pending. SDK and device checks outstanding.
 
 - 0.1.0-5 image backend and QML committed: opt-in JPEG/PNG retrieval from feed metadata, JPEG disk cache (32 MiB/250 files), no redirects. Runtime, cache bounds, image decoding, layout and privacy edge-case tests outstanding. Refresh feeds to populate metadata for existing stories.
+
+- 2026-12-14: RevMikeG reports 18/18 photograph and presentation device checks passed on 0.1.0-5, including offline images, settings persistence, both orientations, ambience and reader regression. See docs/testing/alpha2-photographs.md. Cache eviction, malformed image and network edge-case fixtures, exact package validation evidence and independent screenshot review remain outstanding.
