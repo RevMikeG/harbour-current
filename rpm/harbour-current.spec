@@ -1,26 +1,34 @@
 Name: harbour-current
-Version: 0.1.7
-Release: 4
+Version: 0.2.0
+Release: 9
 Summary: Personalised news for Sailfish OS
-License: Apache-2.0
+License: Apache-2.0 AND MIT AND BSD-3-Clause
 URL: https://github.com/RevMikeG/harbour-current
 Source0: %{name}-%{version}.tar.gz
 BuildRequires: pkgconfig(sailfishapp)
 BuildRequires: pkgconfig(Qt5Quick)
 BuildRequires: pkgconfig(Qt5Network)
 BuildRequires: pkgconfig(Qt5Sql)
+ExclusiveArch: aarch64
 BuildRequires: desktop-file-utils
 BuildRequires: qt5-qttools-linguist
 Requires: sailfishsilica-qt5
 %description
-Native news application with local keyword-based recommendations.
+Native news application with optional local neural recommendations and story grouping.
 %prep
 %setup -q
 %build
-%qmake5
+%qmake5 CONFIG+=current_e5
 %make_build
+# The native dependencies are built from pinned submodules before sfdk build.
+test -f neural-stage/lib/libonnxruntime.so.1
+test -x neural-stage/current-neural-helper
 %install
 %{__make} install INSTALL_ROOT="%{buildroot}"
+mkdir -p "%{buildroot}%{_datadir}/%{name}/lib" "%{buildroot}%{_datadir}/%{name}/licenses"
+cp -a neural-stage/lib/. "%{buildroot}%{_datadir}/%{name}/lib/"
+install -m755 neural-stage/current-neural-helper "%{buildroot}%{_datadir}/%{name}/lib/current-neural-helper"
+cp -a neural-stage/licenses/. "%{buildroot}%{_datadir}/%{name}/licenses/"
 mkdir -p "%{buildroot}%{_datadir}/%{name}/translations"
 for lang in en de; do
     lrelease -idbased "translations/harbour-current-$lang.ts" -qm "%{buildroot}%{_datadir}/%{name}/translations/harbour-current-$lang.qm"
@@ -35,6 +43,9 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Tue Dec 15 2026 Current contributors - 0.2.0-9
+- Integrate opt-in local neural helper and private runtime; AArch64 packaging candidate
+
 * Mon Dec 14 2026 Current contributors - 0.1.7-4
 - Add persistent feed health diagnostics, targeted refresh and failure summaries
 
