@@ -1175,5 +1175,69 @@
       <source>No recorded feed problems</source>
       <translation>Keine bekannten Feed-Probleme</translation>
     </message>
+    <message id="current-neural-settings">
+      <source>On-device intelligence</source>
+      <translation>Intelligenz auf dem Gerät</translation>
+    </message>
+    <message id="current-neural-recommendations">
+      <source>Intelligent recommendations</source>
+      <translation>Intelligente Empfehlungen</translation>
+    </message>
+    <message id="current-neural-recommendations-desc">
+      <source>Use headline similarity to improve For You.</source>
+      <translation>Ähnliche Schlagzeilen für bessere persönliche Empfehlungen nutzen.</translation>
+    </message>
+    <message id="current-neural-coverage">
+      <source>Intelligent story grouping</source>
+      <translation>Intelligente Themenbündelung</translation>
+    </message>
+    <message id="current-neural-coverage-desc">
+      <source>Find related reports from different publications.</source>
+      <translation>Verwandte Berichte verschiedener Publikationen finden.</translation>
+    </message>
+    <message id="current-neural-privacy">
+      <source>Headline analysis runs locally. No reading history or embeddings are sent to an AI service.</source>
+      <translation>Schlagzeilen werden lokal analysiert. Leseverlauf und Embeddings werden nicht an einen KI-Dienst gesendet.</translation>
+    </message>
+    <message id="current-neural-clear-cache">
+      <source>Clear intelligence cache</source>
+      <translation>KI-Cache leeren</translation>
+    </message>
+    <message id="current-neural-fallback">
+      <source>Intelligence unavailable — keyword fallback</source>
+      <translation>KI nicht verfügbar – Stichwortmodus</translation>
+    </message>
+    <message id="current-neural-disabled">
+      <source>Intelligence disabled</source>
+      <translation>KI deaktiviert</translation>
+    </message>
+    <message id="current-neural-processing">
+      <source>Analysing headlines locally</source>
+      <translation>Schlagzeilen werden lokal analysiert</translation>
+    </message>
+    <message id="current-neural-starting">
+      <source>Starting local intelligence</source>
+      <translation>Lokale KI wird gestartet</translation>
+    </message>
+    <message id="current-neural-standby">
+      <source>Enabled — ready when needed</source>
+      <translation>Aktiviert – bei Bedarf bereit</translation>
+    </message>
+    <message id="current-neural-negative-explanation">
+      <source>Local semantic matching reduced this story’s ranking because of earlier feedback.</source>
+      <translation>Die lokale Ähnlichkeitsanalyse hat diesen Bericht aufgrund früherer Rückmeldungen niedriger eingestuft.</translation>
+    </message>
+    <message id="current-neural-score-explanation">
+      <source>Semantic matching is one factor alongside freshness, keyword preferences and publication diversity. It does not determine whether a report is true.</source>
+      <translation>Semantische Ähnlichkeit ist ein Faktor neben Aktualität, Stichwortpräferenzen und Quellenvielfalt. Sie bewertet nicht den Wahrheitsgehalt eines Berichts.</translation>
+    </message>
+    <message id="current-neural-coverage-explanation">
+      <source>Local semantic matching helped group reports in this story. Related reports may still describe different developments.</source>
+      <translation>Lokale Ähnlichkeitsanalyse hat Berichte zu diesem Thema gebündelt. Verwandte Berichte können dennoch unterschiedliche Entwicklungen beschreiben.</translation>
+    </message>
+    <message id="current-about-version">
+      <source>Current %1 — local news personalisation</source>
+      <translation>Current %1 – lokale Nachrichtenpersonalisierung</translation>
+    </message>
   </context>
 </TS>
