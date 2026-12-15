@@ -5,6 +5,8 @@
 #include <QDataStream>
 #include <QIODevice>
 #include <exception>
+#include <QDebug>
+#include <QElapsedTimer>
 namespace {
 struct State {
  std::unique_ptr<E5Encoder> encoder;
@@ -42,13 +44,16 @@ bool EmbeddingWorker::request(const QString &id,const QString &headline){
  ++queued;auto ctx=static_cast<WorkerContext*>(context);auto token=cancelled;
  QTimer::singleShot(0,ctx,[this,ctx,token,id,headline](){
   if(token->load())return;
+  QElapsedTimer elapsed;elapsed.start();
   auto &state=ctx->state;Semantic::Vector v;
   if(state.cache)v=state.cache->get(state.revision,headline);
+  const bool hit=!v.empty();
   std::string error;
   if(v.empty()){
    v=state.encoder->encode(headline.toUtf8().toStdString(),error);
    if(!v.empty()&&!token->load()&&state.cache)state.cache->put(state.revision,headline,v);
   }
+  qInfo()<<"Current: semantic"<<(hit?"cache hit":"inference")<<"ok"<<(!v.empty())<<"ms"<<elapsed.elapsed();
   QByteArray bytes;QDataStream stream(&bytes,QIODevice::WriteOnly);stream.setByteOrder(QDataStream::LittleEndian);stream.setFloatingPointPrecision(QDataStream::SinglePrecision);
   for(float x:v)stream<<x;
   auto message=QString::fromStdString(error);
