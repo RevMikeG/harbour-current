@@ -398,6 +398,55 @@ QVariantList NewsEngine::search(const QString &query) const {
  result.append(QVariantMap{{"url",q.value(0)},{"title",q.value(1)},{"source",q.value(2).toString().startsWith("GDELT:")?publisherOf(q.value(2).toString()):q.value(2).toString()},{"publisher",publisherOf(q.value(2).toString())},{"published",q.value(3)},{"saved",q.value(4)},{"summary",q.value(5).toString().simplified().left(320)}});
  }return result;
 }
+bool NewsEngine::neuralAvailable() const {
+#ifdef CURRENT_WITH_E5
+ return semanticEnabled;
+#else
+ return false;
+#endif
+}
+bool NewsEngine::neuralRecommendations() const {return neuralAvailable()&&QSettings().value("neural/recommendations",true).toBool();}
+bool NewsEngine::neuralCoverage() const {return neuralAvailable()&&QSettings().value("neural/coverage",true).toBool();}
+QString NewsEngine::neuralStatus() const {
+#ifdef CURRENT_WITH_E5
+ if(semanticBroken)return qtTrId("current-neural-fallback");
+ if(!neuralRecommendations()&&!neuralCoverage())return qtTrId("current-neural-disabled");
+ if(!inFlight.isEmpty())return qtTrId("current-neural-processing");
+ if(semanticWorker.isRunning()&&!semanticWorker.isReady())return qtTrId("current-neural-starting");
+ return qtTrId("current-neural-standby");
+#else
+ return qtTrId("current-neural-disabled");
+#endif
+}
+QString NewsEngine::applicationVersion() const {
+#ifdef CURRENT_WITH_E5
+ return "0.2.0-8";
+#else
+ return "0.1.7-4";
+#endif
+}
+void NewsEngine::setNeuralRecommendations(bool enabled){
+ if(!neuralAvailable())return;
+ QSettings().setValue("neural/recommendations",enabled);
+#ifdef CURRENT_WITH_E5
+ applyNeuralPreferences();
+#endif
+ emit changed();
+}
+void NewsEngine::setNeuralCoverage(bool enabled){
+ if(!neuralAvailable())return;
+ QSettings().setValue("neural/coverage",enabled);
+#ifdef CURRENT_WITH_E5
+ applyNeuralPreferences();
+#endif
+ emit changed();
+}
+void NewsEngine::clearNeuralCache(){
+#ifdef CURRENT_WITH_E5
+ if(neuralAvailable())resetSemantic();
+#endif
+ emit changed();
+}
 bool NewsEngine::autoLoadArticles() const {return QSettings().value("reader/autoLoad",false).toBool();}
 int NewsEngine::readingSize() const {return qBound(0,QSettings().value("reader/fontSize",1).toInt(),2);}
 bool NewsEngine::hideRead() const {return QSettings().value("reader/hideRead",false).toBool();}
@@ -418,7 +467,7 @@ QVariantList NewsEngine::buildArticles() const {
  for(const auto &s:allSources())if(sourceActive(s,selectedRegion,selectedCountry,selectedLanguages,restrict,disabled,enabled)){allowed.insert(s.name);if(localSource(s,selectedCountry,selectedRegion))local.insert(s.name);}
  const auto followed=followedSources();const auto terms=topics();
 #ifdef CURRENT_WITH_E5
- const auto history=mode=="personal"&&semanticReady?semanticHistory():std::vector<Semantic::Example>{};
+ const auto history=mode=="personal"&&semanticReady&&neuralRecommendations()?semanticHistory():std::vector<Semantic::Example>{};
 #endif
  const bool excludeRead=hideRead()&&mode!="saved";
  const auto editionLanguage=language();const bool discovery=discoveryEnabled()&&(!restrict||selectedLanguages.contains(editionLanguage));
@@ -441,7 +490,7 @@ QVariantList NewsEngine::buildArticles() const {
   
   double semanticBoost=0;
 #ifdef CURRENT_WITH_E5
-  if(mode=="personal"&&semanticReady){auto it=vectors.constFind(a.value(1).toString());if(it!=vectors.constEnd())semanticBoost=Semantic::maxRankingContribution*Semantic::relevance(it.value(),history);}
+  if(mode=="personal"&&semanticReady&&neuralRecommendations()){auto it=vectors.constFind(a.value(1).toString());if(it!=vectors.constEnd())semanticBoost=Semantic::maxRankingContribution*Semantic::relevance(it.value(),history);}
 #endif
   double age=qMax<qint64>(0,now-a.value(3).toLongLong())/3600.0;
   result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2).toString().startsWith("GDELT:")?publisherOf(a.value(2).toString()):a.value(2).toString()},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())+semanticBoost},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())+semanticBoost},{"semanticBoost",semanticBoost},{"read",!a.value(5).isNull()},{"summary",a.value(6).toString().simplified().left(320)}});
@@ -456,6 +505,7 @@ QVariantList NewsEngine::buildArticles() const {
  };
  QVector<Group> groups;
 #ifdef CURRENT_WITH_E5
+ const bool neuralCoverageEnabled=neuralCoverage();
  int semanticMerges=0;
 #endif
  for(const auto &entry:result){
@@ -472,7 +522,7 @@ QVariantList NewsEngine::buildArticles() const {
    double hours=(row.value("published").toLongLong()-g.lead.value("published").toLongLong())/3600.0;
    if(Stories::sameEvent(tokens,g.tokens,hours)){match=i;break;}
 #ifdef CURRENT_WITH_E5
-   if(semanticReady&&!semanticBroken&&left!=vectors.constEnd()&&Stories::semanticCandidate(tokens,g.tokens,numbers,g.numbers,hours,publisher!=publisherOf(g.lead.value("source").toString()))){
+   if(neuralCoverageEnabled&&semanticReady&&!semanticBroken&&left!=vectors.constEnd()&&Stories::semanticCandidate(tokens,g.tokens,numbers,g.numbers,hours,publisher!=publisherOf(g.lead.value("source").toString()))){
     auto right=vectors.constFind(g.title);
     if(right!=vectors.constEnd()&&Stories::semanticMatch(Semantic::cosine(left.value(),right.value()))){match=i;++semanticMerges;break;}
    }
@@ -855,10 +905,14 @@ void NewsEngine::startSemantic(const QString &path){
  qInfo()<<"Current: semantic helper configured (lazy startup)";
 }
 void NewsEngine::scheduleSemantic(){
- if(!semanticEnabled||semanticBroken||(mode!="personal"&&mode!="headlines"&&mode!="local")||pending>0||qGuiApp->applicationState()!=Qt::ApplicationActive)return;
+ if(!semanticEnabled||semanticBroken||pending>0||qGuiApp->applicationState()!=Qt::ApplicationActive)return;
+ const bool recommendations=mode=="personal"&&neuralRecommendations();
+ const bool coverage=(mode=="personal"||mode=="headlines"||mode=="local")&&neuralCoverage();
+ if(!recommendations&&!coverage)return;
  QStringList wanted;QSet<QString> seen;
  auto collect=[&](QSqlQuery &q){while(q.next()){auto t=q.value(0).toString();if(!seen.contains(t)){wanted.append(t);seen.insert(t);}}};
- QSqlQuery history("SELECT title FROM semantic_events WHERE ABS(weight)>=0.1 ORDER BY updated DESC LIMIT 200");collect(history);
+ if(recommendations){QSqlQuery history("SELECT title FROM semantic_events WHERE ABS(weight)>=0.1 ORDER BY updated DESC LIMIT 200");collect(history);}
+ if(!coverage&&wanted.isEmpty())return;
  // Coverage is useful before any personal feedback. Only recent enabled sources
  // participate in the bounded candidate set; feedback remains separate.
  const auto disabled=QSettings().value("disabledSources").toStringList();
@@ -886,6 +940,15 @@ void NewsEngine::scheduleSemantic(){
   }
   if(!semanticWorker.isReady())return;
   if(semanticWorker.request(title,title)){semanticIdle.stop();inFlight.insert(title);}}
+}
+void NewsEngine::applyNeuralPreferences(){
+ semanticIdle.stop();semanticTimer.stop();
+ bool stopped=semanticWorker.stop();
+ inFlight.clear();failed.clear();
+ if(!stopped){semanticBroken=true;semanticReady=false;vectors.clear();return;}
+ if(!neuralRecommendations()&&!neuralCoverage()){semanticReady=false;vectors.clear();return;}
+ // Retain previously computed vectors when switching between enabled features.
+ scheduleSemantic();
 }
 void NewsEngine::resetSemantic(){
  semanticIdle.stop();semanticTimer.stop();
