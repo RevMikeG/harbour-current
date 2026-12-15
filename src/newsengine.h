@@ -145,8 +145,10 @@ private:
  EmbeddingWorker semanticWorker;
  QHash<QString,Semantic::Vector> vectors;
  QSet<QString> inFlight,failed;
- QTimer semanticTimer;
- bool semanticReady=false;
+ QTimer semanticTimer,semanticIdle;
+ bool semanticReady=false,semanticEnabled=false,semanticBroken=false;
+ QString semanticModel,semanticTokenizer,semanticRevision,semanticCachePath;
+ void resetSemantic();
  void startSemantic(const QString &path);
  void scheduleSemantic();
  std::vector<Semantic::Example> semanticHistory() const;
