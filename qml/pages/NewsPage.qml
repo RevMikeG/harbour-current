@@ -102,6 +102,7 @@ Page {
  allowedOrientations: Orientation.All
  RemorsePopup { id: resetRemorse }
  RemorsePopup { id: cacheRemorse }
+ RemorsePopup { id: neuralRemorse }
  SilicaFlickable {
  anchors.fill: parent
  contentHeight: settingsColumn.height + Theme.paddingLarge
@@ -117,11 +118,17 @@ Page {
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-news-sources-and-edition"); onClicked: navigationStack.push(Qt.resolvedUrl("SourcesPage.qml")) }
  TextSwitch { width: parent.width; text: qsTrId("current-download-article-photographs"); description: qsTrId("current-images-may-use-mobile-data-off-by-default"); checked: news.imagesEnabled; automaticCheck: false; onClicked: news.setImagesEnabled(!news.imagesEnabled) }
  Button { anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-clear-photograph-cache"); onClicked: cacheRemorse.execute(qsTrId("current-clear-photographs-and-disable-downloads"), function() { news.clearImageCache() }) }
+ SectionHeader { visible: news.neuralAvailable; text: qsTrId("current-neural-settings") }
+ TextSwitch { visible: news.neuralAvailable; width: parent.width; text: qsTrId("current-neural-recommendations"); description: qsTrId("current-neural-recommendations-desc"); checked: news.neuralRecommendations; automaticCheck: false; onClicked: news.setNeuralRecommendations(!news.neuralRecommendations) }
+ TextSwitch { visible: news.neuralAvailable; width: parent.width; text: qsTrId("current-neural-coverage"); description: qsTrId("current-neural-coverage-desc"); checked: news.neuralCoverage; automaticCheck: false; onClicked: news.setNeuralCoverage(!news.neuralCoverage) }
+ Label { visible: news.neuralAvailable; x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: news.neuralStatus; color: Theme.secondaryColor }
+ Label { visible: news.neuralAvailable; x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTrId("current-neural-privacy"); color: Theme.secondaryColor; font.pixelSize: Theme.fontSizeSmall }
+ Button { visible: news.neuralAvailable; anchors.horizontalCenter: parent.horizontalCenter; text: qsTrId("current-neural-clear-cache"); onClicked: neuralRemorse.execute(qsTrId("current-neural-clear-cache"),function(){news.clearNeuralCache()}) }
  SectionHeader { text: qsTrId("current-reading") }
  TextSwitch { width: parent.width; text: qsTrId("current-automatically-load-publisher-articles"); description: qsTrId("current-connect-to-the-publisher-when-opening-an-article-off-by-default"); checked: news.autoLoadArticles; automaticCheck: false; onClicked: news.setAutoLoadArticles(!news.autoLoadArticles) }
  TextSwitch { width: parent.width; text: qsTrId("current-hide-read-articles"); description: qsTrId("current-saved-articles-remain-visible"); checked: news.hideRead; automaticCheck: false; onClicked: news.setHideRead(!news.hideRead) }
  SectionHeader { text: qsTrId("current-about") }
- Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTrId("current-current-0-1-0-alpha-2-local-news-personalisation-prototype") }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTrId("current-about-version").arg(news.applicationVersion) }
  }
  }
  }
