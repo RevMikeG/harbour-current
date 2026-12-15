@@ -23,6 +23,7 @@ bool EmbeddingWorker::start(const QString &model,const QString &tokenizer,const 
  env.remove("LD_PRELOAD");
  process.setProcessEnvironment(env);
  running=true;ready=false;buffer.clear();
+ process.readAllStandardOutput();process.readAllStandardError();
  deadline.start(30000);
  process.start(helper,QStringList{model,tokenizer,revision,cachePath});
  return true;
@@ -68,7 +69,8 @@ void EmbeddingWorker::fail(const QString &reason){
  if(!id.isEmpty())emit completed(id,QByteArray(),reason);
  while(!pending.isEmpty())emit completed(pending.dequeue().first,QByteArray(),reason);
 }
-void EmbeddingWorker::stop(){
+bool EmbeddingWorker::stop(){
  running=false;ready=false;deadline.stop();active.clear();queue.clear();buffer.clear();
- if(process.state()!=QProcess::NotRunning){process.kill();process.waitForFinished(1000);}
+ if(process.state()!=QProcess::NotRunning){process.closeWriteChannel();if(!process.waitForFinished(200)){process.kill();process.waitForFinished(1000);}}
+ return process.state()==QProcess::NotRunning;
 }
