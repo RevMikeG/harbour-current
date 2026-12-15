@@ -9,6 +9,7 @@ struct E5Encoder::Impl {
  Ort::Env env{ORT_LOGGING_LEVEL_WARNING,"current"};
  std::unique_ptr<Ort::Session> session;
  sentencepiece::SentencePieceProcessor tokenizer;
+ bool tokenTypes=false;
 };
 #else
 struct E5Encoder::Impl {};
@@ -36,12 +37,16 @@ bool E5Encoder::load(const std::string &model,const std::string &tokenizer,std::
   options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_EXTENDED);
   auto session=std::unique_ptr<Ort::Session>(new Ort::Session(impl->env,model.c_str(),options));
   Ort::AllocatorWithDefaultOptions allocator;
-  if(session->GetInputCount()!=2)throw std::runtime_error("Expected two model inputs");
-  bool ids=false,mask=false,output=false;
+  const size_t count=session->GetInputCount();
+  if(count!=2&&count!=3)throw std::runtime_error("Expected two or three model inputs, found "+std::to_string(count));
+  bool ids=false,mask=false,types=false,output=false;
   for(size_t i=0;i<session->GetInputCount();++i){
    auto n=session->GetInputNameAllocated(i,allocator);
    const std::string name(n.get());
-   ids|=name=="input_ids";mask|=name=="attention_mask";
+   if(name=="input_ids")ids=true;
+   else if(name=="attention_mask")mask=true;
+   else if(name=="token_type_ids")types=true;
+   else throw std::runtime_error("Unsupported model input: "+name);
    auto info=session->GetInputTypeInfo(i).GetTensorTypeAndShapeInfo();
    if(info.GetElementType()!=ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64||info.GetShape().size()!=2)
     throw std::runtime_error("Unexpected model input type");
@@ -50,7 +55,8 @@ bool E5Encoder::load(const std::string &model,const std::string &tokenizer,std::
    auto n=session->GetOutputNameAllocated(i,allocator);
    if(std::string(n.get())=="last_hidden_state")output=true;
   }
-  if(!ids||!mask||!output)throw std::runtime_error("Unsupported E5 graph");
+  if(!ids||!mask||!output||(count==3&&!types))throw std::runtime_error("Unsupported E5 graph");
+  impl->tokenTypes=types;
   impl->session=std::move(session);error.clear();return true;
  }catch(const std::exception &e){error=e.what();return false;}
 #else
@@ -73,13 +79,14 @@ Semantic::Vector E5Encoder::encode(const std::string &headline,std::string &erro
   std::vector<int64_t> mask(ids.size(),1);
   int64_t shape[]={1,int64_t(ids.size())};
   auto memory=Ort::MemoryInfo::CreateCpu(OrtArenaAllocator,OrtMemTypeDefault);
-  Ort::Value tensors[]={
-   Ort::Value::CreateTensor<int64_t>(memory,ids.data(),ids.size(),shape,2),
-   Ort::Value::CreateTensor<int64_t>(memory,mask.data(),mask.size(),shape,2)
-  };
-  const char *inputs[]={"input_ids","attention_mask"};
+  std::vector<int64_t> types(ids.size(),0);
+  std::vector<Ort::Value> tensors;
+  tensors.push_back(Ort::Value::CreateTensor<int64_t>(memory,ids.data(),ids.size(),shape,2));
+  tensors.push_back(Ort::Value::CreateTensor<int64_t>(memory,mask.data(),mask.size(),shape,2));
+  if(impl->tokenTypes)tensors.push_back(Ort::Value::CreateTensor<int64_t>(memory,types.data(),types.size(),shape,2));
+  const char *inputs[]={"input_ids","attention_mask","token_type_ids"};
   const char *outputs[]={"last_hidden_state"};
-  auto result=impl->session->Run(Ort::RunOptions{nullptr},inputs,tensors,2,outputs,1);
+  auto result=impl->session->Run(Ort::RunOptions{nullptr},inputs,tensors.data(),tensors.size(),outputs,1);
   auto info=result.at(0).GetTensorTypeAndShapeInfo();
   auto dims=info.GetShape();
   if(info.GetElementType()!=ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT||dims.size()!=3||dims[0]!=1||dims[1]!=shape[1]||dims[2]!=384)
