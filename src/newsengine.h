@@ -37,7 +37,20 @@ class NewsEngine : public QObject {
  Q_PROPERTY(bool hideRead READ hideRead NOTIFY changed)
  Q_PROPERTY(bool busy READ busy NOTIFY refreshStateChanged)
  Q_PROPERTY(QString status READ status NOTIFY refreshStateChanged)
+ Q_PROPERTY(bool neuralAvailable READ neuralAvailable CONSTANT)
+ Q_PROPERTY(bool neuralRecommendations READ neuralRecommendations NOTIFY changed)
+ Q_PROPERTY(bool neuralCoverage READ neuralCoverage NOTIFY changed)
+ Q_PROPERTY(QString neuralStatus READ neuralStatus NOTIFY changed)
+ Q_PROPERTY(QString applicationVersion READ applicationVersion CONSTANT)
 public:
+ bool neuralAvailable() const;
+ bool neuralRecommendations() const;
+ bool neuralCoverage() const;
+ QString neuralStatus() const;
+ QString applicationVersion() const;
+ Q_INVOKABLE void setNeuralRecommendations(bool enabled);
+ Q_INVOKABLE void setNeuralCoverage(bool enabled);
+ Q_INVOKABLE void clearNeuralCache();
  explicit NewsEngine(QObject *parent=nullptr);
  QVariantList articles() const;
  QVariantList interests() const;
@@ -149,6 +162,7 @@ private:
  bool semanticReady=false,semanticEnabled=false,semanticBroken=false;
  QString semanticModel,semanticTokenizer,semanticRevision,semanticCachePath;
  void resetSemantic();
+ void applyNeuralPreferences();
  void startSemantic(const QString &path);
  void scheduleSemantic();
  std::vector<Semantic::Example> semanticHistory() const;
