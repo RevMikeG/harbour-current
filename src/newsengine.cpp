@@ -500,7 +500,7 @@ QVariantList NewsEngine::buildArticles() const {
  // Group against a fixed representative, not a transitive chain of loosely related stories.
  struct Group { QVariantMap lead; QSet<QString> tokens; QVariantList coverage; QSet<QString> publishers;
 #ifdef CURRENT_WITH_E5
- QSet<QString> numbers; QString title;
+ QSet<QString> numbers; QString title; int semanticCoverageCount=0;
 #endif
  };
  QVector<Group> groups;
@@ -513,6 +513,7 @@ QVariantList NewsEngine::buildArticles() const {
   const auto publisher=publisherOf(row.value("source").toString());
   int match=-1;
 #ifdef CURRENT_WITH_E5
+  bool semanticMatchUsed=false;
   const auto title=row.value("title").toString();
   const auto numbers=storyNumbers(title);
   const auto left=vectors.constFind(title);
@@ -524,7 +525,7 @@ QVariantList NewsEngine::buildArticles() const {
 #ifdef CURRENT_WITH_E5
    if(neuralCoverageEnabled&&semanticReady&&!semanticBroken&&left!=vectors.constEnd()&&Stories::semanticCandidate(tokens,g.tokens,numbers,g.numbers,hours,publisher!=publisherOf(g.lead.value("source").toString()))){
     auto right=vectors.constFind(g.title);
-    if(right!=vectors.constEnd()&&Stories::semanticMatch(Semantic::cosine(left.value(),right.value()))){match=i;++semanticMerges;break;}
+    if(right!=vectors.constEnd()&&Stories::semanticMatch(Semantic::cosine(left.value(),right.value()))){match=i;++semanticMerges;semanticMatchUsed=true;break;}
    }
 #endif
   }
@@ -533,13 +534,21 @@ QVariantList NewsEngine::buildArticles() const {
    g.numbers=numbers;g.title=title;
 #endif
    groups.append(g);}
-  else {auto &g=groups[match];g.coverage.append(row);g.publishers.insert(publisher);}
+  else {auto &g=groups[match];g.coverage.append(row);g.publishers.insert(publisher);
+#ifdef CURRENT_WITH_E5
+   if(semanticMatchUsed)++g.semanticCoverageCount;
+#endif
+  }
  }
  #ifdef CURRENT_WITH_E5
  if(semanticMerges>0)qInfo()<<"Current: semantic coverage merges"<<semanticMerges;
 #endif
  QVariantList candidates;
- for(auto &g:groups){g.lead.insert("coverage",g.coverage);g.lead.insert("publisherCount",g.publishers.size());candidates.append(g.lead);}
+ for(auto &g:groups){
+#ifdef CURRENT_WITH_E5
+  g.lead.insert("semanticCoverageCount",g.semanticCoverageCount);
+#endif
+  g.lead.insert("coverage",g.coverage);g.lead.insert("publisherCount",g.publishers.size());candidates.append(g.lead);}
  if(mode=="headlines")std::stable_sort(candidates.begin(),candidates.end(),[now](const QVariant &x,const QVariant &y){
   auto importance=[now](const QVariant &v){auto m=v.toMap();double hours=qMax<qint64>(0,now-m.value("published").toLongLong())/3600.0;return 2.0*std::log(1.0+m.value("publisherCount").toInt())+2.0*std::exp(-hours/24.0);};return importance(x)>importance(y);
  });
