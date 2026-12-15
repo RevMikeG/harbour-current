@@ -37,4 +37,5 @@ ulimit -c 0
 exec ./harbour-current
 EOF
 tar -C "$out" -czf .build/neural/current-e5-process-app.tar.gz harbour-current current-neural-helper lib qml translations run-current.sh
-sha256sum .build/neural/current-e5-app.tar.gz
+tar -tzf .build/neural/current-e5-process-app.tar.gz | grep -x current-neural-helper
+sha256sum .build/neural/current-e5-process-app.tar.gz
