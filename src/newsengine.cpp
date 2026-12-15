@@ -31,6 +31,8 @@
 #include <QTextCodec>
 #include <QElapsedTimer>
 #include <QDebug>
+#include <QGuiApplication>
+#include <QFile>
 // Render feed markup to inert plain text, never load embedded resources.
 static QString feedText(QString html){
  html=html.left(256*1024);
@@ -589,7 +591,11 @@ void NewsEngine::fetchArticleHop(const QString &key,const QUrl &target,int redir
 }
 
 void NewsEngine::save(const QString &url){QSqlQuery q;q.prepare("UPDATE articles SET saved=1-saved WHERE url=?");q.addBindValue(url);q.exec();emit changed();}
-void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q.exec("DELETE FROM interests")||!q.exec("DELETE FROM interest_times")||!q.exec("DELETE FROM opened")||!q.exec("DELETE FROM semantic_events")){db.rollback();return;} db.commit();emit changed();}
+void NewsEngine::resetLearning(){if(!db.transaction())return; QSqlQuery q; if(!q.exec("DELETE FROM interests")||!q.exec("DELETE FROM interest_times")||!q.exec("DELETE FROM opened")||!q.exec("DELETE FROM semantic_events")){db.rollback();return;} if(!db.commit())return;
+#ifdef CURRENT_WITH_E5
+ resetSemantic();
+#endif
+ emit changed();}
 bool NewsEngine::hasPublication(const QString &name) const {
  for(const auto &s:allSources())if(s.name==name)return true;
  return false;
@@ -789,21 +795,34 @@ void NewsEngine::refreshDiscovery(){
 void NewsEngine::startSemantic(const QString &path){
  // Explicit developer opt-in, never enabled by the ordinary RPM.
  if(qgetenv("CURRENT_EXPERIMENTAL_E5")!="1")return;
- const auto model=QString::fromLocal8Bit(qgetenv("CURRENT_E5_MODEL"));
- const auto tokenizer=QString::fromLocal8Bit(qgetenv("CURRENT_E5_TOKENIZER"));
- const auto revision=QString::fromLocal8Bit(qgetenv("CURRENT_E5_REVISION"));
+ semanticEnabled=true;
+ semanticModel=QString::fromLocal8Bit(qgetenv("CURRENT_E5_MODEL"));
+ semanticTokenizer=QString::fromLocal8Bit(qgetenv("CURRENT_E5_TOKENIZER"));
+ semanticRevision=QString::fromLocal8Bit(qgetenv("CURRENT_E5_REVISION"));
+ semanticCachePath=path+"/embeddings.sqlite";
+ semanticIdle.setSingleShot(true);semanticIdle.setInterval(60000);
+ connect(&semanticIdle,&QTimer::timeout,this,[this](){
+  if(semanticWorker.isIdle()){
+   if(semanticWorker.stop())qInfo()<<"Current: semantic helper idle shutdown";
+   else {semanticBroken=true;semanticReady=false;vectors.clear();emit changed();}
+  }
+ });
+ connect(qGuiApp,&QGuiApplication::applicationStateChanged,this,[this](Qt::ApplicationState state){
+  if(state==Qt::ApplicationActive)scheduleSemantic();
+ });
  semanticTimer.setSingleShot(true);semanticTimer.setInterval(800);
  connect(&semanticTimer,&QTimer::timeout,this,[this](){if(mode=="personal")emit changed();scheduleSemantic();});
- connect(&semanticWorker,&EmbeddingWorker::initialized,this,[this](bool ok,const QString &error){semanticReady=ok;if(ok){qInfo()<<"Current: semantic engine ready";scheduleSemantic();}else {vectors.clear();qWarning()<<"Current: semantic engine unavailable; keyword fallback"<<error;emit changed();}});
+ connect(&semanticWorker,&EmbeddingWorker::initialized,this,[this](bool ok,const QString &error){semanticReady=ok;if(ok){qInfo()<<"Current: semantic engine ready";semanticIdle.start();scheduleSemantic();}else {semanticBroken=true;semanticIdle.stop();vectors.clear();qWarning()<<"Current: semantic engine unavailable; keyword fallback"<<error;emit changed();}});
  connect(&semanticWorker,&EmbeddingWorker::completed,this,[this](const QString &title,const QByteArray &bytes,const QString &){
   inFlight.remove(title);
   if(bytes.size()==384*4){QDataStream stream(bytes);stream.setByteOrder(QDataStream::LittleEndian);stream.setFloatingPointPrecision(QDataStream::SinglePrecision);Semantic::Vector v(384);for(float &x:v)stream>>x;if(stream.status()==QDataStream::Ok&&Semantic::normalize(v))vectors.insert(title,v);else failed.insert(title);}else failed.insert(title);
+  if(inFlight.isEmpty())semanticIdle.start();
   if(!semanticTimer.isActive())semanticTimer.start();
  });
- if(!semanticWorker.start(model,tokenizer,revision,path+"/embeddings.sqlite"))qWarning()<<"Current: semantic configuration incomplete; keyword fallback";
+ qInfo()<<"Current: semantic helper configured (lazy startup)";
 }
 void NewsEngine::scheduleSemantic(){
- if(!semanticReady||mode!="personal"||pending>0)return;
+ if(!semanticEnabled||semanticBroken||mode!="personal"||pending>0||qGuiApp->applicationState()!=Qt::ApplicationActive)return;
  QStringList wanted;QSet<QString> seen;
  auto collect=[&](QSqlQuery &q){while(q.next()){auto t=q.value(0).toString();if(!seen.contains(t)){wanted.append(t);seen.insert(t);}}};
  QSqlQuery history("SELECT title FROM semantic_events WHERE ABS(weight)>=0.1 ORDER BY updated DESC LIMIT 200");collect(history);
@@ -811,7 +830,27 @@ void NewsEngine::scheduleSemantic(){
  QSqlQuery candidates("SELECT title FROM articles ORDER BY published DESC LIMIT 600");collect(candidates);
  for(auto it=vectors.begin();it!=vectors.end();)if(!seen.contains(it.key()))it=vectors.erase(it);else ++it;
  for(auto it=failed.begin();it!=failed.end();)if(!seen.contains(*it))it=failed.erase(it);else ++it;
- for(const auto &title:wanted){if(title.isEmpty()||title.toUtf8().size()>16384||vectors.contains(title)||inFlight.contains(title)||failed.contains(title))continue;if(inFlight.size()>=16)break;if(semanticWorker.request(title,title))inFlight.insert(title);}
+ for(const auto &title:wanted){if(title.isEmpty()||title.toUtf8().size()>16384||vectors.contains(title)||inFlight.contains(title)||failed.contains(title))continue;if(inFlight.size()>=16)break;
+  if(!semanticWorker.isRunning()){
+   if(!semanticWorker.start(semanticModel,semanticTokenizer,semanticRevision,semanticCachePath)){semanticBroken=true;semanticReady=false;vectors.clear();qWarning()<<"Current: semantic configuration incomplete; keyword fallback";emit changed();}
+   return;
+  }
+  if(!semanticWorker.isReady())return;
+  if(semanticWorker.request(title,title)){semanticIdle.stop();inFlight.insert(title);}}
+}
+void NewsEngine::resetSemantic(){
+ semanticIdle.stop();semanticTimer.stop();
+ bool stopped=semanticWorker.stop();
+ semanticReady=false;vectors.clear();inFlight.clear();failed.clear();
+ const auto cachePath=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/embeddings.sqlite";
+ bool removed=stopped;
+ if(stopped)for(const auto &suffix:QStringList{"","-wal","-shm","-journal"}){
+  const auto file=cachePath+suffix;
+  if(QFile::exists(file)&&!QFile::remove(file))removed=false;
+ }
+ semanticBroken=!removed;
+ if(removed)qInfo()<<"Current: semantic cache reset";
+ else qWarning()<<"Current: semantic cache reset incomplete; keyword fallback";
 }
 std::vector<Semantic::Example> NewsEngine::semanticHistory() const{
  std::vector<Semantic::Example> result;const auto now=(QDateTime::currentMSecsSinceEpoch()/1000);
