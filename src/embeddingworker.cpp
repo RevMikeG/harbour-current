@@ -1,68 +1,74 @@
 #include "embeddingworker.h"
-#include "embeddingcache.h"
-#include "e5encoder.h"
-#include <QTimer>
-#include <QDataStream>
-#include <QIODevice>
-#include <exception>
+#include <QCoreApplication>
+#include <QFileInfo>
+#include <QDir>
+#include <QProcessEnvironment>
 #include <QDebug>
-#include <QElapsedTimer>
-namespace {
-struct State {
- std::unique_ptr<E5Encoder> encoder;
- std::unique_ptr<EmbeddingCache> cache;
- QString revision;
-};
-class WorkerContext : public QObject {
-public:
- State state;
-};
+EmbeddingWorker::EmbeddingWorker(QObject *parent):QObject(parent){
+ deadline.setSingleShot(true);
+ connect(&deadline,&QTimer::timeout,this,[this](){fail("Neural helper timeout");});
+ connect(&process,&QProcess::readyReadStandardOutput,this,&EmbeddingWorker::receive);
+ connect(&process,&QProcess::readyReadStandardError,this,[this](){auto data=process.readAllStandardError();if(!data.isEmpty())qInfo().noquote()<<QString::fromUtf8(data).trimmed();});
+ connect(&process,static_cast<void(QProcess::*)(int,QProcess::ExitStatus)>(&QProcess::finished),this,[this](int,QProcess::ExitStatus){if(running)fail("Neural helper exited");});
+ connect(&process,static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::error),this,[this](QProcess::ProcessError){if(running)fail("Neural helper process error");});
 }
-EmbeddingWorker::EmbeddingWorker(QObject *parent):QObject(parent){}
 EmbeddingWorker::~EmbeddingWorker(){stop();}
 bool EmbeddingWorker::start(const QString &model,const QString &tokenizer,const QString &revision,const QString &cachePath){
- if(context||revision.isEmpty()||model.isEmpty()||tokenizer.isEmpty()||cachePath.isEmpty())return false;
- auto token=std::make_shared<std::atomic<bool>>(false);cancelled=token;
- auto ctx=new WorkerContext;context=ctx;ctx->moveToThread(&thread);
- connect(&thread,&QThread::finished,ctx,&QObject::deleteLater);
- thread.start();
- QTimer::singleShot(0,ctx,[this,ctx,token,model,tokenizer,revision,cachePath](){
-  if(token->load())return;
-  std::string error;
-  ctx->state.revision=EmbeddingCache::identity(model,tokenizer,revision);
-  if(!ctx->state.revision.isEmpty())ctx->state.cache.reset(new EmbeddingCache(cachePath));
-  bool ok=false;
-  try {ctx->state.encoder.reset(new E5Encoder);ok=ctx->state.encoder->load(model.toStdString(),tokenizer.toStdString(),error);}
-  catch(const std::exception &e){error=e.what();}
-  auto message=QString::fromStdString(error);
-  QTimer::singleShot(0,this,[this,token,ok,message](){if(token->load())return;initializedOk=ok;emit initialized(ok,message);});
- });
+ if(running||process.state()!=QProcess::NotRunning||model.isEmpty()||tokenizer.isEmpty()||revision.isEmpty()||cachePath.isEmpty())return false;
+ const auto root=QCoreApplication::applicationDirPath();
+ const auto helper=QDir(root).filePath("current-neural-helper");
+ if(!QFileInfo(helper).isExecutable())return false;
+ auto env=QProcessEnvironment::systemEnvironment();
+ env.insert("LD_LIBRARY_PATH",QDir(root).filePath("lib"));
+ env.remove("LD_PRELOAD");
+ process.setProcessEnvironment(env);
+ running=true;ready=false;buffer.clear();
+ deadline.start(30000);
+ process.start(helper,QStringList{model,tokenizer,revision,cachePath});
  return true;
 }
 bool EmbeddingWorker::request(const QString &id,const QString &headline){
- if(!context||!initializedOk||queued>=32||id.isEmpty()||headline.isEmpty()||headline.toUtf8().size()>16384)return false;
- ++queued;auto ctx=static_cast<WorkerContext*>(context);auto token=cancelled;
- QTimer::singleShot(0,ctx,[this,ctx,token,id,headline](){
-  if(token->load())return;
-  QElapsedTimer elapsed;elapsed.start();
-  auto &state=ctx->state;Semantic::Vector v;
-  if(state.cache)v=state.cache->get(state.revision,headline);
-  const bool hit=!v.empty();
-  std::string error;
-  if(v.empty()){
-   v=state.encoder->encode(headline.toUtf8().toStdString(),error);
-   if(!v.empty()&&!token->load()&&state.cache)state.cache->put(state.revision,headline,v);
+ if(!running||!ready||id.isEmpty()||headline.isEmpty()||headline.toUtf8().size()>16384||queue.size()+(!active.isEmpty())>=32)return false;
+ queue.enqueue(qMakePair(id,headline));pump();return true;
+}
+void EmbeddingWorker::pump(){
+ if(!running||!ready||!active.isEmpty()||queue.isEmpty())return;
+ auto job=queue.dequeue();active=job.first;
+ auto line=job.second.toUtf8().toBase64()+"\n";
+ deadline.start(15000);
+ if(process.write(line)!=line.size())fail("Neural helper write failed");
+}
+void EmbeddingWorker::receive(){
+ buffer+=process.readAllStandardOutput();
+ if(!running){buffer.clear();return;}
+ if(buffer.size()>8192){fail("Neural helper output exceeded limit");return;}
+ int end;
+ while(running&&(end=buffer.indexOf('\n'))>=0){
+  auto line=buffer.left(end);buffer.remove(0,end+1);
+  if(!ready){
+   if(line!="READY 1"){fail("Neural helper initialization failed");return;}
+   deadline.stop();ready=true;emit initialized(true,QString());pump();continue;
   }
-  qInfo()<<"Current: semantic"<<(hit?"cache hit":"inference")<<"ok"<<(!v.empty())<<"ms"<<elapsed.elapsed();
-  QByteArray bytes;QDataStream stream(&bytes,QIODevice::WriteOnly);stream.setByteOrder(QDataStream::LittleEndian);stream.setFloatingPointPrecision(QDataStream::SinglePrecision);
-  for(float x:v)stream<<x;
-  auto message=QString::fromStdString(error);
-  QTimer::singleShot(0,this,[this,token,id,bytes,message](){if(token->load())return;--queued;emit completed(id,bytes,message);});
- });
- return true;
+  if(active.isEmpty()){fail("Unexpected neural helper response");return;}
+  QByteArray bytes;QString error;
+  if(line=="ERR")error="Inference failed";
+  else if(line.startsWith("OK ")){
+   auto encoded=line.mid(3);bytes=QByteArray::fromBase64(encoded);
+   if(bytes.size()!=1536||bytes.toBase64()!=encoded){fail("Invalid neural helper vector");return;}
+  }else{fail("Invalid neural helper protocol");return;}
+  deadline.stop();auto id=active;active.clear();emit completed(id,bytes,error);pump();
+ }
+}
+void EmbeddingWorker::fail(const QString &reason){
+ if(!running)return;
+ running=false;ready=false;deadline.stop();buffer.clear();
+ auto id=active;active.clear();auto pending=queue;queue.clear();
+ if(process.state()!=QProcess::NotRunning)process.kill();
+ emit initialized(false,reason);
+ if(!id.isEmpty())emit completed(id,QByteArray(),reason);
+ while(!pending.isEmpty())emit completed(pending.dequeue().first,QByteArray(),reason);
 }
 void EmbeddingWorker::stop(){
- if(!context)return;
- cancelled->store(true);thread.quit();thread.wait();
- context=nullptr;queued=0;initializedOk=false;cancelled.reset();
+ running=false;ready=false;deadline.stop();active.clear();queue.clear();buffer.clear();
+ if(process.state()!=QProcess::NotRunning){process.kill();process.waitForFinished(1000);}
 }
