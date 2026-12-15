@@ -4,9 +4,10 @@
 #include <QTimer>
 #include <QDataStream>
 #include <QIODevice>
+#include <exception>
 namespace {
 struct State {
- E5Encoder encoder;
+ std::unique_ptr<E5Encoder> encoder;
  std::unique_ptr<EmbeddingCache> cache;
  QString revision;
 };
@@ -26,9 +27,11 @@ bool EmbeddingWorker::start(const QString &model,const QString &tokenizer,const 
  QTimer::singleShot(0,ctx,[this,ctx,token,model,tokenizer,revision,cachePath](){
   if(token->load())return;
   std::string error;
-  ctx->state.revision=revision;
-  ctx->state.cache.reset(new EmbeddingCache(cachePath));
-  bool ok=ctx->state.encoder.load(model.toStdString(),tokenizer.toStdString(),error);
+  ctx->state.revision=EmbeddingCache::identity(model,tokenizer,revision);
+  if(!ctx->state.revision.isEmpty())ctx->state.cache.reset(new EmbeddingCache(cachePath));
+  bool ok=false;
+  try {ctx->state.encoder.reset(new E5Encoder);ok=ctx->state.encoder->load(model.toStdString(),tokenizer.toStdString(),error);}
+  catch(const std::exception &e){error=e.what();}
   auto message=QString::fromStdString(error);
   QTimer::singleShot(0,this,[this,token,ok,message](){if(token->load())return;initializedOk=ok;emit initialized(ok,message);});
  });
@@ -43,7 +46,7 @@ bool EmbeddingWorker::request(const QString &id,const QString &headline){
   if(state.cache)v=state.cache->get(state.revision,headline);
   std::string error;
   if(v.empty()){
-   v=state.encoder.encode(headline.toUtf8().toStdString(),error);
+   v=state.encoder->encode(headline.toUtf8().toStdString(),error);
    if(!v.empty()&&!token->load()&&state.cache)state.cache->put(state.revision,headline,v);
   }
   QByteArray bytes;QDataStream stream(&bytes,QIODevice::WriteOnly);stream.setByteOrder(QDataStream::LittleEndian);stream.setFloatingPointPrecision(QDataStream::SinglePrecision);
