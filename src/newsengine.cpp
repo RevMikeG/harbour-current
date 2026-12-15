@@ -467,7 +467,8 @@ QVariantList NewsEngine::buildArticles() const {
  for(const auto &s:allSources())if(sourceActive(s,selectedRegion,selectedCountry,selectedLanguages,restrict,disabled,enabled)){allowed.insert(s.name);if(localSource(s,selectedCountry,selectedRegion))local.insert(s.name);}
  const auto followed=followedSources();const auto terms=topics();
 #ifdef CURRENT_WITH_E5
- const auto history=mode=="personal"&&semanticReady&&neuralRecommendations()?semanticHistory():std::vector<Semantic::Example>{};
+ const bool useNeuralRanking=mode=="personal"&&semanticReady&&neuralRecommendations();
+ const auto history=useNeuralRanking?semanticHistory():std::vector<Semantic::Example>{};
 #endif
  const bool excludeRead=hideRead()&&mode!="saved";
  const auto editionLanguage=language();const bool discovery=discoveryEnabled()&&(!restrict||selectedLanguages.contains(editionLanguage));
@@ -490,7 +491,7 @@ QVariantList NewsEngine::buildArticles() const {
   
   double semanticBoost=0;
 #ifdef CURRENT_WITH_E5
-  if(mode=="personal"&&semanticReady&&neuralRecommendations()){auto it=vectors.constFind(a.value(1).toString());if(it!=vectors.constEnd())semanticBoost=Semantic::maxRankingContribution*Semantic::relevance(it.value(),history);}
+  if(useNeuralRanking){auto it=vectors.constFind(a.value(1).toString());if(it!=vectors.constEnd())semanticBoost=Semantic::maxRankingContribution*Semantic::relevance(it.value(),history);}
 #endif
   double age=qMax<qint64>(0,now-a.value(3).toLongLong())/3600.0;
   result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2).toString().startsWith("GDELT:")?publisherOf(a.value(2).toString()):a.value(2).toString()},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())+semanticBoost},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())+semanticBoost},{"semanticBoost",semanticBoost},{"read",!a.value(5).isNull()},{"summary",a.value(6).toString().simplified().left(320)}});
