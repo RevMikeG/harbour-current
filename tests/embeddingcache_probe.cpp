@@ -1,6 +1,7 @@
 #include "../src/embeddingcache.h"
 #include <QCoreApplication>
 #include <QTemporaryDir>
+#include <QDir>
 #include <QFile>
 #include <QSqlQuery>
 #include <QCryptographicHash>
@@ -13,7 +14,7 @@ static void write(const QString &path,const QByteArray &data){QFile f(path);chec
 int main(int argc,char **argv){
  QCoreApplication app(argc,argv);QTemporaryDir dir;
  check(dir.isValid(),"temporary test directory");
- auto model=dir.filePath("model"),token=dir.filePath("token"),db=dir.filePath("cache.sqlite");
+ auto model=QDir(dir.path()).filePath("model"),token=QDir(dir.path()).filePath("token"),db=QDir(dir.path()).filePath("cache.sqlite");
  write(model,"model-a");write(token,"token-a");
  auto id=EmbeddingCache::identity(model,token,"revision");
  check(id.size()==64&&id==EmbeddingCache::identity(model,token,"revision"),"stable model identity");
@@ -21,7 +22,7 @@ int main(int argc,char **argv){
  check(id!=id2,"changed model invalidates namespace");
  write(token,"token-b");check(id2!=EmbeddingCache::identity(model,token,"revision"),"changed tokenizer invalidates namespace");
  check(id2!=EmbeddingCache::identity(model,token,"other"),"revision changes identity");
- check(EmbeddingCache::identity(dir.filePath("missing"),token,"revision").isEmpty(),"missing artifact rejected");
+ check(EmbeddingCache::identity(QDir(dir.path()).filePath("missing"),token,"revision").isEmpty(),"missing artifact rejected");
  Semantic::Vector v(384,0);v[0]=1;
  {
  EmbeddingCache cache(db);check(cache.ready(),"cache opened");check(cache.get(id,"headline").empty(),"initial miss");
