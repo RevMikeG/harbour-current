@@ -13,6 +13,9 @@ DISTFILES += qml/harbour-current.qml qml/pages/NewsPage.qml qml/cover/CoverPage.
 
 # Experimental native inference; never enabled by default.
 contains(CONFIG, current_e5) {
+ CONFIG -= c++11
+ CONFIG += c++17
+ QMAKE_CXXFLAGS += -std=c++17
  DEFINES += CURRENT_WITH_E5
  SOURCES += src/e5encoder.cpp src/embeddingworker.cpp src/embeddingcache.cpp
  HEADERS += src/e5encoder.h src/embeddingworker.h src/embeddingcache.h src/semantic.h
