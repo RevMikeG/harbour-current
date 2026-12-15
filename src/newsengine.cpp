@@ -431,7 +431,7 @@ QVariantList NewsEngine::buildArticles() const {
   
   double semanticBoost=0;
 #ifdef CURRENT_WITH_E5
-  if(mode=="personal"&&semanticReady){auto it=vectors.constFind(a.value(1).toString());if(it!=vectors.constEnd())semanticBoost=3.0*Semantic::relevance(it.value(),history);}
+  if(mode=="personal"&&semanticReady){auto it=vectors.constFind(a.value(1).toString());if(it!=vectors.constEnd())semanticBoost=Semantic::maxRankingContribution*Semantic::relevance(it.value(),history);}
 #endif
   double age=qMax<qint64>(0,now-a.value(3).toLongLong())/3600.0;
   result.append(QVariantMap{{"url",a.value(0)},{"title",a.value(1)},{"source",a.value(2).toString().startsWith("GDELT:")?publisherOf(a.value(2).toString()):a.value(2).toString()},{"publisher",publisherOf(a.value(2).toString())},{"published",a.value(3)},{"saved",a.value(4)},{"score",Ranking::score(score,tokens.size(),age,!a.value(5).isNull())+semanticBoost},{"reasons",reasons},{"affinity",score/qMax(1,tokens.size())+semanticBoost},{"semanticBoost",semanticBoost},{"read",!a.value(5).isNull()},{"summary",a.value(6).toString().simplified().left(320)}});
@@ -794,23 +794,24 @@ void NewsEngine::startSemantic(const QString &path){
  const auto revision=QString::fromLocal8Bit(qgetenv("CURRENT_E5_REVISION"));
  semanticTimer.setSingleShot(true);semanticTimer.setInterval(800);
  connect(&semanticTimer,&QTimer::timeout,this,[this](){if(mode=="personal")emit changed();scheduleSemantic();});
- connect(&semanticWorker,&EmbeddingWorker::initialized,this,[this](bool ok,const QString &){semanticReady=ok;if(ok)scheduleSemantic();});
+ connect(&semanticWorker,&EmbeddingWorker::initialized,this,[this](bool ok,const QString &error){semanticReady=ok;if(ok)scheduleSemantic();else qWarning()<<"Current: semantic engine unavailable; keyword fallback"<<error;});
  connect(&semanticWorker,&EmbeddingWorker::completed,this,[this](const QString &title,const QByteArray &bytes,const QString &){
   inFlight.remove(title);
   if(bytes.size()==384*4){QDataStream stream(bytes);stream.setByteOrder(QDataStream::LittleEndian);stream.setFloatingPointPrecision(QDataStream::SinglePrecision);Semantic::Vector v(384);for(float &x:v)stream>>x;if(stream.status()==QDataStream::Ok&&Semantic::normalize(v))vectors.insert(title,v);else failed.insert(title);}else failed.insert(title);
   if(!semanticTimer.isActive())semanticTimer.start();
  });
- semanticWorker.start(model,tokenizer,revision,path+"/embeddings.sqlite");
+ if(!semanticWorker.start(model,tokenizer,revision,path+"/embeddings.sqlite"))qWarning()<<"Current: semantic configuration incomplete; keyword fallback";
 }
 void NewsEngine::scheduleSemantic(){
- if(!semanticReady||mode!="personal")return;
+ if(!semanticReady||mode!="personal"||pending>0)return;
  QStringList wanted;QSet<QString> seen;
  auto collect=[&](QSqlQuery &q){while(q.next()){auto t=q.value(0).toString();if(!seen.contains(t)){wanted.append(t);seen.insert(t);}}};
- QSqlQuery history("SELECT title FROM semantic_events ORDER BY updated DESC LIMIT 200");collect(history);
+ QSqlQuery history("SELECT title FROM semantic_events WHERE ABS(weight)>=0.1 ORDER BY updated DESC LIMIT 200");collect(history);
+ if(wanted.isEmpty()){vectors.clear();failed.clear();return;}
  QSqlQuery candidates("SELECT title FROM articles ORDER BY published DESC LIMIT 600");collect(candidates);
  for(auto it=vectors.begin();it!=vectors.end();)if(!seen.contains(it.key()))it=vectors.erase(it);else ++it;
  for(auto it=failed.begin();it!=failed.end();)if(!seen.contains(*it))it=failed.erase(it);else ++it;
- for(const auto &title:wanted){if(vectors.contains(title)||inFlight.contains(title)||failed.contains(title))continue;if(inFlight.size()>=16)break;if(semanticWorker.request(title,title))inFlight.insert(title);}
+ for(const auto &title:wanted){if(title.isEmpty()||title.toUtf8().size()>16384||vectors.contains(title)||inFlight.contains(title)||failed.contains(title))continue;if(inFlight.size()>=16)break;if(semanticWorker.request(title,title))inFlight.insert(title);}
 }
 std::vector<Semantic::Example> NewsEngine::semanticHistory() const{
  std::vector<Semantic::Example> result;const auto now=(QDateTime::currentMSecsSinceEpoch()/1000);
