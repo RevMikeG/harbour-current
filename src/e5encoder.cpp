@@ -79,7 +79,7 @@ bool E5Encoder::load(const std::string &model,const std::string &tokenizer,std::
  (void)model;(void)tokenizer;error="Neural backend not compiled";return false;
 #endif
 }
-Semantic::Vector E5Encoder::encode(const std::string &headline,std::string &error){
+std::vector<int64_t> E5Encoder::tokenIds(const std::string &headline,std::string &error){
 #ifdef CURRENT_WITH_E5
  try{
   if(!ready())throw std::runtime_error("Model unavailable");
@@ -92,6 +92,18 @@ Semantic::Vector E5Encoder::encode(const std::string &headline,std::string &erro
   std::vector<int64_t> ids{0};
   for(int p:pieces){if(ids.size()>=511)break;ids.push_back(p==0?3:int64_t(p)+1);}
   ids.push_back(2);
+  error.clear();return ids;
+ }catch(const std::exception &e){error=e.what();return {};}
+#else
+ (void)headline;error="Neural backend not compiled";return {};
+#endif
+}
+Semantic::Vector E5Encoder::encode(const std::string &headline,std::string &error){
+#ifdef CURRENT_WITH_E5
+ try{
+  if(!ready())throw std::runtime_error("Model unavailable");
+  auto ids=tokenIds(headline,error);
+  if(ids.empty())throw std::runtime_error(error);
   std::vector<int64_t> mask(ids.size(),1);
   int64_t shape[]={1,int64_t(ids.size())};
   auto memory=Ort::MemoryInfo::CreateCpu(OrtArenaAllocator,OrtMemTypeDefault);
