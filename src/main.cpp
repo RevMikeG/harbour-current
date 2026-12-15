@@ -9,11 +9,12 @@
 #include <QUrl>
 #include "newsengine.h"
 int main(int argc,char **argv) {
-    QScopedPointer<QGuiApplication> app(SailfishApp::application(argc,argv));
     QString developmentRoot;
 #ifdef CURRENT_WITH_E5
     developmentRoot=QString::fromLocal8Bit(qgetenv("CURRENT_DEV_ROOT"));
 #endif
+    QScopedPointer<QGuiApplication> app(developmentRoot.isEmpty()?SailfishApp::application(argc,argv):new QGuiApplication(argc,argv));
+    if(!developmentRoot.isEmpty())qInfo()<<"Current: direct Qt development startup";
     const QString identity=developmentRoot.isEmpty()?"harbour-current":"harbour-current-e5-dev";
     app->setOrganizationName(identity);
     app->setApplicationName(identity);
@@ -26,9 +27,11 @@ int main(int argc,char **argv) {
     else qWarning()<<"Current: English catalogue missing";
     if(QLocale::system().language()==QLocale::German && local.load("harbour-current-de",directory))app->installTranslator(&local);
     NewsEngine engine;
-    QScopedPointer<QQuickView> view(SailfishApp::createView());
+    QScopedPointer<QQuickView> view(developmentRoot.isEmpty()?SailfishApp::createView():new QQuickView);
+    if(!developmentRoot.isEmpty())view->setResizeMode(QQuickView::SizeRootObjectToView);
     view->rootContext()->setContextProperty("news", &engine);
     view->setSource(resource("qml/harbour-current.qml"));
-    view->show();
+    if(view->status()==QQuickView::Error)return 1;
+    if(developmentRoot.isEmpty())view->show();else view->showFullScreen();
     return app->exec();
 }
