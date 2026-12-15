@@ -18,15 +18,18 @@ inline double cosine(const Vector &a,const Vector &b){
  return std::max(-1.0,std::min(1.0,ab/std::sqrt(aa*bb)));
 }
 struct Example {Vector embedding;double weight;};
+// Exploratory topical relevance floor; not a same-event classifier.
+constexpr double relevanceFloor=0.80;
+constexpr double maxRankingContribution=1.0;
 inline double relevance(const Vector &article,const std::vector<Example> &history){
  double positive=0,negative=0;
  for(const auto &e:history){
  if(!std::isfinite(e.weight)||e.embedding.size()!=article.size())continue;
- double similarity=std::max(0.0,(cosine(article,e.embedding)-0.45)/0.55);
+ double similarity=std::max(0.0,(cosine(article,e.embedding)-relevanceFloor)/(1.0-relevanceFloor));
  double strength=std::min(1.0,std::abs(e.weight)/6.0);
  if(e.weight>0)positive=std::max(positive,similarity*strength);
  if(e.weight<0)negative=std::max(negative,similarity*strength);
  }
- return positive-negative;
+ return std::max(-1.0,std::min(1.0,positive-negative));
 }
 }
