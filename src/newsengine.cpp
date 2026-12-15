@@ -449,7 +449,11 @@ QVariantList NewsEngine::buildArticles() const {
  if(mode=="personal")std::stable_sort(result.begin(),result.end(),[](const QVariant &a,const QVariant &b){return a.toMap().value("score").toDouble()>b.toMap().value("score").toDouble();});
  if(mode=="saved"||mode=="following")return result;
  // Group against a fixed representative, not a transitive chain of loosely related stories.
- struct Group { QVariantMap lead; QSet<QString> tokens; QVariantList coverage; QSet<QString> publishers; };
+ struct Group { QVariantMap lead; QSet<QString> tokens; QVariantList coverage; QSet<QString> publishers;
+#ifdef CURRENT_WITH_E5
+ QSet<QString> numbers; QString title;
+#endif
+ };
  QVector<Group> groups;
 #ifdef CURRENT_WITH_E5
  int semanticMerges=0;
@@ -458,18 +462,27 @@ QVariantList NewsEngine::buildArticles() const {
   auto row=entry.toMap(); auto tokens=words(row.value("title").toString());
   const auto publisher=publisherOf(row.value("source").toString());
   int match=-1;
+#ifdef CURRENT_WITH_E5
+  const auto title=row.value("title").toString();
+  const auto numbers=storyNumbers(title);
+  const auto left=vectors.constFind(title);
+#endif
   for(int i=0;i<groups.size();++i){
    const auto &g=groups.at(i);
    double hours=(row.value("published").toLongLong()-g.lead.value("published").toLongLong())/3600.0;
    if(Stories::sameEvent(tokens,g.tokens,hours)){match=i;break;}
 #ifdef CURRENT_WITH_E5
-   if(semanticReady&&!semanticBroken&&Stories::semanticCandidate(tokens,g.tokens,storyNumbers(row.value("title").toString()),storyNumbers(g.lead.value("title").toString()),hours,publisher!=publisherOf(g.lead.value("source").toString()))){
-    auto left=vectors.constFind(row.value("title").toString()),right=vectors.constFind(g.lead.value("title").toString());
-    if(left!=vectors.constEnd()&&right!=vectors.constEnd()&&Stories::semanticMatch(Semantic::cosine(left.value(),right.value()))){match=i;++semanticMerges;break;}
+   if(semanticReady&&!semanticBroken&&left!=vectors.constEnd()&&Stories::semanticCandidate(tokens,g.tokens,numbers,g.numbers,hours,publisher!=publisherOf(g.lead.value("source").toString()))){
+    auto right=vectors.constFind(g.title);
+    if(right!=vectors.constEnd()&&Stories::semanticMatch(Semantic::cosine(left.value(),right.value()))){match=i;++semanticMerges;break;}
    }
 #endif
   }
-  if(match<0){Group g;g.lead=row;g.tokens=tokens;g.coverage.append(row);g.publishers.insert(publisher);groups.append(g);}
+  if(match<0){Group g;g.lead=row;g.tokens=tokens;g.coverage.append(row);g.publishers.insert(publisher);
+#ifdef CURRENT_WITH_E5
+   g.numbers=numbers;g.title=title;
+#endif
+   groups.append(g);}
   else {auto &g=groups[match];g.coverage.append(row);g.publishers.insert(publisher);}
  }
  #ifdef CURRENT_WITH_E5
@@ -859,7 +872,7 @@ void NewsEngine::scheduleSemantic(){
  if(candidates.exec()){
   int count=0;
   while(count<600&&candidates.next()){
-   if(!allowed.contains(candidates.value(1).toString()))continue;
+   if(!allowed.contains(candidates.value(1).toString())&&(mode=="local"||!discoverySource(candidates.value(1).toString(),language(),discoveryEnabled()&&(!restrict||languages.contains(language())))))continue;
    auto title=candidates.value(0).toString();
    if(!seen.contains(title)){wanted.append(title);seen.insert(title);++count;}
   }
