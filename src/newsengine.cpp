@@ -39,6 +39,14 @@ static QString feedText(QString html){
  html.remove(QRegularExpression("<(script|style|iframe|object)\\b[^>]*>[\\s\\S]*?</\\1\\s*>",QRegularExpression::CaseInsensitiveOption));
  return QTextDocumentFragment::fromHtml(html).toPlainText().trimmed().left(64000);
 }
+#ifdef CURRENT_WITH_E5
+static QSet<QString> storyNumbers(const QString &title){
+ QSet<QString> numbers;
+ auto matches=QRegularExpression("[0-9]+").globalMatch(title);
+ while(matches.hasNext())numbers.insert(matches.next().captured());
+ return numbers;
+}
+#endif
 static QString publisherOf(const QString &source){
  if(source.startsWith("GDELT:"))return source.section(':',2);
  if(source.startsWith("BBC "))return "BBC";
@@ -443,6 +451,9 @@ QVariantList NewsEngine::buildArticles() const {
  // Group against a fixed representative, not a transitive chain of loosely related stories.
  struct Group { QVariantMap lead; QSet<QString> tokens; QVariantList coverage; QSet<QString> publishers; };
  QVector<Group> groups;
+#ifdef CURRENT_WITH_E5
+ int semanticMerges=0;
+#endif
  for(const auto &entry:result){
   auto row=entry.toMap(); auto tokens=words(row.value("title").toString());
   const auto publisher=publisherOf(row.value("source").toString());
@@ -451,10 +462,19 @@ QVariantList NewsEngine::buildArticles() const {
    const auto &g=groups.at(i);
    double hours=(row.value("published").toLongLong()-g.lead.value("published").toLongLong())/3600.0;
    if(Stories::sameEvent(tokens,g.tokens,hours)){match=i;break;}
+#ifdef CURRENT_WITH_E5
+   if(semanticReady&&!semanticBroken&&Stories::semanticCandidate(tokens,g.tokens,storyNumbers(row.value("title").toString()),storyNumbers(g.lead.value("title").toString()),hours,publisher!=publisherOf(g.lead.value("source").toString()))){
+    auto left=vectors.constFind(row.value("title").toString()),right=vectors.constFind(g.lead.value("title").toString());
+    if(left!=vectors.constEnd()&&right!=vectors.constEnd()&&Stories::semanticMatch(Semantic::cosine(left.value(),right.value()))){match=i;++semanticMerges;break;}
+   }
+#endif
   }
   if(match<0){Group g;g.lead=row;g.tokens=tokens;g.coverage.append(row);g.publishers.insert(publisher);groups.append(g);}
   else {auto &g=groups[match];g.coverage.append(row);g.publishers.insert(publisher);}
  }
+ #ifdef CURRENT_WITH_E5
+ if(semanticMerges>0)qInfo()<<"Current: semantic coverage merges"<<semanticMerges;
+#endif
  QVariantList candidates;
  for(auto &g:groups){g.lead.insert("coverage",g.coverage);g.lead.insert("publisherCount",g.publishers.size());candidates.append(g.lead);}
  if(mode=="headlines")std::stable_sort(candidates.begin(),candidates.end(),[now](const QVariant &x,const QVariant &y){
@@ -811,7 +831,7 @@ void NewsEngine::startSemantic(const QString &path){
   if(state==Qt::ApplicationActive)scheduleSemantic();
  });
  semanticTimer.setSingleShot(true);semanticTimer.setInterval(800);
- connect(&semanticTimer,&QTimer::timeout,this,[this](){if(mode=="personal")emit changed();scheduleSemantic();});
+ connect(&semanticTimer,&QTimer::timeout,this,[this](){if(mode=="personal"||mode=="headlines"||mode=="local")emit changed();scheduleSemantic();});
  connect(&semanticWorker,&EmbeddingWorker::initialized,this,[this](bool ok,const QString &error){semanticReady=ok;if(ok){qInfo()<<"Current: semantic engine ready";semanticIdle.start();scheduleSemantic();}else {semanticBroken=true;semanticIdle.stop();vectors.clear();qWarning()<<"Current: semantic engine unavailable; keyword fallback"<<error;emit changed();}});
  connect(&semanticWorker,&EmbeddingWorker::completed,this,[this](const QString &title,const QByteArray &bytes,const QString &){
   inFlight.remove(title);
@@ -822,12 +842,28 @@ void NewsEngine::startSemantic(const QString &path){
  qInfo()<<"Current: semantic helper configured (lazy startup)";
 }
 void NewsEngine::scheduleSemantic(){
- if(!semanticEnabled||semanticBroken||mode!="personal"||pending>0||qGuiApp->applicationState()!=Qt::ApplicationActive)return;
+ if(!semanticEnabled||semanticBroken||(mode!="personal"&&mode!="headlines"&&mode!="local")||pending>0||qGuiApp->applicationState()!=Qt::ApplicationActive)return;
  QStringList wanted;QSet<QString> seen;
  auto collect=[&](QSqlQuery &q){while(q.next()){auto t=q.value(0).toString();if(!seen.contains(t)){wanted.append(t);seen.insert(t);}}};
  QSqlQuery history("SELECT title FROM semantic_events WHERE ABS(weight)>=0.1 ORDER BY updated DESC LIMIT 200");collect(history);
- if(wanted.isEmpty()){vectors.clear();failed.clear();return;}
- QSqlQuery candidates("SELECT title FROM articles ORDER BY published DESC LIMIT 600");collect(candidates);
+ // Coverage is useful before any personal feedback. Only recent enabled sources
+ // participate in the bounded candidate set; feedback remains separate.
+ const auto disabled=QSettings().value("disabledSources").toStringList();
+ const auto enabled=QSettings().value("enabledOptionalSources").toStringList();
+ const auto selectedRegion=region(),selectedCountry=editionCountry();
+ const auto languages=preferredLanguages();const bool restrict=restrictLanguages();
+ QSet<QString> allowed;
+ for(const auto &source:allSources())if(sourceActive(source,selectedRegion,selectedCountry,languages,restrict,disabled,enabled)&&(mode!="local"||localSource(source,selectedCountry,selectedRegion)))allowed.insert(source.name);
+ QSqlQuery candidates;candidates.prepare("SELECT title,source FROM articles WHERE published>=? ORDER BY published DESC,url");
+ candidates.addBindValue(QDateTime::currentMSecsSinceEpoch()/1000-48*3600);
+ if(candidates.exec()){
+  int count=0;
+  while(count<600&&candidates.next()){
+   if(!allowed.contains(candidates.value(1).toString()))continue;
+   auto title=candidates.value(0).toString();
+   if(!seen.contains(title)){wanted.append(title);seen.insert(title);++count;}
+  }
+ }
  for(auto it=vectors.begin();it!=vectors.end();)if(!seen.contains(it.key()))it=vectors.erase(it);else ++it;
  for(auto it=failed.begin();it!=failed.end();)if(!seen.contains(*it))it=failed.erase(it);else ++it;
  for(const auto &title:wanted){if(title.isEmpty()||title.toUtf8().size()>16384||vectors.contains(title)||inFlight.contains(title)||failed.contains(title))continue;if(inFlight.size()>=16)break;
