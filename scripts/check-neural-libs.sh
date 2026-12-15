@@ -19,5 +19,17 @@ g++ -std=c++17 -O2 -I"$(dirname "$header")" -I"$sp/include" \
  -L"$ort/lib" -lonnxruntime -pthread -ldl -o "$probe"
 readelf -h "$probe"
 readelf -d "$probe"
-LD_LIBRARY_PATH="$ort/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$probe"
+ulimit -c 0
+failed=0
+for mode in sp ort all; do
+    echo "=== PROBE: $mode ==="
+    if LD_LIBRARY_PATH="$ort/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$probe" "$mode"; then
+        echo "PASS: $mode"
+    else
+        rc=$?
+        echo "FAIL: $mode (exit $rc)"
+        failed=1
+    fi
+done
+test "$failed" = 0
 echo "Native SDK link and initialization probe passed; model inference not tested."
