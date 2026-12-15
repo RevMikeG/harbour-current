@@ -10,7 +10,7 @@
 #include "newsengine.h"
 int main(int argc,char **argv) {
     QString developmentRoot;
-#ifdef CURRENT_WITH_E5
+#if defined(CURRENT_WITH_E5) || defined(CURRENT_DEV_CONTROL)
     developmentRoot=QString::fromLocal8Bit(qgetenv("CURRENT_DEV_ROOT"));
 #endif
     QScopedPointer<QGuiApplication> app(developmentRoot.isEmpty()?SailfishApp::application(argc,argv):new QGuiApplication(argc,argv));
