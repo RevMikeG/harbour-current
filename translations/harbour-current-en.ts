@@ -1175,5 +1175,69 @@
       <source>No recorded feed problems</source>
       <translation>No recorded feed problems</translation>
     </message>
+    <message id="current-neural-settings">
+      <source>On-device intelligence</source>
+      <translation>On-device intelligence</translation>
+    </message>
+    <message id="current-neural-recommendations">
+      <source>Intelligent recommendations</source>
+      <translation>Intelligent recommendations</translation>
+    </message>
+    <message id="current-neural-recommendations-desc">
+      <source>Use headline similarity to improve For You.</source>
+      <translation>Use headline similarity to improve For You.</translation>
+    </message>
+    <message id="current-neural-coverage">
+      <source>Intelligent story grouping</source>
+      <translation>Intelligent story grouping</translation>
+    </message>
+    <message id="current-neural-coverage-desc">
+      <source>Find related reports from different publications.</source>
+      <translation>Find related reports from different publications.</translation>
+    </message>
+    <message id="current-neural-privacy">
+      <source>Headline analysis runs locally. No reading history or embeddings are sent to an AI service.</source>
+      <translation>Headline analysis runs locally. No reading history or embeddings are sent to an AI service.</translation>
+    </message>
+    <message id="current-neural-clear-cache">
+      <source>Clear intelligence cache</source>
+      <translation>Clear intelligence cache</translation>
+    </message>
+    <message id="current-neural-fallback">
+      <source>Intelligence unavailable — keyword fallback</source>
+      <translation>Intelligence unavailable — keyword fallback</translation>
+    </message>
+    <message id="current-neural-disabled">
+      <source>Intelligence disabled</source>
+      <translation>Intelligence disabled</translation>
+    </message>
+    <message id="current-neural-processing">
+      <source>Analysing headlines locally</source>
+      <translation>Analysing headlines locally</translation>
+    </message>
+    <message id="current-neural-starting">
+      <source>Starting local intelligence</source>
+      <translation>Starting local intelligence</translation>
+    </message>
+    <message id="current-neural-standby">
+      <source>Enabled — ready when needed</source>
+      <translation>Enabled — ready when needed</translation>
+    </message>
+    <message id="current-neural-negative-explanation">
+      <source>Local semantic matching reduced this story’s ranking because of earlier feedback.</source>
+      <translation>Local semantic matching reduced this story’s ranking because of earlier feedback.</translation>
+    </message>
+    <message id="current-neural-score-explanation">
+      <source>Semantic matching is one factor alongside freshness, keyword preferences and publication diversity. It does not determine whether a report is true.</source>
+      <translation>Semantic matching is one factor alongside freshness, keyword preferences and publication diversity. It does not determine whether a report is true.</translation>
+    </message>
+    <message id="current-neural-coverage-explanation">
+      <source>Local semantic matching helped group reports in this story. Related reports may still describe different developments.</source>
+      <translation>Local semantic matching helped group reports in this story. Related reports may still describe different developments.</translation>
+    </message>
+    <message id="current-about-version">
+      <source>Current %1 — local news personalisation</source>
+      <translation>Current %1 — local news personalisation</translation>
+    </message>
   </context>
 </TS>
