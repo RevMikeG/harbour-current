@@ -794,7 +794,7 @@ void NewsEngine::startSemantic(const QString &path){
  const auto revision=QString::fromLocal8Bit(qgetenv("CURRENT_E5_REVISION"));
  semanticTimer.setSingleShot(true);semanticTimer.setInterval(800);
  connect(&semanticTimer,&QTimer::timeout,this,[this](){if(mode=="personal")emit changed();scheduleSemantic();});
- connect(&semanticWorker,&EmbeddingWorker::initialized,this,[this](bool ok,const QString &error){semanticReady=ok;if(ok)scheduleSemantic();else qWarning()<<"Current: semantic engine unavailable; keyword fallback"<<error;});
+ connect(&semanticWorker,&EmbeddingWorker::initialized,this,[this](bool ok,const QString &error){semanticReady=ok;if(ok){qInfo()<<"Current: semantic engine ready";scheduleSemantic();}else qWarning()<<"Current: semantic engine unavailable; keyword fallback"<<error;});
  connect(&semanticWorker,&EmbeddingWorker::completed,this,[this](const QString &title,const QByteArray &bytes,const QString &){
   inFlight.remove(title);
   if(bytes.size()==384*4){QDataStream stream(bytes);stream.setByteOrder(QDataStream::LittleEndian);stream.setFloatingPointPrecision(QDataStream::SinglePrecision);Semantic::Vector v(384);for(float &x:v)stream>>x;if(stream.status()==QDataStream::Ok&&Semantic::normalize(v))vectors.insert(title,v);else failed.insert(title);}else failed.insert(title);
