@@ -34,7 +34,7 @@ g++ -std=c++17 -O2 -fPIC -shared \
  -L"$ort/lib" -lonnxruntime -pthread -ldl \
  $(pkg-config --cflags --libs Qt5Core Qt5Sql) \
  -Wl,-rpath,'$ORIGIN' \
- -Wl,-z,defs \
+ -Wl,-soname,libcurrent-neural.so -Wl,-z,defs \
  -o libcurrent-neural.so
 
 readelf -d libcurrent-neural.so > worker-dynamic.txt

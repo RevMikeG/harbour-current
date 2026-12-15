@@ -1,6 +1,6 @@
 Name: harbour-current
 Version: 0.2.0
-Release: 10
+Release: 11
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0 AND MIT AND BSD-3-Clause
 URL: https://github.com/RevMikeG/harbour-current
@@ -40,6 +40,24 @@ mkdir -p "%{buildroot}%{_datadir}/%{name}/translations"
 for lang in en de; do
     lrelease -idbased "translations/harbour-current-$lang.ts" -qm "%{buildroot}%{_datadir}/%{name}/translations/harbour-current-$lang.qm"
 done
+# Strip installed production binaries only.
+strip --strip-unneeded "%{buildroot}%{_bindir}/%{name}"
+
+for lib in "%{buildroot}%{_datadir}/%{name}/lib/"*; do
+    if test -f "$lib" && test ! -L "$lib"; then
+        strip --strip-unneeded "$lib"
+    fi
+done
+
+# Verify that the dynamically loaded worker entry survives.
+nm -D "%{buildroot}%{_datadir}/%{name}/lib/libcurrent-neural.so" | grep ' current_neural_main$'
+
+# The ordinary GUI must remain independent of ONNX Runtime.
+if readelf -d "%{buildroot}%{_bindir}/%{name}" | grep -Ei 'NEEDED.*(onnxruntime|sentencepiece|libcurrent-neural)'; then
+    echo "FAIL: unexpected neural GUI dependency"
+    exit 1
+fi
+
 %files
 %{_bindir}/%{name}
 %{_datadir}/%{name}
@@ -50,6 +68,11 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Tue Dec 15 2026 Current contributors - 0.2.0-11
+- Strip installed production binaries and private libraries
+- Add private neural worker SONAME
+- Verify worker entry point and GUI dependency isolation
+
 * Tue Dec 15 2026 Current contributors - 0.2.0-10
 - Launch isolated neural worker through the main application executable
 - Load private inference library only in worker mode
