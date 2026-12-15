@@ -2,6 +2,8 @@
 #include <cstdint>
 #include <stdexcept>
 #include <algorithm>
+#include <iostream>
+#include <map>
 #ifdef CURRENT_WITH_E5
 #include <onnxruntime_cxx_api.h>
 #include <sentencepiece_processor.h>
@@ -10,6 +12,7 @@ struct E5Encoder::Impl {
  std::unique_ptr<Ort::Session> session;
  sentencepiece::SentencePieceProcessor tokenizer;
  bool tokenTypes=false;
+ std::map<std::string,ONNXTensorElementDataType> inputTypes;
 };
 #else
 struct E5Encoder::Impl {};
@@ -26,6 +29,8 @@ bool E5Encoder::ready() const {
 bool E5Encoder::load(const std::string &model,const std::string &tokenizer,std::string &error){
 #ifdef CURRENT_WITH_E5
  impl->session.reset();
+ impl->inputTypes.clear();
+ impl->tokenTypes=false;
  try {
   auto status=impl->tokenizer.Load(tokenizer);
   if(!status.ok())throw std::runtime_error(status.ToString());
@@ -40,6 +45,7 @@ bool E5Encoder::load(const std::string &model,const std::string &tokenizer,std::
   const size_t count=session->GetInputCount();
   if(count!=2&&count!=3)throw std::runtime_error("Expected two or three model inputs, found "+std::to_string(count));
   bool ids=false,mask=false,types=false,output=false;
+  std::map<std::string,ONNXTensorElementDataType> inputTypes;
   for(size_t i=0;i<session->GetInputCount();++i){
    auto n=session->GetInputNameAllocated(i,allocator);
    const std::string name(n.get());
@@ -47,9 +53,18 @@ bool E5Encoder::load(const std::string &model,const std::string &tokenizer,std::
    else if(name=="attention_mask")mask=true;
    else if(name=="token_type_ids")types=true;
    else throw std::runtime_error("Unsupported model input: "+name);
-   auto info=session->GetInputTypeInfo(i).GetTensorTypeAndShapeInfo();
-   if(info.GetElementType()!=ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64||info.GetShape().size()!=2)
-    throw std::runtime_error("Unexpected model input type");
+   // Keep the owning TypeInfo alive while reading its borrowed tensor metadata.
+   auto typeInfo=session->GetInputTypeInfo(i);
+   auto info=typeInfo.GetTensorTypeAndShapeInfo();
+   const auto element=info.GetElementType();
+   const auto dims=info.GetShape();
+   std::cerr<<"E5 input: "<<name<<" type="<<int(element)<<" shape=[";
+   for(size_t d=0;d<dims.size();++d)std::cerr<<(d?",":"")<<dims[d];
+   std::cerr<<"]"<<std::endl;
+   if((element!=ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64&&element!=ONNX_TENSOR_ELEMENT_DATA_TYPE_INT32)||dims.size()!=2)
+    throw std::runtime_error("Unsupported input "+name+" type="+std::to_string(int(element))+" rank="+std::to_string(dims.size()));
+   if(dims[0]>0&&dims[0]!=1)throw std::runtime_error("Unsupported batch dimension: "+name);
+   inputTypes.emplace(name,element);
   }
   for(size_t i=0;i<session->GetOutputCount();++i){
    auto n=session->GetOutputNameAllocated(i,allocator);
@@ -57,6 +72,7 @@ bool E5Encoder::load(const std::string &model,const std::string &tokenizer,std::
   }
   if(!ids||!mask||!output||(count==3&&!types))throw std::runtime_error("Unsupported E5 graph");
   impl->tokenTypes=types;
+  impl->inputTypes=std::move(inputTypes);
   impl->session=std::move(session);error.clear();return true;
  }catch(const std::exception &e){error=e.what();return false;}
 #else
@@ -80,10 +96,17 @@ Semantic::Vector E5Encoder::encode(const std::string &headline,std::string &erro
   int64_t shape[]={1,int64_t(ids.size())};
   auto memory=Ort::MemoryInfo::CreateCpu(OrtArenaAllocator,OrtMemTypeDefault);
   std::vector<int64_t> types(ids.size(),0);
+  std::vector<int32_t> ids32(ids.begin(),ids.end()),mask32(mask.begin(),mask.end()),types32(types.begin(),types.end());
   std::vector<Ort::Value> tensors;
-  tensors.push_back(Ort::Value::CreateTensor<int64_t>(memory,ids.data(),ids.size(),shape,2));
-  tensors.push_back(Ort::Value::CreateTensor<int64_t>(memory,mask.data(),mask.size(),shape,2));
-  if(impl->tokenTypes)tensors.push_back(Ort::Value::CreateTensor<int64_t>(memory,types.data(),types.size(),shape,2));
+  auto add=[&](const char *name,std::vector<int64_t> &wide,std::vector<int32_t> &narrow){
+   if(impl->inputTypes.at(name)==ONNX_TENSOR_ELEMENT_DATA_TYPE_INT32)
+    tensors.push_back(Ort::Value::CreateTensor<int32_t>(memory,narrow.data(),narrow.size(),shape,2));
+   else
+    tensors.push_back(Ort::Value::CreateTensor<int64_t>(memory,wide.data(),wide.size(),shape,2));
+  };
+  add("input_ids",ids,ids32);
+  add("attention_mask",mask,mask32);
+  if(impl->tokenTypes)add("token_type_ids",types,types32);
   const char *inputs[]={"input_ids","attention_mask","token_type_ids"};
   const char *outputs[]={"last_hidden_state"};
   auto result=impl->session->Run(Ort::RunOptions{nullptr},inputs,tensors.data(),tensors.size(),outputs,1);
