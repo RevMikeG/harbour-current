@@ -7,7 +7,11 @@
 #include <QElapsedTimer>
 #include <iostream>
 #include <memory>
+#ifdef CURRENT_NEURAL_LIBRARY
+extern "C" Q_DECL_EXPORT int current_neural_main(int argc,char **argv){
+#else
 int main(int argc,char **argv){
+#endif
  QCoreApplication app(argc,argv);
  if(argc!=5)return 2;
  try{

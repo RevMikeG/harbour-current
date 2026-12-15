@@ -16,7 +16,10 @@ EmbeddingWorker::~EmbeddingWorker(){stop();}
 bool EmbeddingWorker::start(const QString &model,const QString &tokenizer,const QString &revision,const QString &cachePath){
  if(running||process.state()!=QProcess::NotRunning||model.isEmpty()||tokenizer.isEmpty()||revision.isEmpty()||cachePath.isEmpty())return false;
  const auto root=qgetenv("CURRENT_DEV_ROOT").isEmpty()?QString("/usr/share/harbour-current/lib"):QCoreApplication::applicationDirPath();
- const auto helper=QDir(root).filePath("current-neural-helper");
+ const bool installed=qgetenv("CURRENT_DEV_ROOT").isEmpty();
+ const auto helper=installed
+     ? QCoreApplication::applicationFilePath()
+     : QDir(root).filePath("current-neural-helper");
  if(!QFileInfo(helper).isExecutable())return false;
  auto env=QProcessEnvironment::systemEnvironment();
  env.insert("LD_LIBRARY_PATH",qgetenv("CURRENT_DEV_ROOT").isEmpty()?root:QDir(root).filePath("lib"));
@@ -25,7 +28,9 @@ bool EmbeddingWorker::start(const QString &model,const QString &tokenizer,const 
  running=true;ready=false;buffer.clear();
  process.readAllStandardOutput();process.readAllStandardError();
  deadline.start(30000);
- process.start(helper,QStringList{model,tokenizer,revision,cachePath});
+ QStringList arguments{model,tokenizer,revision,cachePath};
+ if(installed)arguments.prepend("--neural-worker");
+ process.start(helper,arguments);
  return true;
 }
 bool EmbeddingWorker::request(const QString &id,const QString &headline){

@@ -420,7 +420,7 @@ QString NewsEngine::neuralStatus() const {
 }
 QString NewsEngine::applicationVersion() const {
 #ifdef CURRENT_WITH_E5
- return "0.2.0-9";
+ return "0.2.0-10";
 #else
  return "0.1.7-4";
 #endif

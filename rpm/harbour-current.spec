@@ -1,6 +1,6 @@
 Name: harbour-current
 Version: 0.2.0
-Release: 9
+Release: 10
 Summary: Personalised news for Sailfish OS
 License: Apache-2.0 AND MIT AND BSD-3-Clause
 URL: https://github.com/RevMikeG/harbour-current
@@ -13,8 +13,13 @@ ExclusiveArch: aarch64
 BuildRequires: desktop-file-utils
 BuildRequires: qt5-qttools-linguist
 Requires: sailfishsilica-qt5
+
+# Private application libraries must not export system dependencies.
+%global __provides_exclude_from ^%{_datadir}/%{name}/lib/.*$
+%global __requires_exclude ^libonnxruntime.*$
 %description
-Native news application with optional local neural recommendations and story grouping.
+Native news application with optional local neural
+recommendations and semantic story grouping.
 %prep
 %setup -q
 %build
@@ -22,12 +27,14 @@ Native news application with optional local neural recommendations and story gro
 %make_build
 # The native dependencies are built from pinned submodules before sfdk build.
 test -f neural-stage/lib/libonnxruntime.so.1
-test -x neural-stage/current-neural-helper
+test -f neural-stage/lib/libcurrent-neural.so
 %install
 %{__make} install INSTALL_ROOT="%{buildroot}"
 mkdir -p "%{buildroot}%{_datadir}/%{name}/lib" "%{buildroot}%{_datadir}/%{name}/licenses"
 cp -a neural-stage/lib/. "%{buildroot}%{_datadir}/%{name}/lib/"
-install -m755 neural-stage/current-neural-helper "%{buildroot}%{_datadir}/%{name}/lib/current-neural-helper"
+chmod 755 "%{buildroot}%{_datadir}/%{name}/lib"
+chmod 755 "%{buildroot}%{_datadir}/%{name}/licenses"
+find "%{buildroot}%{_datadir}/%{name}/lib" -type f -exec chmod 644 {} +
 cp -a neural-stage/licenses/. "%{buildroot}%{_datadir}/%{name}/licenses/"
 mkdir -p "%{buildroot}%{_datadir}/%{name}/translations"
 for lang in en de; do
@@ -43,6 +50,12 @@ done
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Tue Dec 15 2026 Current contributors - 0.2.0-10
+- Launch isolated neural worker through the main application executable
+- Load private inference library only in worker mode
+- Correct private library dependency metadata and permissions
+
+
 * Tue Dec 15 2026 Current contributors - 0.2.0-9
 - Integrate opt-in local neural helper and private runtime; AArch64 packaging candidate
 

@@ -6,3 +6,11 @@ Makefile
 
 /icons/*x*/harbour-current.png
 __pycache__/
+
+# Generated native build artefacts
+/neural-stage/
+/harbour-current
+/*.o
+/moc_*.cpp
+/moc_*.h
+/documentation.list
