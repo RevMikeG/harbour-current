@@ -15,11 +15,11 @@ EmbeddingWorker::EmbeddingWorker(QObject *parent):QObject(parent){
 EmbeddingWorker::~EmbeddingWorker(){stop();}
 bool EmbeddingWorker::start(const QString &model,const QString &tokenizer,const QString &revision,const QString &cachePath){
  if(running||process.state()!=QProcess::NotRunning||model.isEmpty()||tokenizer.isEmpty()||revision.isEmpty()||cachePath.isEmpty())return false;
- const auto root=QCoreApplication::applicationDirPath();
+ const auto root=qgetenv("CURRENT_DEV_ROOT").isEmpty()?QString("/usr/share/harbour-current/lib"):QCoreApplication::applicationDirPath();
  const auto helper=QDir(root).filePath("current-neural-helper");
  if(!QFileInfo(helper).isExecutable())return false;
  auto env=QProcessEnvironment::systemEnvironment();
- env.insert("LD_LIBRARY_PATH",QDir(root).filePath("lib"));
+ env.insert("LD_LIBRARY_PATH",qgetenv("CURRENT_DEV_ROOT").isEmpty()?root:QDir(root).filePath("lib"));
  env.remove("LD_PRELOAD");
  process.setProcessEnvironment(env);
  running=true;ready=false;buffer.clear();
