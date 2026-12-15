@@ -13,7 +13,10 @@ public:
  ~EmbeddingWorker();
  bool start(const QString &model,const QString &tokenizer,const QString &revision,const QString &cachePath);
  bool request(const QString &id,const QString &headline);
- void stop();
+ bool stop();
+ bool isRunning() const {return running;}
+ bool isReady() const {return ready;}
+ bool isIdle() const {return ready&&active.isEmpty()&&queue.isEmpty();}
 signals:
  void initialized(bool success,const QString &error);
  void completed(const QString &id,const QByteArray &embedding,const QString &error);
