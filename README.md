@@ -97,3 +97,15 @@ sfdk build-shell bash scripts/check-neural-libs.sh
 Build directories and private staging live under .build/neural/. SentencePiece is built as PIC static library; ONNX Runtime is staged as a shared CPU library for initial link testing. These are development inputs only, not RPM contents. The ORT CMake build can download additional upstream manifest dependencies; a complete offline source build and binary reproducibility are not established. The probe tests SDK linking and runtime initialization only, not device inference or Harbour compliance. Build scripts intentionally refuse unexpected source revisions and dirty submodules. Set CURRENT_BUILD_JOBS to adjust the default two build jobs.
 
 The host wrapper checks clean pinned Git submodules before entering the SDK; Git is not required inside the SDK for these wrapper checks. Upstream CMake dependencies may independently require additional tools.
+
+### Standalone E5 inference (experimental)
+
+Run on the host after both native libraries are staged:
+
+```bash
+python3 scripts/acquire-e5.py
+sfdk build-shell bash scripts/build-e5-probe.sh
+bash scripts/package-e5-probe.sh
+```
+
+The manifest pins Xenova/multilingual-e5-small at 761b726dd34fb83930e26aab4e9ac3899aa1fa78; SHA256 checks against published model/tokenizer hashes are mandatory. Model weights remain outside Git under .build/neural/model. Transfer .build/neural/current-e5-device-test.tar.gz to the physical AArch64 Jolla, extract in a user-owned directory, then run bash run-e5.sh with flight mode enabled. The SDK/QEMU ORT startup crash is unresolved, so do not run the ORT probe in QEMU. The native probe tests actual inference, finite normalized 384-dimensional embeddings, cross-language similarity ordering, repeatability, latency and peak RSS. This is a smoke test, not tokenizer parity or quality validation. No app RPM change.
