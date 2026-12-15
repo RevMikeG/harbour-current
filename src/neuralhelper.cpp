@@ -23,7 +23,7 @@ int main(int argc,char **argv){
    if(line.size()>21848){std::cout<<"ERR"<<std::endl;continue;}
    QByteArray encoded=QByteArray::fromStdString(line),raw=QByteArray::fromBase64(encoded);
    if(raw.isEmpty()||raw.size()>16384||raw.toBase64()!=encoded){std::cout<<"ERR"<<std::endl;continue;}
-   auto headline=QString::fromUtf8(raw);
+   auto headline=QString::fromUtf8(raw.constData(),raw.size());
    QElapsedTimer timer;timer.start();
    auto v=cache.get(identity,headline);bool hit=!v.empty();
    if(!hit){v=encoder.encode(raw.toStdString(),error);if(v.size()==384)cache.put(identity,headline,v);}
