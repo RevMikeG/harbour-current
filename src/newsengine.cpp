@@ -405,8 +405,8 @@ bool NewsEngine::neuralAvailable() const {
  return false;
 #endif
 }
-bool NewsEngine::neuralRecommendations() const {return neuralAvailable()&&QSettings().value("neural/recommendations",true).toBool();}
-bool NewsEngine::neuralCoverage() const {return neuralAvailable()&&QSettings().value("neural/coverage",true).toBool();}
+bool NewsEngine::neuralRecommendations() const {return neuralAvailable()&&QSettings().value("neural/recommendations",!qgetenv("CURRENT_DEV_ROOT").isEmpty()).toBool();}
+bool NewsEngine::neuralCoverage() const {return neuralAvailable()&&QSettings().value("neural/coverage",!qgetenv("CURRENT_DEV_ROOT").isEmpty()).toBool();}
 QString NewsEngine::neuralStatus() const {
 #ifdef CURRENT_WITH_E5
  if(semanticBroken)return qtTrId("current-neural-fallback");
@@ -420,7 +420,7 @@ QString NewsEngine::neuralStatus() const {
 }
 QString NewsEngine::applicationVersion() const {
 #ifdef CURRENT_WITH_E5
- return "0.2.0-8";
+ return "0.2.0-9";
 #else
  return "0.1.7-4";
 #endif
@@ -887,11 +887,13 @@ void NewsEngine::refreshDiscovery(){
 #ifdef CURRENT_WITH_E5
 void NewsEngine::startSemantic(const QString &path){
  // Explicit developer opt-in, never enabled by the ordinary RPM.
- if(qgetenv("CURRENT_EXPERIMENTAL_E5")!="1")return;
+ const bool development=!qgetenv("CURRENT_DEV_ROOT").isEmpty();
+ if(development&&qgetenv("CURRENT_EXPERIMENTAL_E5")!="1")return;
  semanticEnabled=true;
  semanticModel=QString::fromLocal8Bit(qgetenv("CURRENT_E5_MODEL"));
  semanticTokenizer=QString::fromLocal8Bit(qgetenv("CURRENT_E5_TOKENIZER"));
  semanticRevision=QString::fromLocal8Bit(qgetenv("CURRENT_E5_REVISION"));
+ if(!development){semanticModel=path+"/models/model.onnx";semanticTokenizer=path+"/models/sentencepiece.bpe.model";semanticRevision="761b726dd34fb83930e26aab4e9ac3899aa1fa78";}
  semanticCachePath=path+"/embeddings.sqlite";
  semanticIdle.setSingleShot(true);semanticIdle.setInterval(60000);
  connect(&semanticIdle,&QTimer::timeout,this,[this](){
