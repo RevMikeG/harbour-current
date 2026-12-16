@@ -109,3 +109,19 @@ bash scripts/package-e5-probe.sh
 ```
 
 The manifest pins Xenova/multilingual-e5-small at 761b726dd34fb83930e26aab4e9ac3899aa1fa78; SHA256 checks against published model/tokenizer hashes are mandatory. Model weights remain outside Git under .build/neural/model. Transfer .build/neural/current-e5-device-test.tar.gz to the physical AArch64 Jolla, extract in a user-owned directory, then run bash run-e5.sh with flight mode enabled. The SDK/QEMU ORT startup crash is unresolved, so do not run the ORT probe in QEMU. The native probe tests actual inference, finite normalized 384-dimensional embeddings, cross-language similarity ordering, repeatability, latency and peak RSS. This is a smoke test, not tokenizer parity or quality validation. No app RPM change.
+
+## Licence
+
+Copyright © 2026 Mike Green (RevMikeG).
+
+Current is free and open-source software licensed under
+the GNU General Public License, version 3 or, at your
+option, any later version.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+
+See [LICENSE](LICENSE) for the full licence text.
+
+Third-party components retain their respective licences.
+News articles, photographs and other publisher content
+remain subject to their respective rights and licences.

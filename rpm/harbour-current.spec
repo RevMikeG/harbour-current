@@ -2,7 +2,7 @@ Name: harbour-current
 Version: 0.2.0
 Release: 11
 Summary: Personalised news for Sailfish OS
-License: Apache-2.0 AND MIT AND BSD-3-Clause
+License: GPL-3.0-or-later AND Apache-2.0 AND MIT AND BSD-3-Clause
 URL: https://github.com/RevMikeG/harbour-current
 Source0: %{name}-%{version}.tar.gz
 BuildRequires: pkgconfig(sailfishapp)
@@ -36,6 +36,8 @@ chmod 755 "%{buildroot}%{_datadir}/%{name}/lib"
 chmod 755 "%{buildroot}%{_datadir}/%{name}/licenses"
 find "%{buildroot}%{_datadir}/%{name}/lib" -type f -exec chmod 644 {} +
 cp -a neural-stage/licenses/. "%{buildroot}%{_datadir}/%{name}/licenses/"
+install -m644 LICENSE "%{buildroot}%{_datadir}/%{name}/licenses/Current-LICENSE"
+
 mkdir -p "%{buildroot}%{_datadir}/%{name}/translations"
 for lang in en de; do
     lrelease -idbased "translations/harbour-current-$lang.ts" -qm "%{buildroot}%{_datadir}/%{name}/translations/harbour-current-$lang.qm"
