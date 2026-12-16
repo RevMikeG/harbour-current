@@ -16,7 +16,9 @@ contains(CONFIG, current_e5) {
  DEFINES += CURRENT_WITH_E5
  SOURCES += src/embeddingworker.cpp src/modelmanager.cpp
  HEADERS += src/embeddingworker.h src/semantic.h src/modelmanager.h
- RESOURCES += models/models.qrc
+ !exists($$PWD/models/models.qrc): error("Missing models/models.qrc")
+ !exists($$PWD/models/e5-manifest.json): error("Missing model manifest")
+ RESOURCES += $$PWD/models/models.qrc
 }
 
 icon86.path = /usr/share/icons/hicolor/86x86/apps

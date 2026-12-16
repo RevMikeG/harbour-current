@@ -54,6 +54,7 @@ Do not update submodules to arbitrary upstream revisions.
 ## Configure the Sailfish target
 
     sfdk config target=SailfishOS-5.1.0.11-aarch64
+    sfdk build-init
 
 Check the SDK compiler and native build tools:
 
