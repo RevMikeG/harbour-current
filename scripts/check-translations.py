@@ -13,6 +13,11 @@ for path in sources:
     for m in re.finditer(r'(?:qsTrId|qtTrId)\("([^"]+)"', text):
         prefix = text[:m.start()]
         annotation = re.search(r'//% ("(?:[^"\\]|\\.)*")\s*$', prefix)
+        if not annotation:
+            annotation = re.search(
+                r'/\*% ("(?:[^"\\]|\\.)*")\s*\*/\s*$',
+                prefix
+            )
         assert annotation, f"{path}: missing annotation for {m[1]}"
         source = json.loads(annotation[1])
         assert m[1] not in used or used[m[1]] == source, m[1]

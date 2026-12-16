@@ -1,6 +1,6 @@
 Name: harbour-current
 Version: 0.2.0
-Release: 11
+Release: 13
 Summary: Personalised news for Sailfish OS
 License: GPL-3.0-or-later AND Apache-2.0 AND MIT AND BSD-3-Clause
 URL: https://github.com/RevMikeG/harbour-current
@@ -70,6 +70,11 @@ fi
 %{_datadir}/icons/hicolor/172x172/apps/%{name}.png
 
 %changelog
+* Wed Dec 16 2026 Current contributors - 0.2.0-12
+- Add native verified model downloads, cancellation and removal
+- Gate installed neural worker on model integrity
+- Add dedicated intelligence settings page
+
 * Tue Dec 15 2026 Current contributors - 0.2.0-11
 - Strip installed production binaries and private libraries
 - Add private neural worker SONAME

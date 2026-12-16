@@ -11,10 +11,14 @@ Page {
   model: page.publications
   header: Column {
    width: parent.width
-   PageHeader { title: qsTrId("current-my-subscriptions") }
+   PageHeader { title:
+//% "My subscriptions"
+qsTrId("current-my-subscriptions") }
    SearchField {
     width: parent.width
-    label: qsTrId("current-search-publications")
+    label:
+//% "Search publications"
+qsTrId("current-search-publications")
     placeholderText: label
     onTextChanged: page.query=text
     EnterKey.onClicked: focus=false
@@ -35,7 +39,9 @@ Page {
     color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
    }
   }
-  ViewPlaceholder { enabled: page.publications.length===0; text: qsTrId("current-no-subscriptions") }
+  ViewPlaceholder { enabled: page.publications.length===0; text:
+//% "No matching subscriptions"
+qsTrId("current-no-subscriptions") }
   VerticalScrollDecorator {}
  }
 }

@@ -14,8 +14,9 @@ DISTFILES += qml/harbour-current.qml qml/pages/NewsPage.qml qml/cover/CoverPage.
 # Experimental native inference; never enabled by default.
 contains(CONFIG, current_e5) {
  DEFINES += CURRENT_WITH_E5
- SOURCES += src/embeddingworker.cpp
- HEADERS += src/embeddingworker.h src/semantic.h
+ SOURCES += src/embeddingworker.cpp src/modelmanager.cpp
+ HEADERS += src/embeddingworker.h src/semantic.h src/modelmanager.h
+ RESOURCES += models/models.qrc
 }
 
 icon86.path = /usr/share/icons/hicolor/86x86/apps
@@ -50,4 +51,4 @@ DISTFILES += qml/pages/EditionsPage.qml
 
 DISTFILES += qml/pages/SubscriptionsPage.qml qml/pages/PublicationPage.qml
 
-DISTFILES += qml/pages/FeedHealthPage.qml
+DISTFILES += qml/pages/FeedHealthPage.qml qml/pages/IntelligencePage.qml

@@ -11,17 +11,25 @@ Page {
   model: page.customSources
   header: Column {
    width: parent.width
-   PageHeader { title: qsTrId("current-custom-manage") }
+   PageHeader { title:
+//% "Custom subscriptions"
+qsTrId("current-custom-manage") }
    Button {
     anchors.horizontalCenter: parent.horizontalCenter
-    text: qsTrId("current-custom-add")
+    text:
+//% "Add subscription"
+qsTrId("current-custom-add")
     enabled: !news.busy && !news.validatingSource
     onClicked: pageStack.push(Qt.resolvedUrl("CustomSourcePage.qml"), {countries: page.countries, categories: page.categories})
    }
   }
   PullDownMenu {
-   MenuItem { text: qsTrId("current-opml-import"); enabled: !news.busy && !news.validatingSource; onClicked: pageStack.push(Qt.resolvedUrl("OpmlPage.qml"),{exportMode:false}) }
-   MenuItem { text: qsTrId("current-opml-export"); onClicked: pageStack.push(Qt.resolvedUrl("OpmlPage.qml"),{exportMode:true}) }
+   MenuItem { text:
+//% "Import OPML"
+qsTrId("current-opml-import"); enabled: !news.busy && !news.validatingSource; onClicked: pageStack.push(Qt.resolvedUrl("OpmlPage.qml"),{exportMode:false}) }
+   MenuItem { text:
+//% "Export OPML"
+qsTrId("current-opml-export"); onClicked: pageStack.push(Qt.resolvedUrl("OpmlPage.qml"),{exportMode:true}) }
   }
   delegate: ListItem {
    id: customRow
@@ -34,19 +42,27 @@ Page {
    property string sourceLanguage: modelData.language
    menu: ContextMenu {
     MenuItem {
-     text: qsTrId("current-custom-edit")
+     text:
+//% "Edit subscription details"
+qsTrId("current-custom-edit")
      enabled: !news.busy && !news.validatingSource
      onClicked: pageStack.push(Qt.resolvedUrl("CustomSourcePage.qml"), {countries:page.countries,categories:page.categories,existingName:customRow.sourceName,initialUrl:customRow.sourceUrl,initialCountry:customRow.sourceCountry,initialCategory:customRow.sourceCategory,initialLanguage:customRow.sourceLanguage})
     }
     MenuItem {
-     text: qsTrId("current-custom-remove")
+     text:
+//% "Remove subscription"
+qsTrId("current-custom-remove")
      enabled: !news.busy && !news.validatingSource
-     onClicked: customRow.remorseAction(qsTrId("current-custom-remove"),function(){news.removeCustomSource(customRow.sourceName)})
+     onClicked: customRow.remorseAction(
+//% "Remove subscription"
+qsTrId("current-custom-remove"),function(){news.removeCustomSource(customRow.sourceName)})
     }
    }
    Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; anchors.verticalCenter: parent.verticalCenter; text: customRow.sourceName; truncationMode: TruncationMode.Fade; textFormat: Text.PlainText; color: customRow.highlighted ? Theme.highlightColor : Theme.primaryColor }
   }
-  ViewPlaceholder { enabled: page.customSources.length===0; text: qsTrId("current-custom-empty") }
+  ViewPlaceholder { enabled: page.customSources.length===0; text:
+//% "No custom subscriptions"
+qsTrId("current-custom-empty") }
   VerticalScrollDecorator {}
  }
 }

@@ -48,11 +48,6 @@
       <extracomment>Current native news interface.</extracomment>
       <translation>Current</translation>
     </message>
-    <message id="current-current-0-1-0-alpha-2-local-news-personalisation-prototype">
-      <source>Current 0.1.0 Alpha 2 — local news personalisation prototype.</source>
-      <extracomment>Current native news interface.</extracomment>
-      <translation>Current 0.1.0 Alpha 2 — local news personalisation prototype.</translation>
-    </message>
     <message id="current-database-unavailable">
       <source>Database unavailable</source>
       <extracomment>Current native news interface.</extracomment>
@@ -132,11 +127,6 @@
       <source>German</source>
       <extracomment>Current native news interface.</extracomment>
       <translation>German</translation>
-    </message>
-    <message id="current-germany">
-      <source>Germany</source>
-      <extracomment>Current native news interface.</extracomment>
-      <translation>Germany</translation>
     </message>
     <message id="current-headlines">
       <source>Headlines</source>
@@ -237,11 +227,6 @@
       <source>%n minute(s) ago</source>
       <extracomment>Relative publication age; preserve %n.</extracomment>
       <translation><numerusform>%n minute ago</numerusform><numerusform>%n minutes ago</numerusform></translation>
-    </message>
-    <message id="current-news-language">
-      <source>News language</source>
-      <extracomment>Current native news interface.</extracomment>
-      <translation>News language</translation>
     </message>
     <message id="current-news-sources">
       <source>News sources</source>
@@ -527,11 +512,6 @@
       <source>Wider news discovery</source>
       <extracomment>Current native news interface.</extracomment>
       <translation>Wider news discovery</translation>
-    </message>
-    <message id="current-world">
-      <source>World</source>
-      <extracomment>Current native news interface.</extracomment>
-      <translation>World</translation>
     </message>
     <message id="current-yorkshire">
       <source>Yorkshire</source>
@@ -846,10 +826,6 @@
     <message id="current-custom-validating">
       <source>Checking feed…</source>
       <translation>Checking feed…</translation>
-    </message>
-    <message id="current-custom-added">
-      <source>Subscription added. Return to News sources and refresh.</source>
-      <translation>Subscription added. Return to News sources and refresh.</translation>
     </message>
     <message id="current-custom-failed">
       <source>Feed could not be validated (HTTP %1). Enter the direct HTTPS RSS or Atom address.</source>
@@ -1238,6 +1214,78 @@
     <message id="current-about-version">
       <source>Current %1 — local news personalisation</source>
       <translation>Current %1 — local news personalisation</translation>
+    </message>
+    <message id="current-model-heading">
+      <source>Language model</source>
+      <translation>Language model</translation>
+    </message>
+    <message id="current-model-download">
+      <source>Download model</source>
+      <translation>Download model</translation>
+    </message>
+    <message id="current-model-cancel">
+      <source>Cancel</source>
+      <translation>Cancel</translation>
+    </message>
+    <message id="current-model-remove">
+      <source>Remove model</source>
+      <translation>Remove model</translation>
+    </message>
+    <message id="current-model-verify">
+      <source>Verify existing model</source>
+      <translation>Verify existing model</translation>
+    </message>
+    <message id="current-model-installed">
+      <source>Model verified and installed</source>
+      <translation>Model verified and installed</translation>
+    </message>
+    <message id="current-model-missing">
+      <source>Model not installed — keyword fallback</source>
+      <translation>Model not installed — keyword fallback</translation>
+    </message>
+    <message id="current-model-checking">
+      <source>Checking model integrity</source>
+      <translation>Checking model integrity</translation>
+    </message>
+    <message id="current-model-downloading">
+      <source>Downloading model</source>
+      <translation>Downloading model</translation>
+    </message>
+    <message id="current-model-integrity-error">
+      <source>Model integrity check failed. Download again.</source>
+      <translation>Model integrity check failed. Download again.</translation>
+    </message>
+    <message id="current-model-network-error">
+      <source>Download failed. Check your connection and retry.</source>
+      <translation>Download failed. Check your connection and retry.</translation>
+    </message>
+    <message id="current-model-storage-error">
+      <source>Could not access model storage.</source>
+      <translation>Could not access model storage.</translation>
+    </message>
+    <message id="current-model-space-error">
+      <source>At least 150 MB of free storage is required.</source>
+      <translation>At least 150 MB of free storage is required.</translation>
+    </message>
+    <message id="current-model-manifest-error">
+      <source>Model information is invalid.</source>
+      <translation>Model information is invalid.</translation>
+    </message>
+    <message id="current-model-cancelled">
+      <source>Operation cancelled</source>
+      <translation>Operation cancelled</translation>
+    </message>
+    <message id="current-model-details">
+      <source>Multilingual E5 Small · MIT licence · 124 MB download. Mobile data charges may apply.</source>
+      <translation>Multilingual E5 Small · MIT licence · 124 MB download. Mobile data charges may apply.</translation>
+    </message>
+    <message id="current-model-attribution">
+      <source>Original model: intfloat and E5 contributors. ONNX conversion: Xenova.</source>
+      <translation>Original model: intfloat and E5 contributors. ONNX conversion: Xenova.</translation>
+    </message>
+    <message id="current-model-fallback">
+      <source>Without a verified model, Current uses keyword-based recommendations and coverage.</source>
+      <translation>Without a verified model, Current uses keyword-based recommendations and coverage.</translation>
     </message>
   </context>
 </TS>
