@@ -9,47 +9,72 @@ Page {
  allowedOrientations: Orientation.All
  function stateLabel(state){
   switch(state){
-   case "ok": return qsTrId("current-health-ok")
-   case "failed": return qsTrId("current-health-failed")
-   case "loading": return qsTrId("current-health-loading")
-   case "retrying": return qsTrId("current-health-retrying")
-   default: return qsTrId("current-health-unknown")
+   case "ok":
+return /*% "Successful" */ qsTrId("current-health-ok")
+   case "failed":
+return /*% "Failed" */ qsTrId("current-health-failed")
+   case "loading":
+return /*% "Refreshing" */ qsTrId("current-health-loading")
+   case "retrying":
+return /*% "Waiting to retry" */ qsTrId("current-health-retrying")
+   default:
+return /*% "Not yet refreshed" */ qsTrId("current-health-unknown")
   }
  }
  function reasonLabel(row){
   if(row.state!=="failed")return ""
   switch(row.reason){
-   case "timeout": return qsTrId("current-health-timeout")
-   case "oversize": return qsTrId("current-health-oversize")
-   case "redirect": return qsTrId("current-health-redirect")
+   case "timeout":
+return /*% "Request timed out" */ qsTrId("current-health-timeout")
+   case "oversize":
+return /*% "Feed exceeds size limit" */ qsTrId("current-health-oversize")
+   case "redirect":
+return /*% "Redirect rejected" */ qsTrId("current-health-redirect")
    case "http":
     switch(Number(row.http)){
-     case 401: return qsTrId("current-health-auth")
-     case 402: return qsTrId("current-health-payment")
-     case 403: return qsTrId("current-health-forbidden")
-     case 404: return qsTrId("current-health-not-found")
-     case 429: return qsTrId("current-health-rate-limit")
-     default: return qsTrId("current-health-http")
+     case 401:
+return /*% "Authentication required" */ qsTrId("current-health-auth")
+     case 402:
+return /*% "Payment required" */ qsTrId("current-health-payment")
+     case 403:
+return /*% "Access forbidden" */ qsTrId("current-health-forbidden")
+     case 404:
+return /*% "Feed not found" */ qsTrId("current-health-not-found")
+     case 429:
+return /*% "Rate limit reached" */ qsTrId("current-health-rate-limit")
+     default:
+return /*% "HTTP error" */ qsTrId("current-health-http")
     }
-   case "network": return qsTrId("current-health-network")
-   case "database": return qsTrId("current-health-database")
-   default: return qsTrId("current-health-xml")
+   case "network":
+return /*% "Network connection failed" */ qsTrId("current-health-network")
+   case "database":
+return /*% "Database error" */ qsTrId("current-health-database")
+   default:
+return /*% "Invalid feed content" */ qsTrId("current-health-xml")
   }
  }
  function timestamp(value){
-  return Number(value)>0?Qt.formatDateTime(new Date(Number(value)*1000),Qt.DefaultLocaleShortDate):qsTrId("current-health-never")
+  return Number(value)>0?Qt.formatDateTime(new Date(Number(value)*1000),Qt.DefaultLocaleShortDate):
+//% "Never"
+qsTrId("current-health-never")
  }
  SilicaListView {
   anchors.fill:parent
   model:page.rows
   header:Column {
    width:parent.width
-   PageHeader { title:qsTrId("current-feed-health") }
+   PageHeader { title:
+//% "Feed health"
+qsTrId("current-feed-health") }
    Label { x:Theme.horizontalPageMargin; width:parent.width-2*x; visible:!!news.refreshSummary; text:news.refreshSummary; wrapMode:Text.Wrap; color:Theme.highlightColor }
-   TextSwitch { width:parent.width; text:qsTrId("current-health-problems-only"); checked:page.problemsOnly; automaticCheck:false; onClicked:page.problemsOnly=!page.problemsOnly }
+   TextSwitch { width:parent.width; text:
+//% "Problematic feeds only"
+qsTrId("current-health-problems-only"); checked:page.problemsOnly; automaticCheck:false; onClicked:page.problemsOnly=!page.problemsOnly }
   }
   PullDownMenu {
-   MenuItem { text:qsTrId("current-refresh"); enabled:!news.busy&&!news.validatingSource; onClicked:news.refresh() }
+   MenuItem { text:
+//% "Refresh"
+qsTrId("current-refresh"); enabled:!news.busy&&!news.validatingSource; onClicked:news.refresh() }
   }
   delegate:ListItem {
    id: healthRow
@@ -65,15 +90,29 @@ Page {
     spacing:Theme.paddingSmall
     Label { width:parent.width; text:healthRow.sourceName; textFormat:Text.PlainText; wrapMode:Text.Wrap; color:healthRow.highlighted?Theme.highlightColor:Theme.primaryColor }
     Label { width:parent.width; text:page.stateLabel(modelData.state)+(Number(modelData.http)>0?" · HTTP "+modelData.http:"")+(page.reasonLabel(modelData)? " · "+page.reasonLabel(modelData):""); wrapMode:Text.Wrap; textFormat:Text.PlainText; color:modelData.state==="failed"?Theme.highlightColor:Theme.secondaryColor; font.pixelSize:Theme.fontSizeSmall }
-    Label { width:parent.width; text:qsTrId("current-health-last-success").arg(page.timestamp(modelData.success)); wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Theme.fontSizeSmall }
-    Label { width:parent.width; text:qsTrId("current-health-last-attempt").arg(page.timestamp(modelData.attempt)); wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Theme.fontSizeSmall }
+    Label { width:parent.width; text:
+//% "Last successful refresh: %1"
+qsTrId("current-health-last-success").arg(page.timestamp(modelData.success)); wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Theme.fontSizeSmall }
+    Label { width:parent.width; text:
+//% "Last attempt: %1"
+qsTrId("current-health-last-attempt").arg(page.timestamp(modelData.attempt)); wrapMode:Text.Wrap; color:Theme.secondaryColor; font.pixelSize:Theme.fontSizeSmall }
    }
    menu:ContextMenu {
-    MenuItem { text:qsTrId("current-refresh-publication"); enabled:!news.busy&&!news.validatingSource; onClicked:news.refreshPublication(healthRow.sourceName) }
-    MenuItem { text:qsTrId("current-health-disable"); enabled:!news.busy&&!news.validatingSource; onClicked:{var name=healthRow.sourceName;healthRow.remorseAction(qsTrId("current-health-disable"),function(){news.setSourceEnabled(name,false)})} }
+    MenuItem { text:
+//% "Refresh publication"
+qsTrId("current-refresh-publication"); enabled:!news.busy&&!news.validatingSource; onClicked:news.refreshPublication(healthRow.sourceName) }
+    MenuItem { text:
+//% "Disable subscription"
+qsTrId("current-health-disable"); enabled:!news.busy&&!news.validatingSource; onClicked:{var name=healthRow.sourceName;healthRow.remorseAction(
+//% "Disable subscription"
+qsTrId("current-health-disable"),function(){news.setSourceEnabled(name,false)})} }
    }
   }
-  ViewPlaceholder { enabled:page.rows.length===0; text:page.problemsOnly?qsTrId("current-health-no-problems"):qsTrId("current-no-subscriptions") }
+  ViewPlaceholder { enabled:page.rows.length===0; text:page.problemsOnly?
+//% "No recorded feed problems"
+qsTrId("current-health-no-problems"):
+//% "No matching subscriptions"
+qsTrId("current-no-subscriptions") }
   VerticalScrollDecorator {}
  }
 }

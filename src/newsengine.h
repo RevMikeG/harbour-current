@@ -11,6 +11,7 @@
 #include "sources.h"
 #ifdef CURRENT_WITH_E5
 #include "embeddingworker.h"
+#include "modelmanager.h"
 #include "semantic.h"
 #include <QHash>
 #include <QSet>
@@ -38,12 +39,15 @@ class NewsEngine : public QObject {
  Q_PROPERTY(bool busy READ busy NOTIFY refreshStateChanged)
  Q_PROPERTY(QString status READ status NOTIFY refreshStateChanged)
  Q_PROPERTY(bool neuralAvailable READ neuralAvailable CONSTANT)
+ Q_PROPERTY(QObject* modelManager READ modelManager CONSTANT)
  Q_PROPERTY(bool neuralRecommendations READ neuralRecommendations NOTIFY changed)
  Q_PROPERTY(bool neuralCoverage READ neuralCoverage NOTIFY changed)
  Q_PROPERTY(QString neuralStatus READ neuralStatus NOTIFY changed)
  Q_PROPERTY(QString applicationVersion READ applicationVersion CONSTANT)
 public:
  bool neuralAvailable() const;
+ QObject *modelManager() const;
+ Q_INVOKABLE void removeNeuralModel();
  bool neuralRecommendations() const;
  bool neuralCoverage() const;
  QString neuralStatus() const;
@@ -155,6 +159,7 @@ private:
  void refreshDiscovery();
  void finishRefresh();
 #ifdef CURRENT_WITH_E5
+ ModelManager *modelManagerObject=nullptr;
  EmbeddingWorker semanticWorker;
  QHash<QString,Semantic::Vector> vectors;
  QSet<QString> inFlight,failed;

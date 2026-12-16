@@ -9,57 +9,108 @@ Page {
  property string countryFilter: "all"
  function countryName(code) {
   switch (code) {
-   case "BE": return qsTrId("current-country-be")
-   case "CY": return qsTrId("current-country-cy")
-   case "DK": return qsTrId("current-country-dk")
-   case "EE": return qsTrId("current-country-ee")
-   case "FI": return qsTrId("current-country-fi")
-   case "FR": return qsTrId("current-country-fr")
-   case "GE": return qsTrId("current-country-ge")
-   case "DE": return qsTrId("current-country-de")
-   case "GR": return qsTrId("current-country-gr")
-   case "HR": return qsTrId("current-country-hr")
-   case "IS": return qsTrId("current-country-is")
-   case "IE": return qsTrId("current-country-ie")
-   case "IT": return qsTrId("current-country-it")
-   case "LV": return qsTrId("current-country-lv")
-   case "MT": return qsTrId("current-country-mt")
-   case "NL": return qsTrId("current-country-nl")
-   case "NO": return qsTrId("current-country-no")
-   case "PL": return qsTrId("current-country-pl")
-   case "PT": return qsTrId("current-country-pt")
-   case "RO": return qsTrId("current-country-ro")
-   case "RU": return qsTrId("current-country-ru")
-   case "ES": return qsTrId("current-country-es")
-   case "SE": return qsTrId("current-country-se")
-   case "UA": return qsTrId("current-country-ua")
-   case "GB": return qsTrId("current-country-gb")
-   case "US": return qsTrId("current-country-us")
-   case "AT": return qsTrId("current-country-at")
-   case "CH": return qsTrId("current-country-ch")
-   case "CZ": return qsTrId("current-country-cz")
-   case "HU": return qsTrId("current-country-hu")
-   case "LT": return qsTrId("current-country-lt")
-   case "SI": return qsTrId("current-country-si")
-   case "RS": return qsTrId("current-country-rs")
-   case "AD": return qsTrId("current-country-ad")
-   case "VA": return qsTrId("current-country-va")
-   case "AZ": return qsTrId("current-country-az")
-   case "TR": return qsTrId("current-country-tr")
-   case "LU": return qsTrId("current-country-lu")
-   case "MD": return qsTrId("current-country-md")
-   case "MC": return qsTrId("current-country-mc")
-   case "AM": return qsTrId("current-country-am")
-   case "BY": return qsTrId("current-country-by")
-   case "BA": return qsTrId("current-country-ba")
-   case "BG": return qsTrId("current-country-bg")
-   case "XK": return qsTrId("current-country-xk")
-   case "ME": return qsTrId("current-country-me")
-   case "MK": return qsTrId("current-country-mk")
-   case "SK": return qsTrId("current-country-sk")
-   case "AL": return qsTrId("current-country-al")
-   case "SM": return qsTrId("current-country-sm")
-   case "LI": return qsTrId("current-country-li")
+   case "BE":
+return /*% "Belgium" */ qsTrId("current-country-be")
+   case "CY":
+return /*% "Cyprus" */ qsTrId("current-country-cy")
+   case "DK":
+return /*% "Denmark" */ qsTrId("current-country-dk")
+   case "EE":
+return /*% "Estonia" */ qsTrId("current-country-ee")
+   case "FI":
+return /*% "Finland" */ qsTrId("current-country-fi")
+   case "FR":
+return /*% "France" */ qsTrId("current-country-fr")
+   case "GE":
+return /*% "Georgia" */ qsTrId("current-country-ge")
+   case "DE":
+return /*% "Germany" */ qsTrId("current-country-de")
+   case "GR":
+return /*% "Greece" */ qsTrId("current-country-gr")
+   case "HR":
+return /*% "Croatia" */ qsTrId("current-country-hr")
+   case "IS":
+return /*% "Iceland" */ qsTrId("current-country-is")
+   case "IE":
+return /*% "Ireland" */ qsTrId("current-country-ie")
+   case "IT":
+return /*% "Italy" */ qsTrId("current-country-it")
+   case "LV":
+return /*% "Latvia" */ qsTrId("current-country-lv")
+   case "MT":
+return /*% "Malta" */ qsTrId("current-country-mt")
+   case "NL":
+return /*% "Netherlands" */ qsTrId("current-country-nl")
+   case "NO":
+return /*% "Norway" */ qsTrId("current-country-no")
+   case "PL":
+return /*% "Poland" */ qsTrId("current-country-pl")
+   case "PT":
+return /*% "Portugal" */ qsTrId("current-country-pt")
+   case "RO":
+return /*% "Romania" */ qsTrId("current-country-ro")
+   case "RU":
+return /*% "Russia" */ qsTrId("current-country-ru")
+   case "ES":
+return /*% "Spain" */ qsTrId("current-country-es")
+   case "SE":
+return /*% "Sweden" */ qsTrId("current-country-se")
+   case "UA":
+return /*% "Ukraine" */ qsTrId("current-country-ua")
+   case "GB":
+return /*% "United Kingdom" */ qsTrId("current-country-gb")
+   case "US":
+return /*% "United States" */ qsTrId("current-country-us")
+   case "AT":
+return /*% "Austria" */ qsTrId("current-country-at")
+   case "CH":
+return /*% "Switzerland" */ qsTrId("current-country-ch")
+   case "CZ":
+return /*% "Czechia" */ qsTrId("current-country-cz")
+   case "HU":
+return /*% "Hungary" */ qsTrId("current-country-hu")
+   case "LT":
+return /*% "Lithuania" */ qsTrId("current-country-lt")
+   case "SI":
+return /*% "Slovenia" */ qsTrId("current-country-si")
+   case "RS":
+return /*% "Serbia" */ qsTrId("current-country-rs")
+   case "AD":
+return /*% "Andorra" */ qsTrId("current-country-ad")
+   case "VA":
+return /*% "Vatican City" */ qsTrId("current-country-va")
+   case "AZ":
+return /*% "Azerbaijan" */ qsTrId("current-country-az")
+   case "TR":
+return /*% "Turkey" */ qsTrId("current-country-tr")
+   case "LU":
+return /*% "Luxembourg" */ qsTrId("current-country-lu")
+   case "MD":
+return /*% "Moldova" */ qsTrId("current-country-md")
+   case "MC":
+return /*% "Monaco" */ qsTrId("current-country-mc")
+   case "AM":
+return /*% "Armenia" */ qsTrId("current-country-am")
+   case "BY":
+return /*% "Belarus" */ qsTrId("current-country-by")
+   case "BA":
+return /*% "Bosnia and Herzegovina" */ qsTrId("current-country-ba")
+   case "BG":
+return /*% "Bulgaria" */ qsTrId("current-country-bg")
+   case "XK":
+return /*% "Kosovo" */ qsTrId("current-country-xk")
+   case "ME":
+return /*% "Montenegro" */ qsTrId("current-country-me")
+   case "MK":
+return /*% "North Macedonia" */ qsTrId("current-country-mk")
+   case "SK":
+return /*% "Slovakia" */ qsTrId("current-country-sk")
+   case "AL":
+return /*% "Albania" */ qsTrId("current-country-al")
+   case "SM":
+return /*% "San Marino" */ qsTrId("current-country-sm")
+   case "LI":
+return /*% "Liechtenstein" */ qsTrId("current-country-li")
    default: return code
   }
  }
@@ -69,7 +120,27 @@ Page {
   return codes
  }
  property var countryChoices: countryCodes().map(function(code) { return {code: code, label: page.countryName(code)} }).sort(function(a,b) { return a.label.toLocaleLowerCase().localeCompare(b.label.toLocaleLowerCase()) })
- property var categoryChoices: [{code:"general",label:qsTrId("current-general-news")},{code:"technology",label:qsTrId("current-technology")},{code:"sport",label:qsTrId("current-sport")},{code:"business",label:qsTrId("current-business")},{code:"science",label:qsTrId("current-science")},{code:"culture",label:qsTrId("current-culture")},{code:"politics",label:qsTrId("current-politics")},{code:"education",label:qsTrId("current-education")},{code:"academia",label:qsTrId("current-academia")},{code:"church",label:qsTrId("current-church")}].sort(function(a,b) { return a.label.toLocaleLowerCase().localeCompare(b.label.toLocaleLowerCase()) })
+ property var categoryChoices: [{code:"general",label:
+//% "General news"
+qsTrId("current-general-news")},{code:"technology",label:
+//% "Technology"
+qsTrId("current-technology")},{code:"sport",label:
+//% "Sport"
+qsTrId("current-sport")},{code:"business",label:
+//% "Business"
+qsTrId("current-business")},{code:"science",label:
+//% "Science"
+qsTrId("current-science")},{code:"culture",label:
+//% "Culture"
+qsTrId("current-culture")},{code:"politics",label:
+//% "Politics"
+qsTrId("current-politics")},{code:"education",label:
+//% "Education"
+qsTrId("current-education")},{code:"academia",label:
+//% "Academia"
+qsTrId("current-academia")},{code:"church",label:
+//% "Church"
+qsTrId("current-church")}].sort(function(a,b) { return a.label.toLocaleLowerCase().localeCompare(b.label.toLocaleLowerCase()) })
  property var filteredSources: directory.filter(function(source) {
   var query = filterText.toLowerCase().trim()
   return (countryFilter === "all" || source.country === countryFilter) && (!enabledOnly || source.enabled) && (category === "all" || source.category === category) && (!query || [source.name,source.country,countryName(source.country),source.region,source.language,source.category].join(" ").toLowerCase().indexOf(query) >= 0)
@@ -80,19 +151,27 @@ Page {
  model: page.filteredSources
  header: Column {
  width: parent.width
- PageHeader { title: qsTrId("current-news-sources") }
+ PageHeader { title:
+//% "News sources"
+qsTrId("current-news-sources") }
  SearchField {
   width: parent.width
-  placeholderText: qsTrId("current-search-publications")
+  placeholderText:
+//% "Search publications"
+qsTrId("current-search-publications")
   label: placeholderText
   onTextChanged: page.filterText = text
   EnterKey.onClicked: focus = false
  }
  ComboBox {
   width: parent.width
-  label: qsTrId("current-country-filter")
+  label:
+//% "Country"
+qsTrId("current-country-filter")
   menu: ContextMenu {
-   MenuItem { text: qsTrId("current-all-countries"); onClicked: page.countryFilter = "all" }
+   MenuItem { text:
+//% "All countries"
+qsTrId("current-all-countries"); onClicked: page.countryFilter = "all" }
    Repeater {
     model: page.countryChoices
     MenuItem { text: modelData.label; onClicked: page.countryFilter = modelData.code }
@@ -101,44 +180,70 @@ Page {
  }
  TextSwitch {
   width: parent.width
-  text: qsTrId("current-enabled-sources-only")
+  text:
+//% "Enabled sources only"
+qsTrId("current-enabled-sources-only")
   checked: page.enabledOnly
   automaticCheck: false
   onClicked: page.enabledOnly = !page.enabledOnly
  }
  ComboBox {
   width: parent.width
-  label: qsTrId("current-category")
+  label:
+//% "Category"
+qsTrId("current-category")
   menu: ContextMenu {
-   MenuItem { text: qsTrId("current-all-categories"); onClicked: page.category = "all" }
+   MenuItem { text:
+//% "All categories"
+qsTrId("current-all-categories"); onClicked: page.category = "all" }
    Repeater {
     model: page.categoryChoices
     MenuItem { text: modelData.label; onClicked: page.category = modelData.code }
    }
   }
  }
- TextSwitch { width: parent.width; text: qsTrId("current-wider-news-discovery"); description: qsTrId("current-use-gdelt-to-find-additional-news-general-queries-only-reading-history-stays-local"); checked: news.discoveryEnabled; automaticCheck: false; onClicked: news.setDiscoveryEnabled(!news.discoveryEnabled) }
+ TextSwitch { width: parent.width; text:
+//% "Wider news discovery"
+qsTrId("current-wider-news-discovery"); description:
+//% "Use GDELT to find additional news. General queries only; reading history stays local."
+qsTrId("current-use-gdelt-to-find-additional-news-general-queries-only-reading-history-stays-local"); checked: news.discoveryEnabled; automaticCheck: false; onClicked: news.setDiscoveryEnabled(!news.discoveryEnabled) }
  Button {
   anchors.horizontalCenter: parent.horizontalCenter
-  text: qsTrId("current-edition-preferences")
+  text:
+//% "News editions and languages"
+qsTrId("current-edition-preferences")
   onClicked: pageStack.push(Qt.resolvedUrl("EditionsPage.qml"),{countries:page.countryChoices})
  }
- Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTrId("current-refresh-after-changing-your-edition-only-active-feeds-are-downloaded"); color: Theme.secondaryColor }
+ Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text:
+//% "Refresh after changing your edition. Only active feeds are downloaded."
+qsTrId("current-refresh-after-changing-your-edition-only-active-feeds-are-downloaded"); color: Theme.secondaryColor }
  }
  PullDownMenu {
-  MenuItem { text: qsTrId("current-feed-health"); onClicked: pageStack.push(Qt.resolvedUrl("FeedHealthPage.qml")) }
-  MenuItem { text: qsTrId("current-custom-manage"); onClicked: pageStack.push(Qt.resolvedUrl("CustomSourcesPage.qml"), {countries: page.countryChoices, categories: page.categoryChoices}) }
-  MenuItem { text: qsTrId("current-refresh"); enabled: !news.busy && !news.validatingSource; onClicked: news.refresh() }
+  MenuItem { text:
+//% "Feed health"
+qsTrId("current-feed-health"); onClicked: pageStack.push(Qt.resolvedUrl("FeedHealthPage.qml")) }
+  MenuItem { text:
+//% "Custom subscriptions"
+qsTrId("current-custom-manage"); onClicked: pageStack.push(Qt.resolvedUrl("CustomSourcesPage.qml"), {countries: page.countryChoices, categories: page.categoryChoices}) }
+  MenuItem { text:
+//% "Refresh"
+qsTrId("current-refresh"); enabled: !news.busy && !news.validatingSource; onClicked: news.refresh() }
  }
  delegate: TextSwitch {
  width: ListView.view.width
  text: modelData.name
- description: page.countryName(modelData.country) + " · " + modelData.region + " · " + modelData.language + " · " + (modelData.active ? qsTrId("current-active") : qsTrId("current-inactive"))
+ description: page.countryName(modelData.country) + " · " + modelData.region + " · " + modelData.language + " · " + (modelData.active ?
+//% "Active"
+qsTrId("current-active") :
+//% "Inactive"
+qsTrId("current-inactive"))
  checked: modelData.enabled
  automaticCheck: false
  onClicked: news.setSourceEnabled(modelData.name,!modelData.enabled)
  }
- ViewPlaceholder { enabled: page.filteredSources.length === 0; text: qsTrId("current-no-news-sources") }
+ ViewPlaceholder { enabled: page.filteredSources.length === 0; text:
+//% "No news sources"
+qsTrId("current-no-news-sources") }
  VerticalScrollDecorator {}
  }
 }

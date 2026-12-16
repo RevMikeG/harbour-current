@@ -14,7 +14,9 @@ Page {
  property bool submitted: false
  Connections {
   target: news
-  onCustomValidationChanged: { if(page.submitted && !news.validatingSource && news.customSourceStatus === qsTrId("current-custom-updated")) pageStack.pop() }
+  onCustomValidationChanged: { if(page.submitted && !news.validatingSource && news.customSourceStatus ===
+//% "Subscription updated."
+qsTrId("current-custom-updated")) pageStack.pop() }
  }
  function indexOfCode(list,code) { for(var i=0;i<list.length;i++) if(list[i].code===code) return i; return 0 }
  allowedOrientations: Orientation.All
@@ -26,12 +28,18 @@ Page {
    id: fields
    width: parent.width
    spacing: Theme.paddingMedium
-   PageHeader { title: page.existingName ? qsTrId("current-custom-edit") : qsTrId("current-custom-add") }
+   PageHeader { title: page.existingName ?
+//% "Edit subscription details"
+qsTrId("current-custom-edit") :
+//% "Add subscription"
+qsTrId("current-custom-add") }
    TextField {
     id: feedUrl
     text: page.initialUrl
     width: parent.width
-    label: qsTrId("current-custom-url")
+    label:
+//% "RSS or Atom URL"
+qsTrId("current-custom-url")
     placeholderText: "https://"
     inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoPredictiveText
     enabled: !news.validatingSource
@@ -41,14 +49,18 @@ Page {
     id: feedName
     text: page.existingName
     width: parent.width
-    label: qsTrId("current-custom-name")
+    label:
+//% "Publication name (optional)"
+qsTrId("current-custom-name")
     placeholderText: label
     enabled: !news.validatingSource
     EnterKey.onClicked: focus=false
    }
    ComboBox {
     width: parent.width
-    label: qsTrId("current-country-filter")
+    label:
+//% "Country"
+qsTrId("current-country-filter")
     currentIndex: page.indexOfCode(page.countries,page.selectedCountry)
     enabled: !news.validatingSource
     menu: ContextMenu {
@@ -57,7 +69,9 @@ Page {
    }
    ComboBox {
     width: parent.width
-    label: qsTrId("current-category")
+    label:
+//% "Category"
+qsTrId("current-category")
     currentIndex: page.indexOfCode(page.categories,page.selectedCategory)
     enabled: !news.validatingSource
     menu: ContextMenu {
@@ -67,16 +81,24 @@ Page {
    TextField {
     id: feedLanguage
     width: parent.width
-    label: qsTrId("current-custom-language")
+    label:
+//% "Language code (e.g. en, de)"
+qsTrId("current-custom-language")
     text: page.initialLanguage
     inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
     enabled: !news.validatingSource
     EnterKey.onClicked: focus=false
    }
-   Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text: qsTrId("current-custom-help"); color: Theme.secondaryColor }
+   Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; text:
+//% "Enter a direct HTTPS feed address. Country and category are used for filtering."
+qsTrId("current-custom-help"); color: Theme.secondaryColor }
    Button {
     anchors.horizontalCenter: parent.horizontalCenter
-    text: page.existingName ? qsTrId("current-custom-save") : qsTrId("current-custom-add")
+    text: page.existingName ?
+//% "Save changes"
+qsTrId("current-custom-save") :
+//% "Add subscription"
+qsTrId("current-custom-add")
     enabled: !news.busy && !news.validatingSource && feedUrl.text.length>8 && /^[a-z]{2,3}$/.test(feedLanguage.text.trim().toLowerCase())
     onClicked: {
      page.submitted=true

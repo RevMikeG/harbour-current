@@ -67,7 +67,9 @@ NewsEngine::NewsEngine(QObject *p):QObject(p) {
  QDir().mkpath(path);
  db=QSqlDatabase::addDatabase("QSQLITE");
  db.setDatabaseName(path+"/news.sqlite");
- if(!db.open()){message=qtTrId("current-database-unavailable");return;}
+ if(!db.open()){message=
+//% "Database unavailable"
+qtTrId("current-database-unavailable");return;}
  QSqlQuery q;
  q.exec("CREATE TABLE IF NOT EXISTS feed_health(name TEXT PRIMARY KEY,url TEXT,attempt INTEGER,success INTEGER,state TEXT,http INTEGER,reason TEXT,articles INTEGER)");
  q.exec("CREATE TABLE IF NOT EXISTS articles(url TEXT PRIMARY KEY,title TEXT,source TEXT,published INTEGER,saved INTEGER DEFAULT 0)");
@@ -112,12 +114,18 @@ void NewsEngine::validateCustomSource(const QString &oldName,const QString &raw,
  auto entries=QSettings().value("customFeeds").toList();
  bool existing=false;for(const auto &entry:entries)if(entry.toMap().value("name").toString()==oldName)existing=true;
  if(!customEndpoint(url)||!customMetadata(country,category,language)||(oldName.isEmpty()?entries.size()>=200:!existing)||raw.size()>2048){
-  customStatus=qtTrId("current-custom-invalid");emit customValidationChanged();return;
+  customStatus=
+//% "Invalid feed address or subscription details."
+qtTrId("current-custom-invalid");emit customValidationChanged();return;
  }
  for(const auto &s:allSources())if(s.name!=oldName&&QUrl(s.url)==url){
-  customStatus=qtTrId("current-custom-duplicate");emit customValidationChanged();return;
+  customStatus=
+//% "A subscription with this name or address already exists, or the name is missing."
+qtTrId("current-custom-duplicate");emit customValidationChanged();return;
  }
- customValidating=true;customStatus=qtTrId("current-custom-validating");emit customValidationChanged();
+ customValidating=true;customStatus=
+//% "Checking feed…"
+qtTrId("current-custom-validating");emit customValidationChanged();
  validateCustomHop(oldName,url,url,label,country,category,language,0,QSet<QUrl>());
 }
 void NewsEngine::validateCustomHop(const QString &oldName,const QUrl &origin,const QUrl &url,const QString &label,const QString &country,const QString &category,const QString &language,int hops,QSet<QUrl> visited){
@@ -156,7 +164,9 @@ void NewsEngine::validateCustomHop(const QString &oldName,const QUrl &origin,con
    const QString name=(label.trimmed().isEmpty()?feedText(title):label.simplified()).left(120);
    bool duplicate=name.isEmpty()||name.startsWith("GDELT:",Qt::CaseInsensitive);
    for(const auto &s:allSources())if(s.name!=oldName&&(s.name.compare(name,Qt::CaseInsensitive)==0||QUrl(s.url)==url))duplicate=true;
-   if(duplicate)customStatus=qtTrId("current-custom-duplicate");
+   if(duplicate)customStatus=
+//% "A subscription with this name or address already exists, or the name is missing."
+qtTrId("current-custom-duplicate");
    else{
     QSettings settings;auto entries=settings.value("customFeeds").toList();
     const QVariantMap record{{"name",name},{"url",url.toString()},{"region",country=="GB"?"UK":country=="DE"?"Germany":"World"},{"country",country},{"category",category},{"language",language}};
@@ -179,9 +189,13 @@ void NewsEngine::validateCustomHop(const QString &oldName,const QUrl &origin,con
       auto followed=followedSources();if(followed.removeAll(oldName)>0){if(!followed.contains(name))followed.append(name);settings.setValue("following/sources",followed);}
      }
      customStatus=qtTrId(oldName.isEmpty()?"current-custom-added":"current-custom-updated");emit changed();
-    }else customStatus=qtTrId("current-custom-invalid");
+    }else customStatus=
+//% "Invalid feed address or subscription details."
+qtTrId("current-custom-invalid");
    }
-  }else customStatus=qtTrId("current-custom-failed").arg(status);
+  }else customStatus=
+//% "Feed could not be validated (HTTP %1). Enter the direct HTTPS RSS or Atom address."
+qtTrId("current-custom-failed").arg(status);
   reply->deleteLater();customValidating=false;emit customValidationChanged();
  });
 }
@@ -331,8 +345,12 @@ QVariantList NewsEngine::feedHealth() const {
 }
 QString NewsEngine::refreshSummary() const {
  if(feedTotal==0&&!discoveryAttempted)return QString();
- auto value=qtTrId("current-health-summary").arg(feedSuccesses).arg(feedFailures).arg(qMax(0,feedTotal-feedSuccesses-feedFailures));
- if(discoveryAttempted&&discoveryFailed)value+=" · "+qtTrId("current-health-discovery-failed");
+ auto value=
+//% "%1 successful · %2 failed · %3 pending"
+qtTrId("current-health-summary").arg(feedSuccesses).arg(feedFailures).arg(qMax(0,feedTotal-feedSuccesses-feedFailures));
+ if(discoveryAttempted&&discoveryFailed)value+=" · "+
+//% "News discovery failed"
+qtTrId("current-health-discovery-failed");
  return value;
 }
 void NewsEngine::recordFeedHealth(const NewsSource &feed,const QString &state,int http,const QString &reason,int articles){
@@ -398,6 +416,22 @@ QVariantList NewsEngine::search(const QString &query) const {
  result.append(QVariantMap{{"url",q.value(0)},{"title",q.value(1)},{"source",q.value(2).toString().startsWith("GDELT:")?publisherOf(q.value(2).toString()):q.value(2).toString()},{"publisher",publisherOf(q.value(2).toString())},{"published",q.value(3)},{"saved",q.value(4)},{"summary",q.value(5).toString().simplified().left(320)}});
  }return result;
 }
+QObject *NewsEngine::modelManager() const {
+#ifdef CURRENT_WITH_E5
+ return modelManagerObject;
+#else
+ return nullptr;
+#endif
+}
+void NewsEngine::removeNeuralModel(){
+#ifdef CURRENT_WITH_E5
+ if(!modelManagerObject||modelManagerObject->busy())return;
+ semanticIdle.stop();semanticTimer.stop();
+ if(!semanticWorker.stop()){semanticBroken=true;semanticReady=false;vectors.clear();emit changed();return;}
+ semanticReady=false;vectors.clear();inFlight.clear();failed.clear();
+ modelManagerObject->removeFiles();semanticBroken=false;emit changed();
+#endif
+}
 bool NewsEngine::neuralAvailable() const {
 #ifdef CURRENT_WITH_E5
  return semanticEnabled;
@@ -409,18 +443,30 @@ bool NewsEngine::neuralRecommendations() const {return neuralAvailable()&&QSetti
 bool NewsEngine::neuralCoverage() const {return neuralAvailable()&&QSettings().value("neural/coverage",!qgetenv("CURRENT_DEV_ROOT").isEmpty()).toBool();}
 QString NewsEngine::neuralStatus() const {
 #ifdef CURRENT_WITH_E5
- if(semanticBroken)return qtTrId("current-neural-fallback");
- if(!neuralRecommendations()&&!neuralCoverage())return qtTrId("current-neural-disabled");
- if(!inFlight.isEmpty())return qtTrId("current-neural-processing");
- if(semanticWorker.isRunning()&&!semanticWorker.isReady())return qtTrId("current-neural-starting");
- return qtTrId("current-neural-standby");
+ if(semanticBroken)return
+//% "Intelligence unavailable — keyword fallback"
+qtTrId("current-neural-fallback");
+ if(!neuralRecommendations()&&!neuralCoverage())return
+//% "Intelligence disabled"
+qtTrId("current-neural-disabled");
+ if(!inFlight.isEmpty())return
+//% "Analysing headlines locally"
+qtTrId("current-neural-processing");
+ if(semanticWorker.isRunning()&&!semanticWorker.isReady())return
+//% "Starting local intelligence"
+qtTrId("current-neural-starting");
+ return
+//% "Enabled — ready when needed"
+qtTrId("current-neural-standby");
 #else
- return qtTrId("current-neural-disabled");
+ return
+//% "Intelligence disabled"
+qtTrId("current-neural-disabled");
 #endif
 }
 QString NewsEngine::applicationVersion() const {
 #ifdef CURRENT_WITH_E5
- return "0.2.0-11";
+ return "0.2.0-13";
 #else
  return "0.1.7-4";
 #endif
@@ -488,7 +534,7 @@ QVariantList NewsEngine::buildArticles() const {
   for(const auto &w:tokens){score+=weights.value(w);if(weights.value(w)>0.5)reasons.append(w);}
   std::sort(reasons.begin(),reasons.end(),[&](const QString &x,const QString &y){return weights.value(x)==weights.value(y)?x<y:weights.value(x)>weights.value(y);});
   while(reasons.size()>3)reasons.removeLast();
-  
+
   double semanticBoost=0;
 #ifdef CURRENT_WITH_E5
   if(useNeuralRanking){auto it=vectors.constFind(a.value(1).toString());if(it!=vectors.constEnd())semanticBoost=Semantic::maxRankingContribution*Semantic::relevance(it.value(),history);}
@@ -721,8 +767,12 @@ void NewsEngine::beginRefresh(bool startup,const QString &publication){
  QList<NewsSource> feeds;const auto disabled=QSettings().value("disabledSources").toStringList();const auto enabled=QSettings().value("enabledOptionalSources").toStringList();const auto selectedRegion=region(),selectedCountry=editionCountry();const auto langs=preferredLanguages();const bool restrict=restrictLanguages();for(const auto &s:allSources())if(publication.isEmpty()?sourceActive(s,selectedRegion,selectedCountry,langs,restrict,disabled,enabled):(s.name==publication&&sourceEnabled(s,disabled,enabled)))feeds.append(s);
  const bool discover=publication.isEmpty()&&discoveryEnabled()&&(!restrictLanguages()||preferredLanguages().contains(language()))&&(QDateTime::currentMSecsSinceEpoch()/1000)-QSettings().value("discovery/lastAttempt",0).toLongLong()>=900;
  feedTotal=feeds.size();discoveryAttempted=discover;
- if(feeds.isEmpty()&&!discover){emit feedHealthChanged();message=qtTrId("current-no-enabled-feeds-due-for-refresh");emit refreshStateChanged();return;}
- pending=feeds.size()+(discover?1:0);message=qtTrId("current-refreshing");emit refreshStateChanged();emit feedHealthChanged();
+ if(feeds.isEmpty()&&!discover){emit feedHealthChanged();message=
+//% "No enabled feeds due for refresh"
+qtTrId("current-no-enabled-feeds-due-for-refresh");emit refreshStateChanged();return;}
+ pending=feeds.size()+(discover?1:0);message=
+//% "Refreshing"
+qtTrId("current-refreshing");emit refreshStateChanged();emit feedHealthChanged();
  if(discover)refreshDiscovery();
  queuedFeeds=feeds;
  activeFeeds=0;
@@ -839,7 +889,9 @@ void NewsEngine::fetchFeedHop(const NewsSource &feed,const QUrl &target,int hops
  else if(!failure.isEmpty())healthReason=failure.contains("Database",Qt::CaseInsensitive)?"database":"xml";
  recordFeedHealth(feed,failure.isEmpty()?"ok":"failed",status,healthReason,accepted);
  if(!failure.isEmpty()){
- message=qtTrId("current-some-feeds-could-not-be-retrieved");
+ message=
+//% "Some feeds could not be retrieved"
+qtTrId("current-some-feeds-could-not-be-retrieved");
  qWarning()<<"Current: feed FAILED"<<feed.name<<"HTTP"<<status<<"reason"<<failure<<"redirect host"<<redirect.host();
  }else qInfo()<<"Current: feed OK"<<feed.name<<"HTTP"<<status<<"articles"<<accepted<<"processing ms"<<elapsed.elapsed();
  reply->deleteLater();--activeFeeds;finishRefresh();pumpFeeds();
@@ -847,7 +899,11 @@ void NewsEngine::fetchFeedHop(const NewsSource &feed,const QUrl &target,int hops
 }
 
 void NewsEngine::finishRefresh(){
- if(--pending==0){if(message==qtTrId("current-refreshing"))message=qtTrId("current-refresh-complete");qInfo()<<"Current: refresh END"<<message;QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_content WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM publisher_text WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_images WHERE url NOT IN (SELECT url FROM articles)");
+ if(--pending==0){if(message==
+//% "Refreshing"
+qtTrId("current-refreshing"))message=
+//% "Refresh complete"
+qtTrId("current-refresh-complete");qInfo()<<"Current: refresh END"<<message;QSqlQuery q;q.prepare("DELETE FROM articles WHERE saved=0 AND published<?");q.addBindValue((QDateTime::currentMSecsSinceEpoch()/1000)-14*86400);q.exec();q.exec("DELETE FROM opened WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_content WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM publisher_text WHERE url NOT IN (SELECT url FROM articles)");q.exec("DELETE FROM article_images WHERE url NOT IN (SELECT url FROM articles)");
 #ifdef CURRENT_WITH_E5
  scheduleSemantic();
 #endif
@@ -869,7 +925,9 @@ void NewsEngine::refreshDiscovery(){
  connect(reply,&QNetworkReply::downloadProgress,reply,[reply](qint64 received,qint64){if(received>2*1024*1024)reply->abort();});
  connect(reply,&QNetworkReply::finished,this,[this,reply,lang](){
  QJsonParseError error;auto doc=QJsonDocument::fromJson(reply->readAll(),&error);
- if(reply->error()!=QNetworkReply::NoError||error.error!=QJsonParseError::NoError||!doc.isObject()||!doc.object().value("articles").isArray()){discoveryFailed=true;emit feedHealthChanged();message=qtTrId("current-some-news-sources-could-not-be-retrieved");qWarning()<<"Current: discovery FAILED HTTP"<<reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()<<"network error"<<int(reply->error())<<"JSON error"<<int(error.error);}
+ if(reply->error()!=QNetworkReply::NoError||error.error!=QJsonParseError::NoError||!doc.isObject()||!doc.object().value("articles").isArray()){discoveryFailed=true;emit feedHealthChanged();message=
+//% "Some news sources could not be retrieved"
+qtTrId("current-some-news-sources-could-not-be-retrieved");qWarning()<<"Current: discovery FAILED HTTP"<<reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt()<<"network error"<<int(reply->error())<<"JSON error"<<int(error.error);}
  else qInfo()<<"Current: discovery OK";
  if(reply->error()==QNetworkReply::NoError&&error.error==QJsonParseError::NoError&&doc.isObject()&&doc.object().value("articles").isArray()&&discoveryEnabled()){
  const auto items=doc.object().value("articles").toArray();int count=0;
@@ -914,10 +972,18 @@ void NewsEngine::startSemantic(const QString &path){
   if(inFlight.isEmpty())semanticIdle.start();
   if(!semanticTimer.isActive())semanticTimer.start();
  });
+ if(!development){
+  modelManagerObject=new ModelManager(path,this);
+  connect(modelManagerObject,&ModelManager::modelReady,this,[this](){
+   semanticBroken=false;semanticReady=false;failed.clear();inFlight.clear();vectors.clear();
+   emit changed();scheduleSemantic();
+  });
+ }
  qInfo()<<"Current: semantic helper configured (lazy startup)";
 }
 void NewsEngine::scheduleSemantic(){
  if(!semanticEnabled||semanticBroken||pending>0||qGuiApp->applicationState()!=Qt::ApplicationActive)return;
+ if(modelManagerObject&&!modelManagerObject->ready())return;
  const bool recommendations=mode=="personal"&&neuralRecommendations();
  const bool coverage=(mode=="personal"||mode=="headlines"||mode=="local")&&neuralCoverage();
  if(!recommendations&&!coverage)return;

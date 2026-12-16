@@ -3,7 +3,55 @@ import Sailfish.Silica 1.0
 Page {
  id: page
  property var countries: []
- property var languageNames: ({"en":qsTrId("current-language-en"),"de":qsTrId("current-language-de"),"fr":qsTrId("current-language-fr"),"es":qsTrId("current-language-es"),"it":qsTrId("current-language-it"),"nl":qsTrId("current-language-nl"),"pl":qsTrId("current-language-pl"),"el":qsTrId("current-language-el"),"sv":qsTrId("current-language-sv"),"ro":qsTrId("current-language-ro"),"hr":qsTrId("current-language-hr"),"pt":qsTrId("current-language-pt"),"no":qsTrId("current-language-no"),"da":qsTrId("current-language-da"),"uk":qsTrId("current-language-uk"),"ru":qsTrId("current-language-ru"),"cs":qsTrId("current-language-cs"),"hu":qsTrId("current-language-hu"),"sr":qsTrId("current-language-sr"),"ca":qsTrId("current-language-ca"),"tr":qsTrId("current-language-tr"),"sk":qsTrId("current-language-sk"),"sq":qsTrId("current-language-sq"),"fi":qsTrId("current-language-fi")})
+ property var languageNames: ({"en":
+//% "English"
+qsTrId("current-language-en"),"de":
+//% "German"
+qsTrId("current-language-de"),"fr":
+//% "French"
+qsTrId("current-language-fr"),"es":
+//% "Spanish"
+qsTrId("current-language-es"),"it":
+//% "Italian"
+qsTrId("current-language-it"),"nl":
+//% "Dutch"
+qsTrId("current-language-nl"),"pl":
+//% "Polish"
+qsTrId("current-language-pl"),"el":
+//% "Greek"
+qsTrId("current-language-el"),"sv":
+//% "Swedish"
+qsTrId("current-language-sv"),"ro":
+//% "Romanian"
+qsTrId("current-language-ro"),"hr":
+//% "Croatian"
+qsTrId("current-language-hr"),"pt":
+//% "Portuguese"
+qsTrId("current-language-pt"),"no":
+//% "Norwegian"
+qsTrId("current-language-no"),"da":
+//% "Danish"
+qsTrId("current-language-da"),"uk":
+//% "Ukrainian"
+qsTrId("current-language-uk"),"ru":
+//% "Russian"
+qsTrId("current-language-ru"),"cs":
+//% "Czech"
+qsTrId("current-language-cs"),"hu":
+//% "Hungarian"
+qsTrId("current-language-hu"),"sr":
+//% "Serbian"
+qsTrId("current-language-sr"),"ca":
+//% "Catalan"
+qsTrId("current-language-ca"),"tr":
+//% "Turkish"
+qsTrId("current-language-tr"),"sk":
+//% "Slovak"
+qsTrId("current-language-sk"),"sq":
+//% "Albanian"
+qsTrId("current-language-sq"),"fi":
+//% "Finnish"
+qsTrId("current-language-fi")})
  function languageChoices() {
   var codes=Object.keys(languageNames)
   var sources=news.sources
@@ -23,37 +71,65 @@ Page {
    id: fields
    width: parent.width
    spacing: Theme.paddingSmall
-   PageHeader { title: qsTrId("current-edition-preferences") }
+   PageHeader { title:
+//% "News editions and languages"
+qsTrId("current-edition-preferences") }
    ComboBox {
     width: parent.width
-    label: qsTrId("current-primary-edition")
+    label:
+//% "Primary edition"
+qsTrId("current-primary-edition")
     currentIndex: page.countryIndex()
     menu: ContextMenu {
-     MenuItem { text: qsTrId("current-international-edition"); onClicked: news.setEditionCountry("world") }
+     MenuItem { text:
+//% "International"
+qsTrId("current-international-edition"); onClicked: news.setEditionCountry("world") }
      Repeater { model: page.countries; MenuItem { text:modelData.label; onClicked:news.setEditionCountry(modelData.code) } }
     }
    }
    ComboBox {
     visible: news.editionCountry==="GB"
     width: parent.width
-    label: qsTrId("current-local-region")
+    label:
+//% "Local region"
+qsTrId("current-local-region")
     property var regions: ["UK","Yorkshire","Scotland","Wales","Northern Ireland","North West","London"]
     currentIndex: Math.max(0,regions.indexOf(news.region))
     menu: ContextMenu {
-     MenuItem { text: qsTrId("current-united-kingdom"); onClicked: news.setRegion("UK") }
-     MenuItem { text: qsTrId("current-yorkshire"); onClicked: news.setRegion("Yorkshire") }
-     MenuItem { text: qsTrId("current-scotland"); onClicked: news.setRegion("Scotland") }
-     MenuItem { text: qsTrId("current-wales"); onClicked: news.setRegion("Wales") }
-     MenuItem { text: qsTrId("current-northern-ireland"); onClicked: news.setRegion("Northern Ireland") }
-     MenuItem { text: qsTrId("current-north-west"); onClicked: news.setRegion("North West") }
-     MenuItem { text: qsTrId("current-london"); onClicked: news.setRegion("London") }
+     MenuItem { text:
+//% "United Kingdom"
+qsTrId("current-united-kingdom"); onClicked: news.setRegion("UK") }
+     MenuItem { text:
+//% "Yorkshire"
+qsTrId("current-yorkshire"); onClicked: news.setRegion("Yorkshire") }
+     MenuItem { text:
+//% "Scotland"
+qsTrId("current-scotland"); onClicked: news.setRegion("Scotland") }
+     MenuItem { text:
+//% "Wales"
+qsTrId("current-wales"); onClicked: news.setRegion("Wales") }
+     MenuItem { text:
+//% "Northern Ireland"
+qsTrId("current-northern-ireland"); onClicked: news.setRegion("Northern Ireland") }
+     MenuItem { text:
+//% "North West"
+qsTrId("current-north-west"); onClicked: news.setRegion("North West") }
+     MenuItem { text:
+//% "London"
+qsTrId("current-london"); onClicked: news.setRegion("London") }
     }
    }
-   SectionHeader { text: qsTrId("current-preferred-languages") }
+   SectionHeader { text:
+//% "Preferred news languages"
+qsTrId("current-preferred-languages") }
    TextSwitch {
     width: parent.width
-    text: qsTrId("current-restrict-languages")
-    description: qsTrId("current-restrict-languages-help")
+    text:
+//% "Only preferred languages"
+qsTrId("current-restrict-languages")
+    description:
+//% "When enabled, filter optional and custom subscriptions by language. Their enabled settings are preserved."
+qsTrId("current-restrict-languages-help")
     checked: news.restrictLanguages
     automaticCheck: false
     onClicked: news.setRestrictLanguages(!checked)
@@ -69,17 +145,27 @@ Page {
      onClicked: news.setPreferredLanguage(modelData.code,!checked)
     }
    }
-   SectionHeader { text: qsTrId("current-wider-news-discovery") }
+   SectionHeader { text:
+//% "Wider news discovery"
+qsTrId("current-wider-news-discovery") }
    ComboBox {
     width: parent.width
-    label: qsTrId("current-discovery-language")
+    label:
+//% "Discovery language"
+qsTrId("current-discovery-language")
     currentIndex: news.language==="de"?1:0
     menu: ContextMenu {
-     MenuItem { text: qsTrId("current-english"); onClicked: news.setLanguage("en") }
-     MenuItem { text: qsTrId("current-german"); onClicked: news.setLanguage("de") }
+     MenuItem { text:
+//% "English"
+qsTrId("current-english"); onClicked: news.setLanguage("en") }
+     MenuItem { text:
+//% "German"
+qsTrId("current-german"); onClicked: news.setLanguage("de") }
     }
    }
-   Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; color: Theme.secondaryColor; text: qsTrId("current-edition-help") }
+   Label { x: Theme.horizontalPageMargin; width: parent.width-2*x; wrapMode: Text.Wrap; color: Theme.secondaryColor; text:
+//% "Refresh after changes. Enable publications in News sources. Discovery supports English and German independently of the interface language."
+qsTrId("current-edition-help") }
   }
  }
 }
