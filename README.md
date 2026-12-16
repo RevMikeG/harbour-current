@@ -1,107 +1,134 @@
 # Current
 
-Current is a native, privacy-focused news reader for Sailfish OS,
-with optional on-device neural intelligence.
+**Your news. Your interests. Your device.**
+
+Current is a native news reader for Sailfish OS, bringing
+together your favourite publications, local news and stories
+from around the world in one place.
+
+Discover more of what interests you with personalised news
+recommendations and optional on-device neural intelligence.
 
 ## Features
 
-- Personalised For You edition
-- International, national and regional news editions
-- Hundreds of RSS and Atom news sources
-- Preferred languages and publication filtering
-- Custom news subscriptions
+### Your news, your way
+
+- Personalised For You news feed
+- International, national and regional editions
+- Hundreds of configurable news sources
+- Preferred languages and publication filters
+- Follow topics and individual publications
+- Custom RSS and Atom subscriptions
 - OPML import and export
 - Individual publication browsing
-- Followed topics and publications
-- Related-story grouping and full coverage
+- Wider news discovery
+- Related stories and full coverage
+
+### A better reading experience
+
 - Native article reader
-- Optional publisher article retrieval
+- Optional full article retrieval
 - Optional article photographs
 - Saved articles and offline reading
-- Feed health and refresh diagnostics
-- Local interest learning
-- Optional neural recommendations
-- Optional semantic story grouping
-- Native model downloading, verification and removal
+- Article sharing
+- Read and unread article management
+- Publication refresh diagnostics
+
+### On-device intelligence
+
+Current learns from your reading preferences to help you
+discover more relevant stories.
+
+Optional neural intelligence provides:
+
+- Semantic news recommendations
+- Intelligent related-story grouping
+- Multilingual understanding
+- Recommendation explanations
+- Independent controls for each intelligence feature
+
+Powered by multilingual E5 Small, ONNX Runtime and
+SentencePiece, neural processing takes place entirely
+on your device.
+
+The optional model is approximately 124 MB and can be
+downloaded, managed or removed from Settings → Intelligence.
+
+Current works without the neural model, using keyword-based
+recommendations and related-story grouping.
+
+### Designed for Sailfish OS
+
+- Native Sailfish Silica interface
+- Sailfish ambience integration
+- Active application cover
+- Gesture-based navigation
 - English and German interfaces
-- Native Sailfish Silica controls and ambience support
+- Sailjail sandboxing
 
-## Local intelligence
+## Download
 
-Current uses the multilingual E5 Small language model for
-optional semantic recommendations and related-story grouping.
+[Download the latest release](https://github.com/RevMikeG/harbour-current/releases)
 
-Both features can be enabled independently.
+The current release is available for AArch64 devices
+running Sailfish OS 5.1.0.11.
 
-The model can be downloaded from Settings → On-device
-intelligence. The download is approximately 124 MB.
+## Getting started
 
-Model files are verified against pinned SHA256 checksums.
-Inference takes place locally using ONNX Runtime and
-SentencePiece.
-
-No AI subscription, cloud inference service or AI API key
-is required.
-
-Current remains fully usable without the model, using
-keyword-based recommendations and story grouping instead.
-
-## Installation
-
-Install the AArch64 RPM from the project releases when available.
-
-The current beta targets Sailfish OS 5.1.0.11 on AArch64.
-Other architectures and operating system versions have not
-been validated.
-
-## Building from source
-
-See [BUILDING.md](BUILDING.md) for complete build instructions,
-including native dependencies, package creation and validation.
+1. Download and install the AArch64 RPM.
+2. Open Current and refresh your news.
+3. Choose your preferred editions, languages and publications.
+4. Follow topics and publications that interest you.
+5. Optionally enable neural features in Settings → Intelligence.
 
 ## Privacy
 
-Reading history, learned interests and neural embeddings are
-processed and stored locally.
+Your reading history, learned interests and neural processing
+remain on your device.
 
-Network access is used for news feeds, optional wider news
-discovery, publisher content and optional model downloads.
+Internet access is used to retrieve news feeds, discover
+stories, access publisher content and download the optional
+neural model.
 
-See [PRIVACY.md](PRIVACY.md) for further information.
+No account or subscription is required.
+
+Read the [privacy information](PRIVACY.md) for further details.
 
 ## Known limitations
 
 - Wider news discovery may fail on the first refresh following
-  installation. Subsequent refreshes should work normally.
-- Publisher feed availability and article content vary.
-- Some publishers restrict access to full articles.
-- Semantic story grouping does not establish factual accuracy.
-- This is beta software requiring further independent testing.
+  installation. Refresh again to retrieve discovery results.
+- Publisher feed availability and article access may vary.
+- Some publications restrict access to full articles.
+- Related-story grouping does not establish factual accuracy.
+
+## Building from source
+
+See [BUILDING.md](BUILDING.md) for instructions on building
+Current and its native dependencies from source.
 
 ## Licence
 
-Copyright © 2026 Mike Green (RevMikeG).
-
-Current is licensed under the GNU General Public License,
-version 3 or, at your option, any later version.
-
-SPDX-License-Identifier: GPL-3.0-or-later
+Current is free and open-source software distributed under
+the GNU General Public License, version 3 or later.
 
 See [LICENSE](LICENSE).
 
-Third-party dependencies retain their respective licences.
+Third-party components retain their respective licences.
 
-News articles, photographs, publication names and other publisher
-content remain subject to their respective rights.
+News articles, photographs and other publisher content
+remain subject to their respective rights.
 
 ## Acknowledgements
 
 - Jolla and the Sailfish OS community
-- ONNX Runtime contributors
-- SentencePiece contributors
+- ONNX Runtime
+- SentencePiece
 - The multilingual E5 research team
-- Xenova for the ONNX model conversion
-- News publishers providing RSS and Atom feeds
+- Xenova
+- RSS and Atom news publishers
 
-Development has included AI-assisted code generation.
-Independent human review and testing are welcomed.
+## Feedback
+
+Suggestions, feature requests and problem reports are welcome
+through [GitHub Issues](https://github.com/RevMikeG/harbour-current/issues).

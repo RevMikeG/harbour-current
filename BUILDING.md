@@ -40,7 +40,6 @@ On Debian or Ubuntu:
     git submodule update --init --recursive
     git submodule status --recursive
 
-Repository access is required while development remains private.
 
 For release builds, use the corresponding release tag instead
 of the moving development branch.
