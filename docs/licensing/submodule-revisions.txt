@@ -1,0 +1,5 @@
+ 33ca9628233dc8f002435e868d4c2e9f82766ca1 third_party/onnxruntime (orttraining_rc2-11996-g33ca962823)
+ c0bb220cb6e6f4e0fabb6f6db9efd53390ef5e56 third_party/onnxruntime/cmake/external/emsdk (4.0.23)
+ 7a2ed51a6b682a83e345ff49fc4cfd7ca47550db third_party/onnxruntime/cmake/external/libprotobuf-mutator (v1.0~11)
+ 2bb50465112feca9003e1ed654d77f01ff1415ca third_party/onnxruntime/cmake/external/onnx (v1.22.0)
+ 17d7580d6407802f85855d2cc9190634e2c95624 third_party/sentencepiece (v0.2.0)

@@ -144,7 +144,11 @@ void ModelManager::install(){
  const bool had=existing.exists();
  if(had&&!parent.rename("models",backup)){finishOperation("storage-error");return;}
  if(!parent.rename(incoming,"models")){
-  if(had)parent.rename(backup,"models");finishOperation("storage-error");return;
+  if(had) {
+    parent.rename(backup,"models");
+  }
+  finishOperation("storage-error");
+  return;
  }
  staging.reset();
  // Remove only the two recognised assets; leave any unrelated files untouched.

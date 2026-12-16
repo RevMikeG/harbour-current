@@ -1,6 +1,6 @@
 Name: harbour-current
 Version: 0.2.0
-Release: 13
+Release: 14
 Summary: Personalised news for Sailfish OS
 License: GPL-3.0-or-later AND Apache-2.0 AND MIT AND BSD-3-Clause
 URL: https://github.com/RevMikeG/harbour-current

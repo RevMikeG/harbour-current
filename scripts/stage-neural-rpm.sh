@@ -22,3 +22,16 @@ find neural-stage/lib -type f -exec chmod 644 {} +
 find neural-stage/licenses -type f -exec chmod 644 {} +
 
 echo "PASS: private runtime staging (not a complete licence audit)"
+
+# Stage additional dependency licence notices.
+test -d docs/licensing/native-dependencies
+
+mkdir -p neural-stage/licenses/native-dependencies
+
+cp -a docs/licensing/native-dependencies/. \
+    neural-stage/licenses/native-dependencies/
+
+find neural-stage/licenses -type d -exec chmod 755 {} +
+find neural-stage/licenses -type f -exec chmod 644 {} +
+
+echo "PASS: Additional dependency licence notices staged"

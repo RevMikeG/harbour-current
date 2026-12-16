@@ -466,7 +466,7 @@ qtTrId("current-neural-disabled");
 }
 QString NewsEngine::applicationVersion() const {
 #ifdef CURRENT_WITH_E5
- return "0.2.0-13";
+ return "0.2.0-14";
 #else
  return "0.1.7-4";
 #endif
