@@ -1,4 +1,4 @@
-# Current 0.2.0 Beta 1
+# Current 0.2.0
 
 **Your news. Your interests. Your device.**
 
